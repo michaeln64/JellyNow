@@ -1353,21 +1353,29 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   }
 
   /* nearest control in the given direction, across the given areas */
+  /* the banner sits behind the rows, so measure it by its text block */
+  function rectOf(c) {
+    var info = c.classList.contains('nh-slide') && c.querySelector('.nh-info');
+    return (info || c).getBoundingClientRect();
+  }
+
   function spatialMove(roots, cur, dir) {
-    var r = cur.getBoundingClientRect();
+    var r = rectOf(cur);
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     var best = null, bestScore = Infinity;
     roots.forEach(function (root) {
       if (!root) return;
       root.querySelectorAll(FOCUSABLE).forEach(function (c) {
         if (c === cur || !usable(c)) return;
-        var b = c.getBoundingClientRect();
+        var b = rectOf(c);
         if (!b.width || !b.height) return;
-        var x = b.left + b.width / 2, y = b.top + b.height / 2, main, side;
-        if (dir === 'right') { if (b.left < r.right - 4) return; main = b.left - r.right; side = Math.abs(y - cy); }
-        if (dir === 'left')  { if (b.right > r.left + 4) return; main = r.left - b.right; side = Math.abs(y - cy); }
-        if (dir === 'down')  { if (b.top < r.bottom - 4) return; main = b.top - r.bottom; side = Math.abs(x - cx); }
-        if (dir === 'up')    { if (b.bottom > r.top + 4) return; main = r.top - b.bottom; side = Math.abs(x - cx); }
+        var main, side;
+        /* sideways distance: 0 when the two overlap, else the gap */
+        var gapX = Math.max(0, b.left - cx, cx - b.right), gapY = Math.max(0, b.top - cy, cy - b.bottom);
+        if (dir === 'right') { if (b.left < r.right - 4) return; main = b.left - r.right; side = gapY; }
+        if (dir === 'left')  { if (b.right > r.left + 4) return; main = r.left - b.right; side = gapY; }
+        if (dir === 'down')  { if (b.top < r.bottom - 4) return; main = b.top - r.bottom; side = gapX; }
+        if (dir === 'up')    { if (b.bottom > r.top + 4) return; main = r.top - b.bottom; side = gapX; }
         var score = main + side * (dir === 'left' || dir === 'right' ? 4 : 1.2);
         if (score < bestScore) { bestScore = score; best = c; }
       });
