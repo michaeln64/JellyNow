@@ -42,7 +42,9 @@
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
-    continueInNextUp: true,    // Next Up row starts with part-watched films and episodes (not the one in the first row's card)
+    continueInNextUp: true,    // Next Up row and page start with part-watched films and episodes (the row skips the one in the first row's card)
+    nextUpMidway: 3,           // home Next Up row: at most this many part-watched titles...
+    nextUpEpisodes: 5,         // ...then at most this many next episodes
     showNetworks: true,        // "Networks" row under Shows
     /* the networks shown, in this order. "match" lists the names TMDB uses for
        each one (shows also list production companies, so only these count).
@@ -630,11 +632,12 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     if (CONFIG.continueInNextUp) {
       var midway = data.resumeTv.concat(data.resumeMovies).sort(byLastPlayed)
         .filter(function (i) { return i !== onTheGo; })
+        .slice(0, CONFIG.nextUpMidway)
         .map(function (i) { return Object.assign({}, i, { _left: true }); });
       var busyShows = {};
       midway.concat(onTheGo ? [onTheGo] : []).forEach(function (i) { if (i.SeriesId) busyShows[i.SeriesId] = 1; });
-      nextUpRow = midway.concat(data.nextUp.filter(function (i) { return !busyShows[i.SeriesId]; }))
-        .slice(0, CONFIG.rowSize);
+      nextUpRow = midway.concat(data.nextUp.filter(function (i) { return !busyShows[i.SeriesId]; })
+        .slice(0, CONFIG.nextUpEpisodes));
     }
     var list = [
       row(['Home', 'New and Trending'], data.latest, null, { size: 'big', feature: onTheGo }),
@@ -901,12 +904,13 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var p = el('div', 'nb-info');
     if (item.Type === 'Episode' || item.Type === 'Network') {
       var ep = item.Type === 'Episode', sh = item.show;
-      p.appendChild(el('span', 'nb-kicker', ep ? 'Next Up' : 'Network'));
+      p.appendChild(el('span', 'nb-kicker', ep ? (item._left ? 'Continue Watching' : 'Next Up') : 'Network'));
       p.appendChild(el('h2', 'nb-title', ep ? (item.SeriesName || item.Name) : item.Name));
       var em = el('div', 'nb-meta');
       var bits = ep ? [((epCode(item) ? epCode(item) + ' · ' : '') + (item.Name || '')).trim()]
                     : [item.ChildCount + (item.ChildCount === 1 ? ' show' : ' shows')];
-      if (ep && item.RunTimeTicks) bits.push(runtime(item.RunTimeTicks));
+      if (ep && item._left && timeLeft(item)) bits.push(timeLeft(item));
+      else if (ep && item.RunTimeTicks) bits.push(runtime(item.RunTimeTicks));
       if (!ep && sh) bits.push('Newest: ' + sh.Name);
       bits.forEach(function (b, n) { if (n) em.appendChild(el('span', 'nb-sep', '|')); em.appendChild(el('span', null, b)); });
       p.appendChild(em);
@@ -932,7 +936,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       if (art) { var im = el('img', 'nb-art'); im.src = art; im.alt = ''; p.appendChild(im); }
     }
     var studio = (item.Studios || [])[0];
-    var kicker = music ? 'Album' : (studio && studio.Name);
+    var kicker = music ? 'Album' : item._left ? 'Continue Watching' : (studio && studio.Name);
     if (kicker) p.appendChild(el('span', 'nb-kicker', kicker));
     p.appendChild(el('h2', 'nb-title', item.Name));
     var artist = item.AlbumArtist || (item.Artists || [])[0];
@@ -1064,8 +1068,10 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       if (item.Type === 'Episode') {
         cap.appendChild(el('b', null, item.SeriesName || ''));
         cap.appendChild(el('i', null, ((epCode(item) ? epCode(item) + ' ' : '') + (item.Name || '')).trim()));
+        if (item._left && timeLeft(item)) cap.appendChild(el('i', null, timeLeft(item)));
       } else {
         cap.appendChild(el('b', null, item.Name));
+        if (item._left && timeLeft(item)) cap.appendChild(el('i', null, timeLeft(item)));
         if (item.Type === 'Network') cap.appendChild(el('i', null, item.ChildCount + (item.ChildCount === 1 ? ' show' : ' shows')));
       }
       a.appendChild(cap);
@@ -1097,9 +1103,24 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
         }).then(function (r) { B.all = ((r && r.Items) || []).sort(byArtist); return B.all; }))
         .then(function (all) { return { Items: all.slice(B.items.length, B.items.length + 60), TotalRecordCount: all.length }; })
       : null;
-    if (t.view === 'nextup') fetchPage = get('Shows/NextUp', {
-      UserId: uid(), StartIndex: B.items.length, Limit: 60, Fields: 'Overview', EnableTotalRecordCount: true,
-      EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 });
+    if (t.view === 'nextup') {
+      var pics = { Fields: 'Overview,Genres,Studios', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 };
+      fetchPage = (B.all ? Promise.resolve(B.all) : CONFIG.continueInNextUp
+        /* part-watched films and episodes first (most recent first), then the
+           next episode of each show, fetched once and handed out 60 at a time */
+        ? Promise.all([
+            get('Users/' + uid() + '/Items/Resume', Object.assign({ MediaTypes: 'Video', IncludeItemTypes: 'Movie,Episode', Limit: 100 }, pics)),
+            get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableResumable: false, EnableTotalRecordCount: false }, pics))
+          ]).then(function (r) {
+            var mid = ((r[0] && r[0].Items) || []).map(function (i) { i._left = true; return i; });
+            var busyShows = {};
+            mid.forEach(function (i) { if (i.SeriesId) busyShows[i.SeriesId] = 1; });
+            return (B.all = mid.concat(((r[1] && r[1].Items) || []).filter(function (i) { return !busyShows[i.SeriesId]; })));
+          })
+        : get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableTotalRecordCount: false }, pics))
+            .then(function (r) { return (B.all = (r && r.Items) || []); }))
+        .then(function (all) { return { Items: all.slice(B.items.length, B.items.length + 60), TotalRecordCount: all.length }; });
+    }
     else if (t.view === 'collections') fetchPage = get('Users/' + uid() + '/Items', {
       IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: sort.by, SortOrder: sort.order, StartIndex: B.items.length,
       Limit: 60, Fields: 'ChildCount', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 });

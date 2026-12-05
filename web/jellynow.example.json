@@ -22,6 +22,8 @@
   "searchKeyboard": true,
   "showContinueRow": false,
   "continueInNextUp": true,
+  "nextUpMidway": 3,
+  "nextUpEpisodes": 5,
   "showNetworks": true,
   "networks": [
     {
