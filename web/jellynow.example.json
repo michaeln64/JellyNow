@@ -24,6 +24,8 @@
   "continueInNextUp": true,
   "nextUpMidway": 3,
   "nextUpEpisodes": 5,
+  "nextUpPageMidway": 4,
+  "nextUpPageTotal": 10,
   "showNetworks": true,
   "networks": [
     {
