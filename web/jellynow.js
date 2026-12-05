@@ -1112,6 +1112,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   function personTile(p) {
     var a = el('a', 'nh-tile nh-person');
     a.href = detailsHash(p);
+    TYPES[p.Id] = 'Person';
     var face = el('span', 'ns-face');
     var tag = (p.ImageTags || {}).Primary || p.PrimaryImageTag;
     if (tag) setBg(face, img(p.Id, 'Primary', tag, 300));
@@ -1778,6 +1779,15 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     h.remove('nd-on');
     h.add('nd-wait');                               // hide Jellyfin's page while we find out what this is
     var giveUp = setTimeout(function () { if (D.seq === seq && !D.el) h.remove('nd-wait'); }, 3000);
+    /* a quick look at just the type, so people, episodes and albums show
+       Jellyfin's own page straight away (the full lookup can be slow) */
+    get('Users/' + uid() + '/Items', { Ids: id, Fields: '', EnableImages: false, EnableUserData: false })
+      .then(function (r) {
+        var t = ((r.Items || [])[0] || {}).Type;
+        if (!t || D.seq !== seq || D.el) return;
+        TYPES[id] = t;
+        if (!TAKE[t]) { clearTimeout(giveUp); D.skip = id; D.id = null; D.seq++; h.remove('nd-wait'); }
+      }).catch(function () {});
     get('Users/' + uid() + '/Items/' + id).then(function (item) {
       clearTimeout(giveUp);
       if (D.seq !== seq || detailsTarget() !== id) return;
