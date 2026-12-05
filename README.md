@@ -187,7 +187,7 @@ the network's picture. The logos come from [Simple Icons](https://simpleicons.or
 (CC0). Networks without one show their name. To use your own picture for a
 network, add `"logo"` with its address to that network in `networks` in
 `jellynow.json`, for example
-`{ "name": "Hulu", "match": ["Hulu"], "logo": "/web/jellynow/hulu.png" }`.
+`{ "name": "Hulu", "match": ["Hulu"], "logo": "https://…/hulu.png" }`.
 Any colour logo with a clear background works: it's shown in white.
 
 ## Settings
