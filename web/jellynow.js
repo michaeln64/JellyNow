@@ -730,6 +730,13 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     { name: 'A–Z', by: 'SortName', order: 'Ascending' },
     { name: 'Top Rated', by: 'CommunityRating,SortName', order: 'Descending' }
   ];
+  /* music: albums or artists A–Z (an artist's albums together, oldest first) */
+  var MUSIC_SORTS = [
+    { name: 'Recently Added', by: 'DateCreated,SortName', order: 'Descending' },
+    { name: 'Albums A–Z', by: 'SortName', order: 'Ascending' },
+    { name: 'Artists A–Z', by: 'AlbumArtist,ProductionYear,SortName', order: 'Ascending' }
+  ];
+  function sortsFor(type) { return type === 'music' ? MUSIC_SORTS : SORTS; }
   var LIBTYPE = { movies: 'Movie', tvshows: 'Series', music: 'MusicAlbum' };
 
   function addBrowseStyles() {
@@ -933,7 +940,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   function browseLoadMore() {
     if (B.loading || B.done || !B.el) return;
     B.loading = true;
-    var t = B.target, sort = SORTS[B.sort], key = B.key;
+    var t = B.target, sort = sortsFor(t.type)[B.sort] || SORTS[0], key = B.key;
     get('Users/' + uid() + '/Items', {
       ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, Studios: t.studios || undefined,
       SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
@@ -969,7 +976,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     head.appendChild(el('span', 'nb-lib', libName || ''));
     head.appendChild(el('span', 'nb-div'));
     var sorts = el('div', 'nb-sort');
-    SORTS.forEach(function (s, n) {
+    sortsFor(target.type).forEach(function (s, n) {
       var b = el('button', n === B.sort ? 'is-on' : null, s.name);
       b.type = 'button';
       b.addEventListener('click', function () {
