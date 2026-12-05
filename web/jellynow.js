@@ -15,6 +15,11 @@
 (function () {
   'use strict';
 
+  /* the folder this script was loaded from (jellynow.json lives there too) */
+  var SCRIPT_BASE = document.currentScript && document.currentScript.src
+    ? document.currentScript.src.replace(/[?#].*$/, '').replace(/[^/]*$/, '')
+    : 'jellynow/';
+
   var CONFIG = {
     heroItems: 8,              // titles rotating in the banner
     heroIntervalMs: 9000,      // time on each banner title
@@ -206,8 +211,21 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     return e;
   }
 
+  /* pictures: WebP (20-40% smaller) when the browser can show it, else JPEG */
+  var WEBP = (function () {
+    try { return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0; }
+    catch (e) { return false; }
+  })();
   function img(id, type, tag, w) {
-    return api().getScaledImageUrl(id, { type: type, tag: tag, maxWidth: w, quality: 85 });
+    var o = { type: type, tag: tag, maxWidth: w, quality: 82 };
+    if (WEBP) o.format = 'Webp';
+    return api().getScaledImageUrl(id, o);
+  }
+  /* full-screen backdrops: no wider than the screen needs (in steps, so the
+     server's image cache is reused) */
+  function screenWidth() {
+    var w = (window.screen && window.screen.width || window.innerWidth) * (window.devicePixelRatio || 1);
+    return Math.min(1920, Math.max(960, Math.ceil(w / 320) * 320));
   }
 
   /* best wide (16:9) picture for a tile */
@@ -242,7 +260,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     var s = el('div', 'nh-slide');
     var b = el('div', 'nh-bg');
     var tag = (item.BackdropImageTags || [])[0];
-    if (tag) b.dataset.bg = img(item.Id, 'Backdrop', tag, 1920);   // loaded when the slide is shown
+    if (tag) b.dataset.bg = img(item.Id, 'Backdrop', tag, screenWidth());   // loaded when the slide is shown
     s.appendChild(b);
 
     var info = el('div', 'nh-info');
@@ -620,6 +638,19 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
 
   function currentHomeTab() { return document.querySelector('#indexPage:not(.hide) #homeTab.is-active'); }
 
+  /* the last home screen is kept in this browser, so opening Jellyfin shows
+     it at once; it's then refreshed in the background */
+  function cacheKey(userId) { return 'jellynow-home-' + userId + '-' + api().serverId(); }
+  function saveHome(userId, data) {
+    try { localStorage.setItem(cacheKey(userId), JSON.stringify({ t: Date.now(), data: data })); } catch (e) {}
+  }
+  function loadHome(userId) {
+    try {
+      var c = JSON.parse(localStorage.getItem(cacheKey(userId)) || 'null');
+      return c && c.data && Date.now() - c.t < 7 * 86400000 ? c.data : null;   // ignore if over a week old
+    } catch (e) { return null; }
+  }
+
   function refresh(userId) {
     S.building = true;
     loadAll(userId).then(function (data) {
@@ -628,6 +659,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       build(currentHomeTab(), data);
       S.builtFor = userId;
       S.builtAt = Date.now();
+      saveHome(userId, data);
     }).catch(function (e) {
       console.warn('[now-home] could not build home screen', e);
       document.documentElement.classList.remove('nh-replace');   // fall back to Jellyfin's rows
@@ -646,6 +678,16 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       if (S.root.parentElement !== homeTab) attach(homeTab, S.root);   // instant on return
       if (!S.building && Date.now() - (S.builtAt || 0) > CONFIG.refreshAfterMs) refresh(userId);
       return;
+    }
+    /* first visit since the page loaded: show the remembered screen straight away */
+    if (!S.root) {
+      var cached = loadHome(userId);
+      if (cached) {
+        S.data = cached;
+        build(homeTab, cached);
+        S.builtFor = userId;
+        S.builtAt = 0;                             // so it's refreshed straight after
+      }
     }
     if (!S.building) refresh(userId);
   }
@@ -812,18 +854,36 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       var src = null, blur = false;
       if (item.Type === 'MusicAlbum') {
         if (item.ParentBackdropItemId && (item.ParentBackdropImageTags || []).length)
-          src = img(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags[0], 1920);
+          src = img(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags[0], screenWidth());
         else { src = squareImage(item); blur = true; }
       } else if ((item.BackdropImageTags || []).length) {
-        src = img(item.Id, 'Backdrop', item.BackdropImageTags[0], 1920);
+        src = img(item.Id, 'Backdrop', item.BackdropImageTags[0], screenWidth());
       } else {
         src = wideImage(item);
       }
       bg.style.backgroundImage = src ? 'url("' + src + '")' : 'none';
       bg.classList.toggle('is-blur', blur);
       var right = root.querySelector('.nb-right');
-      right.innerHTML = '';
-      right.appendChild(browseInfo(item));
+      var paint = function () {
+        if (B.items[B.sel] !== item) return;      // moved on meanwhile
+        right.innerHTML = '';
+        right.appendChild(browseInfo(item));
+      };
+      paint();
+      /* description, genres, studio etc. only for the selected title */
+      if (!item._full) {
+        get('Users/' + uid() + '/Items', {
+          Ids: item.Id, Fields: 'Overview,Genres,Studios,EndDate,Status,ChildCount', EnableImageTypes: 'Primary', ImageTypeLimit: 1
+        }).then(function (r) {
+          var full = r && r.Items && r.Items[0];
+          if (!full) return;
+          ['Overview', 'Genres', 'Studios', 'EndDate', 'Status', 'ChildCount'].forEach(function (k) {
+            if (full[k] !== undefined) item[k] = full[k];
+          });
+          item._full = true;
+          paint();
+        }).catch(function () {});
+      }
     }, 90);
   }
 
@@ -849,7 +909,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     get('Users/' + uid() + '/Items', {
       ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, Studios: t.studios || undefined,
       SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
-      Fields: 'Overview,Genres,OfficialRating,CommunityRating,ProductionYear,RunTimeTicks,ChildCount,Studios,EndDate,Status,PrimaryImageAspectRatio',
+      Fields: 'ChildCount',                        // the rest is fetched for the title you select
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1
     }).then(function (res) {
       if (key !== B.key || !B.el) return;            // user switched sort or left
@@ -1472,20 +1532,44 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
   }
   setInterval(placeClock, 15000);
 
+  /* ------------------------------------------------------------------ */
+  /* start-up                                                           */
+  /* ------------------------------------------------------------------ */
+  /* your settings: jellynow.json next to this script, applied over CONFIG.
+     Updates never touch that file, so your choices are kept. */
+  function loadSettings() {
+    return fetch(SCRIPT_BASE + 'jellynow.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (user) {
+        Object.keys(user || {}).forEach(function (k) {
+          if (k.charAt(0) !== '_' && Object.prototype.hasOwnProperty.call(CONFIG, k)) CONFIG[k] = user[k];
+        });
+      });
+  }
+
+  function runAll() {
+    check(); placeClock(); placeNav(); browseCheck(); searchCheck();
+    if (typeof detailsCheck === 'function') detailsCheck();
+  }
+
+  function start() {
+    if (!CONFIG.replaceJellyfinRows) document.documentElement.classList.remove('nh-replace');
+    if (CONFIG.hideFavourites) document.documentElement.classList.add('nh-hide-fav');
+    if (typeof setupRemote === 'function') setupRemote();
+    /* watch the page lightly: changes are grouped and checked at most
+       every 120 ms, and not at all while the tab is in the background */
+    var pending = null;
+    new MutationObserver(function () {
+      if (pending || document.hidden) return;
+      pending = setTimeout(function () { pending = null; runAll(); }, 120);
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('hashchange', runAll);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) runAll(); });
+    runAll();
+  }
+
   addStyles();
-  if (CONFIG.replaceJellyfinRows) document.documentElement.classList.add('nh-replace');
-  if (CONFIG.hideFavourites) document.documentElement.classList.add('nh-hide-fav');
-  var pending = false;
-  new MutationObserver(function () {
-    if (pending) return;
-    pending = true;
-    requestAnimationFrame(function () { pending = false; check(); placeClock(); placeNav(); browseCheck(); searchCheck(); });
-  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  window.addEventListener("hashchange", check);
-  window.addEventListener("hashchange", browseCheck);
-  window.addEventListener("hashchange", placeNav);
-  window.addEventListener("hashchange", searchCheck);
-  placeClock();
-  browseCheck();
-  check();
+  document.documentElement.classList.add('nh-replace');   // no flash of Jellyfin's rows while settings load
+  loadSettings().then(start);
 })();

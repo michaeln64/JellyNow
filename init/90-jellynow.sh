@@ -61,5 +61,10 @@ if [ -f "$SRC/jellynow.js" ]; then
   echo "[jellynow] home screen installed"
 fi
 
+if [ -f "$SRC/jellynow.json" ]; then
+  cp "$SRC/jellynow.json" "$WEB/jellynow/jellynow.json"
+  echo "[jellynow] your settings (jellynow.json) loaded"
+fi
+
 chmod -R a+rX "$WEB/jellynow"
 echo "[jellynow] done ($WEB)"

@@ -42,7 +42,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
 
-FILES="web/jellynow.js web/jellynow.css init/90-jellynow.sh"
+FILES="web/jellynow.js web/jellynow.css web/jellynow.example.json init/90-jellynow.sh"
 if [ -n "$HERE" ] && [ -f "$HERE/web/jellynow.js" ]; then
   say "Using files from $HERE"
   for f in $FILES; do mkdir -p "$TMP/$(dirname "$f")"; cp "$HERE/$f" "$TMP/$f"; done
@@ -106,6 +106,16 @@ else
   cp "$TMP/web/jellynow.css" "$FILES_DIR/jellynow.css"
   chmod 644 "$FILES_DIR/jellynow.css"
 fi
+
+# your settings: created once from the example, never overwritten by updates
+if [ ! -f "$FILES_DIR/jellynow.json" ]; then
+  cp "$TMP/web/jellynow.example.json" "$FILES_DIR/jellynow.json"
+  chmod 644 "$FILES_DIR/jellynow.json"
+  say "Created $FILES_DIR/jellynow.json (your settings; edit it and restart Jellyfin)"
+else
+  say "Kept your settings in $FILES_DIR/jellynow.json"
+fi
+cp "$TMP/web/jellynow.example.json" "$FILES_DIR/jellynow.example.json"   # current list of settings, for reference
 
 cp "$TMP/init/90-jellynow.sh" "$INIT_DIR/90-jellynow.sh"
 sed -i 's/\r$//' "$INIT_DIR/90-jellynow.sh"      # Windows line endings stop it running
