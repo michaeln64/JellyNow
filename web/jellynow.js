@@ -42,6 +42,8 @@
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
+    showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
+    bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     continueInNextUp: true,    // Next Up row and page start with part-watched films and episodes (the row skips the one in the first row's card)
     nextUpMidway: 3,           // home Next Up row: at most this many part-watched titles...
@@ -530,6 +532,12 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   /* ------------------------------------------------------------------ */
   /* data                                                               */
   /* ------------------------------------------------------------------ */
+  /* top-rated shows with episodes still to watch, best first */
+  function bingeQuery() {
+    return { IncludeItemTypes: 'Series', Recursive: true, Filters: 'IsUnplayed',
+             MinCommunityRating: CONFIG.bingeMinRating, SortBy: 'CommunityRating,SortName', SortOrder: 'Descending' };
+  }
+
   function loadAll(userId) {
     var common = { Fields: FIELDS, EnableImageTypes: IMAGES, ImageTypeLimit: 1 };
     var hero = get('Users/' + userId + '/Items', Object.assign({
@@ -557,6 +565,9 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: 'SortName', Limit: CONFIG.rowSize
     }, common, { Fields: 'ChildCount', EnableUserData: false }));
     var views = get('Users/' + userId + '/Views');
+    /* Binge Worthy: best-rated shows you haven't finished */
+    var binge = CONFIG.showBingeRow ? get('Users/' + userId + '/Items', Object.assign(bingeQuery(), {
+      Limit: CONFIG.rowSize }, common)) : Promise.resolve(null);
     /* every show with its studios/networks, newest content first */
     /* networks: one tiny request each - how many shows, plus the newest one for the picture */
     var series = Promise.all((CONFIG.showNetworks ? CONFIG.networks || [] : []).map(function (g) {
@@ -571,7 +582,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       }).catch(function () { return null; });
     }));
 
-    return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views, series].map(function (p) {
+    return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views, series, binge].map(function (p) {
       return p.catch(function (e) { console.warn('[now-home]', e); return null; });
     })).then(function (r) {
       var items = function (x) { return (x && x.Items) || []; };
@@ -582,6 +593,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
          filtered by studio name: on some servers one network has several
          studio ids, and filtering by id misses shows */
       res.networks = (r[8] || []).filter(function (g) { return g && g.ChildCount && g.show; });
+      res.binge = items(r[9]);
 
       /* one tile per album, in the order you last played them */
       var seen = {};
@@ -714,6 +726,10 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         var nr = row(null, data.networks, { text: 'Networks', href: libraryHash(v, 'tvshows') + '&jnview=networks' });
         if (nr) rows.appendChild(nr);
       }
+      if (type === 'tvshows' && CONFIG.showBingeRow && (data.binge || []).length) {
+        var br = row(null, data.binge, { text: 'Binge Worthy', href: libraryHash(v, 'tvshows') + '&jnview=binge' }, { size: 'poster' });
+        if (br) rows.appendChild(br);
+      }
       if (type === 'movies' && CONFIG.showMovieCollections) {
         var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies') + '&jnview=collections',
           emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
@@ -825,7 +841,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       (a.ProductionYear || 9999) - (b.ProductionYear || 9999) ||
       (a.SortName || a.Name || '').localeCompare(b.SortName || b.Name || '', undefined, { numeric: true });
   }
-  function sortsFor(type, view) { return view === 'nextup' || view === 'networks' ? [] : type === 'music' ? MUSIC_SORTS : SORTS; }
+  function sortsFor(type, view) { return view === 'nextup' || view === 'networks' || view === 'binge' ? [] : type === 'music' ? MUSIC_SORTS : SORTS; }
   var LIBTYPE = { movies: 'Movie', tvshows: 'Series', music: 'MusicAlbum' };
 
   function addBrowseStyles() {
@@ -936,8 +952,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var view = q.get('jnview');
     return { id: id, type: m[1] === 'tv' ? 'tvshows' : m[1],
              studios: q.get('studios') || null, studioName: q.get('nhname') || null,
-             view: view === 'collections' || view === 'networks' ? view : null,
-             title: view === 'collections' ? 'Movie Collections' : view === 'networks' ? 'Networks' : null };
+             view: view === 'collections' || view === 'networks' || view === 'binge' ? view : null,
+             title: view === 'collections' ? 'Movie Collections' : view === 'networks' ? 'Networks' :
+                    view === 'binge' ? 'Binge Worthy' : null };
   }
 
   function stars(r) {
@@ -1172,6 +1189,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     else if (t.view === 'collections') fetchPage = get('Users/' + uid() + '/Items', {
       IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: sort.by, SortOrder: sort.order, StartIndex: B.items.length,
       Limit: 60, Fields: 'ChildCount', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 });
+    else if (t.view === 'binge') fetchPage = get('Users/' + uid() + '/Items', Object.assign(bingeQuery(), {
+      ParentId: t.id, StartIndex: B.items.length, Limit: 60, Fields: 'ChildCount',
+      EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 }));
     else if (t.view === 'networks') fetchPage = B.items.length ? Promise.resolve({ Items: [], TotalRecordCount: B.total })
       : Promise.all((CONFIG.networks || []).map(function (g) {
           var studios = (g.match || [g.name]).join('|');
