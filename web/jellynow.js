@@ -1382,7 +1382,8 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 18%);}
 #${DID} .nd-top{position:relative;z-index:2;min-height:80vh;display:flex;align-items:flex-end;
   padding:96px 3.3% 2.4em;box-sizing:border-box;}
-#${DID} .nd-info{width:min(54%,720px);}
+#${DID} .nd-info{width:min(64%,860px);}
+#${DID} .nd-meta,#${DID} .nd-credits{max-width:680px;}
 #${DID} .nd-logo{display:block;max-width:min(440px,85%);max-height:160px;object-fit:contain;object-position:left bottom;
   margin:0 0 1.1em;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5));}
 #${DID} .nd-title{font-weight:300;font-size:clamp(2.2rem,4.4vw,3.8rem);line-height:1.02;letter-spacing:.02em;
