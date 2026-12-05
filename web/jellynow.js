@@ -100,6 +100,9 @@
 #${ID} .nh-row--poster .nh-tile{aspect-ratio:2/3;width:clamp(130px,12.5vw,220px);}
 #${ID} .nh-row--poster .nh-tile:not(.nh-sq) .nh-t,
 #${ID} .nh-row--poster .nh-tile:not(.nh-sq)::after{display:none;}
+/* empty placeholder in a poster row: poster height, wider for the text */
+#${ID} .nh-row--poster .nh-tile.nh-empty{aspect-ratio:auto;width:clamp(260px,30vw,460px);
+  height:calc(clamp(130px,12.5vw,220px) * 3 / 2);}
 /* label tiles: text at the top like NOW, with a faint "..." at the bottom */
 #${ID} .nh-label{justify-content:flex-start;padding:1em;position:relative;}
 #${ID} .nh-label::after{content:"\\2026";position:absolute;right:.8em;bottom:.3em;color:rgba(255,255,255,.35);letter-spacing:.1em;}
