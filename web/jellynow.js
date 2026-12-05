@@ -45,6 +45,8 @@
     continueInNextUp: true,    // Next Up row and page start with part-watched films and episodes (the row skips the one in the first row's card)
     nextUpMidway: 3,           // home Next Up row: at most this many part-watched titles...
     nextUpEpisodes: 5,         // ...then at most this many next episodes
+    nextUpPageMidway: 4,       // Next Up page: at most this many part-watched titles...
+    nextUpPageTotal: 10,       // ...and this many titles in all (next episodes fill the rest)
     showNetworks: true,        // "Networks" row under Shows
     /* the networks shown, in this order. "match" lists the names TMDB uses for
        each one (shows also list production companies, so only these count).
@@ -1112,10 +1114,11 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
             get('Users/' + uid() + '/Items/Resume', Object.assign({ MediaTypes: 'Video', IncludeItemTypes: 'Movie,Episode', Limit: 100 }, pics)),
             get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableResumable: false, EnableTotalRecordCount: false }, pics))
           ]).then(function (r) {
-            var mid = ((r[0] && r[0].Items) || []).map(function (i) { i._left = true; return i; });
+            var mid = ((r[0] && r[0].Items) || []).slice(0, CONFIG.nextUpPageMidway).map(function (i) { i._left = true; return i; });
             var busyShows = {};
             mid.forEach(function (i) { if (i.SeriesId) busyShows[i.SeriesId] = 1; });
-            return (B.all = mid.concat(((r[1] && r[1].Items) || []).filter(function (i) { return !busyShows[i.SeriesId]; })));
+            return (B.all = mid.concat(((r[1] && r[1].Items) || []).filter(function (i) { return !busyShows[i.SeriesId]; }))
+              .slice(0, CONFIG.nextUpPageTotal));
           })
         : get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableTotalRecordCount: false }, pics))
             .then(function (r) { return (B.all = (r && r.Items) || []); }))

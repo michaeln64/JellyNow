@@ -222,6 +222,8 @@ beside it always has the full, current list.
 | `continueInNextUp`    | `true`          | Next Up row and page start with what you're part-way through (with time left), then the next episodes |
 | `nextUpMidway`        | `3`             | Home Next Up row: most part-watched titles shown |
 | `nextUpEpisodes`      | `5`             | Home Next Up row: most next episodes shown |
+| `nextUpPageMidway`    | `4`             | Next Up page: most part-watched titles shown |
+| `nextUpPageTotal`     | `10`            | Next Up page: most titles in all; next episodes fill whatever the part-watched ones leave |
 | `showNetworks`        | `true`          | Networks row under Shows                      |
 | `networks`            | (9 networks)    | Which networks, in what order, and their names |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
