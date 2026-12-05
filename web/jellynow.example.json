@@ -21,6 +21,7 @@
   "checkUpdates": true,
   "searchKeyboard": true,
   "showContinueRow": false,
+  "continueInNextUp": true,
   "showNetworks": true,
   "networks": [
     {
