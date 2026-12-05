@@ -22,7 +22,7 @@ each user only sees their own libraries and watch progress.
   show in it counts as TV).
 - Square album tiles for music.
 - **A row for each library** with a "View All" tile: films as portrait
-  posters, shows as wide tiles (one per show), music as square covers.
+  posters, then shows as posters (one per show), then music as square covers.
 - **Clock** at the right of the top bar.
 - **Theme:** teal-black background, text-only top bar with a bold wordmark,
   near-square tiles with a teal outline, white Play buttons, quieter row titles.

@@ -474,10 +474,14 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     list.forEach(function (r) { if (r) rows.appendChild(r); });
     /* one row per library, NOW-style: "View All / Movies" tile, then the newest
        titles. Films use portrait posters, shows wide tiles, music square covers. */
-    (data.libRows || []).forEach(function (lr) {
+    /* order: films, then shows, then music; films and shows as posters */
+    var ORDER = { movies: 0, tvshows: 1, music: 2 };
+    (data.libRows || []).slice().sort(function (a, b) {
+      return ORDER[a.view.CollectionType] - ORDER[b.view.CollectionType];
+    }).forEach(function (lr) {
       var type = lr.view.CollectionType;
       var r = row(null, lr.items, { text: lr.view.Name, href: libraryHash(v, type) },
-        { size: type === 'movies' ? 'poster' : null });
+        { size: type === 'movies' || type === 'tvshows' ? 'poster' : null });
       if (r) rows.appendChild(r);
     });
     root.appendChild(rows);
