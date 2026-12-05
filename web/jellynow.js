@@ -242,7 +242,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     var s = el('div', 'nh-slide');
     var b = el('div', 'nh-bg');
     var tag = (item.BackdropImageTags || [])[0];
-    if (tag) b.style.backgroundImage = 'url("' + img(item.Id, 'Backdrop', tag, 1920) + '")';
+    if (tag) b.dataset.bg = img(item.Id, 'Backdrop', tag, 1920);   // loaded when the slide is shown
     s.appendChild(b);
 
     var info = el('div', 'nh-info');
@@ -268,11 +268,33 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     return s;
   }
 
+  /* pictures load only when their tile comes into view (or close to it) */
+  var lazyIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var t = e.target;
+      lazyIO.unobserve(t);
+      if (t.dataset.bg) { t.style.backgroundImage = 'url("' + t.dataset.bg + '")'; delete t.dataset.bg; }
+    });
+  }, { rootMargin: '400px 0px' }) : null;
+  function setBg(node, url) {
+    if (!url) return;
+    if (!lazyIO) { node.style.backgroundImage = 'url("' + url + '")'; return; }
+    node.dataset.bg = url;
+    lazyIO.observe(node);
+  }
+
   function showHero(i) {
     var root = document.getElementById(ID);
     if (!root || !S.hero.length) return;
     S.heroIndex = (i + S.hero.length) % S.hero.length;
-    root.querySelectorAll('.nh-slide').forEach(function (s, n) { s.classList.toggle('is-active', n === S.heroIndex); });
+    var slides = root.querySelectorAll('.nh-slide');
+    slides.forEach(function (s, n) { s.classList.toggle('is-active', n === S.heroIndex); });
+    /* only the current backdrop and the next one are downloaded */
+    [S.heroIndex, (S.heroIndex + 1) % slides.length].forEach(function (n) {
+      var bg = slides[n] && slides[n].querySelector('.nh-bg');
+      if (bg && bg.dataset.bg) { bg.style.backgroundImage = 'url("' + bg.dataset.bg + '")'; delete bg.dataset.bg; }
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -300,7 +322,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     var a = el('a', 'nh-tile nh-net');
     a.href = net.href;
     var pic = wideImage(net.show);
-    if (pic) a.style.backgroundImage = 'url("' + pic + '")';
+    setBg(a, pic);
     var t = el('div', 'nh-t');
     t.appendChild(el('b', null, net.Name));
     t.appendChild(el('i', null, net.ChildCount + (net.ChildCount === 1 ? ' show' : ' shows')));
@@ -317,7 +339,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     a.href = detailsHash(item);
     var pic = square ? squareImage(item) : poster ? (posterImage(item) || wideImage(item)) : wideImage(item);
     if (!pic) a.classList.add('nh-nopic');
-    if (pic) a.style.backgroundImage = 'url("' + pic + '")';
+    setBg(a, pic);
     var t = el('div', 'nh-t');
     if (item.Type === 'MusicAlbum' || item.Type === 'Audio') {
       t.appendChild(el('b', null, item.Type === 'Audio' ? (item.Album || item.Name) : item.Name));
@@ -357,7 +379,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     a.href = detailsHash(item);
     var pic = el('div', 'nh-fimg');
     var src = wideImage(item);
-    if (src) pic.style.backgroundImage = 'url("' + src + '")';
+    setBg(pic, src);
     var pct = item.UserData && item.UserData.PlayedPercentage;
     if (pct) { var p = el('div', 'nh-fprog'); p.style.width = Math.min(100, pct) + '%'; pic.appendChild(p); }
     a.appendChild(pic);
@@ -430,14 +452,22 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       Filters: 'IsPlayed', Limit: CONFIG.rowSize * 4, Fields: 'PrimaryImageAspectRatio', EnableImageTypes: 'Primary'
     });
     var boxsets = get('Users/' + userId + '/Items', Object.assign({
-      IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: 'SortName', Limit: CONFIG.rowSize * 3
-    }, common, { Fields: FIELDS + ',ChildCount' }));
+      IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: 'SortName', Limit: CONFIG.rowSize
+    }, common, { Fields: 'ChildCount', EnableUserData: false }));
     var views = get('Users/' + userId + '/Views');
     /* every show with its studios/networks, newest content first */
-    var series = CONFIG.showNetworks ? get('Users/' + userId + '/Items', {
-      IncludeItemTypes: 'Series', Recursive: true, SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending',
-      Fields: 'Studios', EnableImageTypes: 'Backdrop,Thumb', ImageTypeLimit: 1, Limit: 2000
-    }) : Promise.resolve(null);
+    /* networks: one tiny request each - how many shows, plus the newest one for the picture */
+    var series = Promise.all((CONFIG.showNetworks ? CONFIG.networks || [] : []).map(function (g) {
+      var studios = (g.match || [g.name]).join('|');
+      return get('Users/' + userId + '/Items', {
+        IncludeItemTypes: 'Series', Recursive: true, Studios: studios,
+        SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending', Limit: 1,
+        EnableImageTypes: 'Backdrop,Thumb', ImageTypeLimit: 1, EnableUserData: false
+      }).then(function (x) {
+        return { Type: 'Network', Name: g.name, studios: studios,
+                 ChildCount: (x && x.TotalRecordCount) || 0, show: ((x && x.Items) || [])[0] || null };
+      }).catch(function () { return null; });
+    }));
 
     return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views, series].map(function (p) {
       return p.catch(function (e) { console.warn('[now-home]', e); return null; });
@@ -446,30 +476,10 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       var res = { hero: items(r[0]), latest: r[1] || [], resumeMovies: items(r[2]), resumeTv: items(r[3]),
                   nextUp: items(r[4]), views: items(r[7]) };
 
-      /* networks: count each show once per network; the newest show gives the picture */
-      var groupOf = {};
-      var groups = (CONFIG.networks || []).map(function (g, i) {
-        (g.match || [g.name]).forEach(function (m) { groupOf[m.toLowerCase()] = i; });
-        return { Type: 'Network', Name: g.name, ChildCount: 0, show: null, names: {} };
-      });
-      items(r[8]).forEach(function (show) {
-        var hit = {};
-        (show.Studios || []).forEach(function (st) {
-          var i = st && st.Name ? groupOf[st.Name.toLowerCase()] : undefined;
-          if (i === undefined) return;
-          groups[i].names[st.Name] = 1;
-          if (hit[i]) return;
-          hit[i] = 1;
-          groups[i].ChildCount++;
-          if (!groups[i].show) groups[i].show = show;
-        });
-      });
-      /* filter by studio name: on some servers the same network has several
+      /* networks with at least one show, in the configured order. They're
+         filtered by studio name: on some servers one network has several
          studio ids, and filtering by id misses shows */
-      res.networks = groups.filter(function (g) { return g.ChildCount; }).map(function (g) {
-        g.studios = Object.keys(g.names).join('|');   // pipe-separated names for the API
-        return g;
-      });
+      res.networks = (r[8] || []).filter(function (g) { return g && g.ChildCount && g.show; });
 
       /* one tile per album, in the order you last played them */
       var seen = {};
@@ -480,15 +490,9 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         return true;
       }).slice(0, CONFIG.rowSize);
 
-      /* Movie Collections only: leave out any collection with a show in it */
-      var sets = items(r[6]);
-      var classify = Promise.all(sets.map(function (bs) {
-        return get('Users/' + userId + '/Items', { ParentId: bs.Id, IncludeItemTypes: 'Series', Limit: 1, Recursive: false })
-          .then(function (x) { return (x && x.TotalRecordCount) > 0; })
-          .catch(function () { return false; });
-      })).then(function (isTv) {
-        res.movieCollections = sets.filter(function (_, i) { return !isTv[i]; }).slice(0, CONFIG.rowSize);
-      });
+      /* collections: straight from the list, no extra request per collection */
+      res.movieCollections = items(r[6]).slice(0, CONFIG.rowSize);
+      var classify = Promise.resolve();
 
       var libs = res.views.filter(function (v) {
         return v.CollectionType === 'movies' || v.CollectionType === 'tvshows' || v.CollectionType === 'music';
@@ -829,7 +833,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     a.setAttribute('data-i', i);
     a.title = item.Name;
     var src = square ? squareImage(item) : posterImage(item);
-    if (src) a.style.backgroundImage = 'url("' + src + '")';
+    if (src) setBg(a, src);
     else a.appendChild(el('span', 'nb-name', item.Name));
     var pct = item.UserData && item.UserData.PlayedPercentage;
     if (pct) { var p = el('div', 'nb-prog'); p.style.width = Math.min(100, pct) + '%'; a.appendChild(p); }
@@ -1028,7 +1032,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     a.href = detailsHash(p);
     var face = el('span', 'ns-face');
     var tag = (p.ImageTags || {}).Primary || p.PrimaryImageTag;
-    if (tag) face.style.backgroundImage = 'url("' + img(p.Id, 'Primary', tag, 300) + '")';
+    if (tag) setBg(face, img(p.Id, 'Primary', tag, 300));
     else face.textContent = (p.Name || '?').split(/\s+/).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase();
     a.appendChild(face);
     var t = el('div', 'nh-t');
@@ -1127,7 +1131,18 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
       ['Shows', items('Series'), 'poster'],
       ['Episodes', items('Episode')],
       ['Collections', items('BoxSet')],
-      ['People', get('Persons', { userId: userId, searchTerm: q, Limit: 24, EnableImageTypes: 'Primary' })
+      /* people via Jellyfin's search hints: ~5x faster than the Persons search,
+         and best matches first. Hints give no true total, so 24 means "24+" */
+      ['People', get('Search/Hints', { userId: userId, searchTerm: q, Limit: 24, IncludePeople: true,
+          IncludeMedia: false, IncludeArtists: false, IncludeGenres: false, IncludeStudios: false })
+        .then(function (x) {
+          var people = ((x && x.SearchHints) || []).filter(function (h) { return h.Type === 'Person'; })
+            .map(function (h) {
+              return { Id: h.ItemId || h.Id, Name: h.Name, Type: 'Person',
+                       ImageTags: h.PrimaryImageTag ? { Primary: h.PrimaryImageTag } : {} };
+            });
+          return { Items: people, TotalRecordCount: people.length, more: people.length >= 24 };
+        })
         .catch(function () { return none; }), null, personTile],
       ['Albums', items('MusicAlbum')],
       ['Artists', get('Artists', { userId: userId, searchTerm: q, Limit: 24, Fields: 'PrimaryImageAspectRatio', EnableImageTypes: 'Primary' })
@@ -1149,7 +1164,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
         if (seq !== SR.seq) return;               // a newer search has started
         var list = (x && x.Items) || [];
         var total = (x && x.TotalRecordCount) || list.length;
-        var row = resultRow(part[0], list, total, part[2], part[3]);
+        var row = resultRow(part[0], list, x && x.more ? total + '+' : total, part[2], part[3]);
         if (row) { slots[i].appendChild(row); found++; msg.style.display = 'none'; }
       });
     })).then(function () {
