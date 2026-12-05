@@ -2570,8 +2570,9 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     try { return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; }
   }
   function updateCommand(u) {
-    var css = u && u.mine && u.mine.css === false;
-    return 'curl -fsSL https://raw.githubusercontent.com/' + REPO + '/main/install.sh | ' + (css ? 'JELLYNOW_NO_CSS=1 ' : '') + 'bash';
+    /* the theme installed alongside the script loads before the page shows, so
+       the command no longer leaves it out */
+    return 'curl -fsSL https://raw.githubusercontent.com/' + REPO + '/main/install.sh | bash';
   }
   function updatePanel(panel, force) {
     panel.innerHTML = '';
@@ -3664,15 +3665,23 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   /* ------------------------------------------------------------------ */
   /* your settings: jellynow.json next to this script, applied over CONFIG.
      Updates never touch that file, so your choices are kept. */
+  /* your jellynow.json settings. The last copy is kept in the browser so the
+     page can start straight away; the file is still read every time, and a
+     change is picked up at once */
+  var DEFAULTS = JSON.parse(JSON.stringify(CONFIG));
+  function applySettings(user) {
+    Object.keys(DEFAULTS).forEach(function (k) { CONFIG[k] = JSON.parse(JSON.stringify(DEFAULTS[k])); });
+    Object.keys(user || {}).forEach(function (k) {
+      if (k.charAt(0) !== '_' && Object.prototype.hasOwnProperty.call(CONFIG, k)) CONFIG[k] = user[k];
+    });
+  }
   function loadSettings() {
     return fetch(SCRIPT_BASE + 'jellynow.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : {}; })
-      .catch(function () { return {}; })
-      .then(function (user) {
-        Object.keys(user || {}).forEach(function (k) {
-          if (k.charAt(0) !== '_' && Object.prototype.hasOwnProperty.call(CONFIG, k)) CONFIG[k] = user[k];
-        });
-      });
+      .catch(function () { return null; });
+  }
+  function savedSettings() {
+    try { return JSON.parse(localStorage.getItem('jellynow-settings') || 'null'); } catch (e) { return null; }
   }
 
   function runAll() {
@@ -3700,5 +3709,22 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 
   addStyles();
   document.documentElement.classList.add('nh-replace');   // no flash of Jellyfin's rows while settings load
-  loadSettings().then(start);
+  var saved = savedSettings();
+  if (saved) {
+    applySettings(saved);
+    start();
+    loadSettings().then(function (user) {
+      if (!user || JSON.stringify(user) === JSON.stringify(saved)) return;
+      try { localStorage.setItem('jellynow-settings', JSON.stringify(user)); } catch (e) {}
+      applySettings(user);
+      runAll();
+    });
+  } else {
+    loadSettings().then(function (user) {
+      user = user || {};
+      try { localStorage.setItem('jellynow-settings', JSON.stringify(user)); } catch (e) {}
+      applySettings(user);
+      start();
+    });
+  }
 })();
