@@ -955,6 +955,7 @@ html.ns-on body{overflow:hidden !important;}
 #${SID} .ns-input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;caret-color:var(--now-focus,#19a7a3);
   font:300 clamp(1.6rem,3vw,2.6rem)/1.3 var(--now-font,inherit);padding:.35em 0;}
 #${SID} .ns-input::placeholder{color:rgba(255,255,255,.35);}
+#${SID} .ns-input:focus,#${SID} .ns-input:focus-visible{outline:none !important;box-shadow:none !important;}
 #${SID} .ns-clear{background:none;border:0;color:rgba(255,255,255,.55);font-size:1.6rem;cursor:pointer;padding:0 .2em;}
 #${SID} .ns-clear:hover{color:#fff;}
 #${SID} .ns-chips{display:flex;flex-wrap:wrap;gap:.6em;margin:0 3.3% 1.8em 3.3%;align-items:center;}
@@ -1087,28 +1088,41 @@ html.ns-on body{overflow:hidden !important;}
       return get('Users/' + userId + '/Items', Object.assign({ IncludeItemTypes: type }, common))
         .catch(function () { return { Items: [], TotalRecordCount: 0 }; });
     };
-    Promise.all([
-      items('Movie'), items('Series'), items('Episode'), items('BoxSet'), items('MusicAlbum'),
-      get('Artists', { userId: userId, searchTerm: q, Limit: 24, Fields: 'PrimaryImageAspectRatio', EnableImageTypes: 'Primary' })
-        .catch(function () { return { Items: [], TotalRecordCount: 0 }; }),
-      get('Persons', { userId: userId, searchTerm: q, Limit: 24, EnableImageTypes: 'Primary' })
-        .catch(function () { return { Items: [], TotalRecordCount: 0 }; })
-    ]).then(function (r) {
-      if (seq !== SR.seq || !area) return;          // a newer search has started
-      area.innerHTML = '';
-      var rows = el('div', 'nh-rows');
-      var add = function (row) { if (row) rows.appendChild(row); };
-      var list = function (x) { return (x && x.Items) || []; };
-      var total = function (x) { return (x && x.TotalRecordCount) || list(x).length; };
-      add(resultRow('Movies', list(r[0]), total(r[0]), 'poster'));
-      add(resultRow('Shows', list(r[1]), total(r[1]), 'poster'));
-      add(resultRow('Episodes', list(r[2]), total(r[2])));
-      add(resultRow('Collections', list(r[3]), total(r[3])));
-      add(resultRow('People', list(r[6]), total(r[6]), null, personTile));
-      add(resultRow('Albums', list(r[4]), total(r[4])));
-      add(resultRow('Artists', list(r[5]).map(function (a) { a.Type = 'MusicArtist'; return a; }), total(r[5])));
-      if (rows.childNodes.length) area.appendChild(rows);
-      else area.appendChild(el('p', 'ns-msg', 'Nothing found for “' + q + '”.'));
+    /* each row appears as soon as its results arrive, in a fixed order */
+    var none = { Items: [], TotalRecordCount: 0 };
+    var parts = [
+      ['Movies', items('Movie'), 'poster'],
+      ['Shows', items('Series'), 'poster'],
+      ['Episodes', items('Episode')],
+      ['Collections', items('BoxSet')],
+      ['People', get('Persons', { userId: userId, searchTerm: q, Limit: 24, EnableImageTypes: 'Primary' })
+        .catch(function () { return none; }), null, personTile],
+      ['Albums', items('MusicAlbum')],
+      ['Artists', get('Artists', { userId: userId, searchTerm: q, Limit: 24, Fields: 'PrimaryImageAspectRatio', EnableImageTypes: 'Primary' })
+        .catch(function () { return none; }).then(function (x) {
+          ((x && x.Items) || []).forEach(function (a) { a.Type = 'MusicArtist'; });
+          return x;
+        })]
+    ];
+    if (!area) return;
+    area.innerHTML = '';
+    var msg = el('p', 'ns-msg', 'Searching\u2026');
+    area.appendChild(msg);
+    var rows = el('div', 'nh-rows');
+    area.appendChild(rows);
+    var slots = parts.map(function () { var d = el('div'); rows.appendChild(d); return d; });
+    var found = 0;
+    Promise.all(parts.map(function (part, i) {
+      return part[1].then(function (x) {
+        if (seq !== SR.seq) return;               // a newer search has started
+        var list = (x && x.Items) || [];
+        var total = (x && x.TotalRecordCount) || list.length;
+        var row = resultRow(part[0], list, total, part[2], part[3]);
+        if (row) { slots[i].appendChild(row); found++; msg.style.display = 'none'; }
+      });
+    })).then(function () {
+      if (seq !== SR.seq) return;
+      if (!found) { msg.style.display = ''; msg.textContent = 'Nothing found for \u201c' + q + '\u201d.'; }
       rememberSearch(q);
     });
   }
@@ -1131,7 +1145,9 @@ html.ns-on body{overflow:hidden !important;}
     ic.innerHTML = ICON_SEARCH;
     bar.appendChild(ic.firstChild);
     var input = el('input', 'ns-input');
-    input.type = 'search';
+    input.type = 'text';                   // 'search' adds the browser's own clear button
+    input.setAttribute('inputmode', 'search');
+    input.setAttribute('enterkeyhint', 'search');
     input.placeholder = 'Search films, shows, music and people';
     input.setAttribute('aria-label', 'Search');
     input.autocomplete = 'off';
