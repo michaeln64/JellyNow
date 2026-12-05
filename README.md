@@ -1,0 +1,242 @@
+# JellyNow
+
+A NOW-style look for Jellyfin: a big rotating banner, wide 16:9 tiles with the
+title written inside, "Continue Watching" and "Next Up" rows that start with a
+label tile, and a dark teal-black theme with a teal focus outline.
+
+No Jellyfin plugins. JellyNow is a theme (CSS) and a small home-screen script
+that only talks to your own Jellyfin server, using whoever is signed in, so
+each user only sees their own libraries and watch progress.
+
+## What you get
+
+- **Banner:** random films and shows from your libraries, with a studio label,
+  the title in thin capitals, genre, seasons or running time, year, age rating
+  and a two-line description. Changes every 9 seconds; click to open the title.
+- **Home / New and Trending:** big tiles of your newest films and shows,
+  overlapping the bottom of the banner, led by a NOW-style card for whatever
+  you watched last ("Continue Watching … 26 mins left").
+- **Next Up**, starting with a "View All" tile. (A separate Continue Watching
+  row is available with `showContinueRow: true`.)
+- Square album tiles for music.
+- **A row for each library** with a "View All" tile: films as portrait
+  posters, then shows as posters (one per show), then music as square covers.
+- **Movie Collections** straight under the films row, as small tiles.
+- **Networks** under the shows row: Netflix, Apple TV, HBO, FOX, Paramount+,
+  Prime Video, Hulu, CBS and Disney+, with how many of your shows each has.
+  Each tile opens a browse screen of just that network's shows. Change the
+  list, its order, or the names each network goes by in `networks` in
+  `CONFIG`.
+- **Top menu** like NOW: your server name as the logo on the left, then a
+  search icon, Home, your libraries and a settings cog centred across the
+  bar, with a thin underline under the page you're on. The cog opens the
+  profile menu (Profile, Settings, Dashboard, Sign Out…), so the profile
+  picture is hidden. SyncPlay and Cast stay on the right.
+- **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
+  the left (square covers for music) with "Recently Added / A–Z / Top Rated"
+  and a "1 of 558" counter, and the selected title's backdrop and details on
+  the right (stars, year, running time or seasons, age rating, description).
+- **Film and show pages** like NOW: full-screen backdrop, the title's logo,
+  stars, year, running time or seasons, genres, age rating and picture/sound
+  badges (4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles), description, who's
+  in it, and big **Play / Resume** (with time left), **Start over**,
+  **Trailer** and **Mark watched** buttons. Shows get **Play S1:E3** for the
+  next episode, season tabs and episode cards with pictures and synopses
+  (select one to play it). Then a **Cast** row and **More Like This**.
+  Playback uses Jellyfin's own player, so nothing about playing changes.
+  People and episodes keep Jellyfin's page.
+- **Album pages** to match: the cover over a blurred copy of itself, title,
+  artist, year, tracks, length and genres, **Play / Shuffle / Instant Mix**,
+  the track list (select a track to play the album from there), then more by
+  the same artist.
+- **Cast and Watch together (SyncPlay)** sit with the Play buttons on film,
+  show and album pages instead of in the top bar.
+- **Settings page** behind the cog, in the same style: your picture and name,
+  then Profile, Quick Connect, Remote Control, Playback, Subtitles, Display,
+  Home, Controls, and for admins Dashboard and Metadata Manager, each with a
+  short description. Choosing one opens its settings on the right, beside
+  the list, restyled to match (they're Jellyfin's own forms, so everything
+  saves as before). Dashboard, Metadata Manager and Remote Control open full
+  screen. Sign Out asks you to press it twice.
+  **Updates** shows the installed version and checks GitHub for a newer one
+  (at most every 6 hours), lists what's changed, and gives the one-line
+  command to update with a Copy button. A teal dot on the cog means an
+  update is out.
+- **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
+  search and film/show pages. Up and down move row by row, left and right
+  along a row, Up from the top reaches the menu, OK opens. Back returns to the
+  tile you were on.
+- **Fast:** the home screen is kept on the device and appears instantly, then
+  refreshes quietly; pictures are WebP where possible and only load as they
+  come into view; a film's details and backdrop start loading as soon as its
+  tile is selected, so its page usually opens at once.
+- **Theme:** teal-black background, text-only top bar with a bold wordmark,
+  near-square tiles with a teal outline, white Play buttons, quieter row titles.
+- Removes the Abyss Spotlight banner if it's installed.
+
+## Requirements
+
+- The **LinuxServer** Jellyfin image (`ghcr.io/linuxserver/jellyfin` or
+  `lscr.io/linuxserver/jellyfin`). JellyNow uses its startup-script folder.
+- Tested on Jellyfin 12 (Modern layout). Each user's
+  **Settings → Display → Theme** must be **Dark**.
+
+## Install (one command)
+
+Run on the server as root. On Unraid, use the web terminal (`>_`, top right).
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/install.sh | bash
+```
+
+Different appdata folder or container name:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/install.sh \
+  | JF_CONTAINER=jellyfin bash -s -- /mnt/user/appdata/jellyfin
+```
+
+> The one-line install only works while this repository is **public**. If it's
+> private, download it (Code → Download ZIP), copy it to the server, unzip, and
+> run `bash install.sh` from inside the folder.
+
+The installer looks at your Jellyfin container and uses the folders it
+already has:
+
+- `90-jellynow.sh` goes in whatever folder is mapped to `/custom-cont-init.d`
+  (the LinuxServer startup-script folder).
+- `jellynow.js` and `jellynow.css` go in `/custom-web` if you've mapped it,
+  otherwise in `jellynow/` inside Jellyfin's config folder, which Jellyfin can
+  always see.
+- If it finds Abyss Spotlight's startup script (`abyss-spotlight.sh`), it
+  removes it, since that puts the Abyss banner back at every start.
+
+Then it restarts Jellyfin. Open Jellyfin and press **Ctrl+Shift+R**
+(Cmd+Shift+R on a Mac).
+
+### Only if asked: give Jellyfin a startup-script folder
+
+If Jellyfin has no `/custom-cont-init.d` folder yet, the installer tells you
+the one line to add. Add it and **recreate** the container (a plain restart
+isn't enough), then run the installer again.
+
+**Docker Compose**, under `jellyfin:` → `volumes:`
+
+```yaml
+      - /mnt/user/appdata/jellyfin/custom-cont-init.d:/custom-cont-init.d:ro
+```
+
+**Unraid Docker template:** edit Jellyfin → *Add another Path, Port, Variable…*
+→ Path: Container Path `/custom-cont-init.d`, Host Path
+`/mnt/user/appdata/jellyfin/custom-cont-init.d` → **Apply**.
+
+### Loading the theme from GitHub instead
+
+You can load the theme straight from this repository by putting this in
+**Dashboard → Branding → Custom CSS** (the repository must be public):
+
+```css
+@import url('https://cdn.jsdelivr.net/gh/michaeln64/JellyNow@main/web/jellynow.css');
+```
+
+Then install only the home screen, so the theme isn't loaded twice:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/install.sh | JELLYNOW_NO_CSS=1 bash
+```
+
+jsDelivr can take up to 12 hours to pick up changes to `@main`. To refresh it
+now, open
+`https://purge.jsdelivr.net/gh/michaeln64/JellyNow@main/web/jellynow.css`.
+
+Check it loaded:
+
+```bash
+docker logs jellyfin 2>&1 | grep jellynow
+```
+
+## Settings
+
+Your settings live in **`jellynow.json`**, next to `jellynow.js` (usually
+`/mnt/user/appdata/jellyfin/custom-web/jellynow.json`; the installer prints the
+exact path). The installer creates it the first time and **never overwrites
+it**, so your choices survive updates. Change a value, save, and restart
+Jellyfin. Leave a setting out to use the default; `jellynow.example.json`
+beside it always has the full, current list.
+
+```json
+{
+  "heroItems": 5,
+  "showNetworks": false
+}
+```
+
+| Setting               | Default         | What it does                                  |
+|-----------------------|-----------------|-----------------------------------------------|
+| `heroItems`           | `8`             | Titles in the banner                          |
+| `heroIntervalMs`      | `9000`          | Time on each banner title (ms)                |
+| `heroTypes`           | `Movie,Series`  | What the banner features                      |
+| `rowSize`             | `16`            | Tiles per row                                 |
+| `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
+| `showClock`           | `false`         | Clock at the right of the top bar             |
+| `showMovieCollections`| `true`          | Movie Collections row under the films row     |
+| `replaceLibraryPages` | `true`          | NOW-style Movies / Shows / Music pages        |
+| `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
+| `nowMenu`             | `true`          | NOW-style top menu (search, Home, libraries, cog) |
+| `replaceSearch`       | `true`          | NOW-style search page                         |
+| `replaceDetails`      | `true`          | NOW-style film and show pages                 |
+| `replaceSettings`     | `true`          | The cog opens a NOW-style Settings page       |
+| `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
+| `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
+| `showContinueRow`     | `false`         | Separate Continue Watching row                |
+| `showNetworks`        | `true`          | Networks row under Shows                      |
+| `networks`            | (9 networks)    | Which networks, in what order, and their names |
+| `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
+| `refreshAfterMs`      | `60000`         | Home appears instantly when you come back, and reloads in the background if older than this |
+
+Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
+on).
+
+To use only the theme, delete `jellynow.js`. To use only the home screen,
+delete `jellynow.css`. Restart Jellyfin after either.
+
+## Filling the Movie Collections row
+
+Jellyfin can group films into their official collections (*Jurassic World*,
+*Toy Story*…) by itself, no plugin needed:
+
+1. **Dashboard → Libraries → Movies → Manage library**, tick **Automatically
+   add to collection**, and save.
+2. On the Movies library, **⋮ → Refresh metadata → Replace all metadata**
+   (leave "Replace existing images" unticked) so existing films are checked.
+
+You can also make your own: on any film, **⋮ → Add to collection**.
+
+## Updating
+
+Run the install command again. It replaces the files and restarts Jellyfin,
+and keeps your `jellynow.json`.
+
+## Uninstall
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/uninstall.sh | bash
+```
+
+or `bash uninstall.sh` from a downloaded copy. It leaves your `jellynow.json`
+in case you reinstall. Any volume lines you added can
+stay; they do nothing once the files are gone.
+
+## Where it shows
+
+Jellyfin's web interface and apps built on it: browsers, Jellyfin Media
+Player, and the Android and iOS apps. Native TV apps such as Swiftfin, Android
+TV, Roku and Tizen draw their own screens and aren't affected.
+
+## How it works
+
+LinuxServer images run any script in `/custom-cont-init.d` when the container
+starts. `90-jellynow.sh` copies `jellynow.js` and `jellynow.css` (from
+`/custom-web` or `/config/jellynow`) into Jellyfin's web folder and adds one
+`<link>` and one `<script>` line to `index.html`. Jellyfin updates replace the
+web folder, so the script redoes this on every start.
