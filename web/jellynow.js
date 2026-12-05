@@ -256,6 +256,11 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     return null;
   }
 
+  /* the first of these shows that has a wide picture (the newest may not yet) */
+  function withPicture(list) {
+    return list.filter(function (x) { return (x.BackdropImageTags || []).length || (x.ImageTags || {}).Thumb; })[0] || list[0] || null;
+  }
+
   function detailsHash(item) {
     return '#/details?id=' + encodeURIComponent(item.Id) + '&serverId=' + encodeURIComponent(api().serverId());
   }
@@ -502,11 +507,11 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       var studios = (g.match || [g.name]).join('|');
       return get('Users/' + userId + '/Items', {
         IncludeItemTypes: 'Series', Recursive: true, Studios: studios,
-        SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending', Limit: 1,
+        SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending', Limit: 8,
         EnableImageTypes: 'Backdrop,Thumb', ImageTypeLimit: 1, EnableUserData: false
       }).then(function (x) {
         return { Type: 'Network', Name: g.name, studios: studios,
-                 ChildCount: (x && x.TotalRecordCount) || 0, show: ((x && x.Items) || [])[0] || null };
+                 ChildCount: (x && x.TotalRecordCount) || 0, show: withPicture((x && x.Items) || []) };
       }).catch(function () { return null; });
     }));
 
@@ -1049,11 +1054,11 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       : Promise.all((CONFIG.networks || []).map(function (g) {
           var studios = (g.match || [g.name]).join('|');
           return get('Users/' + uid() + '/Items', { IncludeItemTypes: 'Series', Recursive: true, Studios: studios,
-            SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending', Limit: 1, Fields: 'Overview',
+            SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending', Limit: 8, Fields: 'Overview',
             EnableImageTypes: 'Backdrop,Thumb,Logo', ImageTypeLimit: 1, EnableUserData: false })
             .then(function (x) {
               return { Type: 'Network', Id: 'net-' + g.name, Name: g.name, _full: true,
-                       ChildCount: (x && x.TotalRecordCount) || 0, show: ((x && x.Items) || [])[0] || null,
+                       ChildCount: (x && x.TotalRecordCount) || 0, show: withPicture((x && x.Items) || []),
                        href: '#/tv?topParentId=' + encodeURIComponent(t.id) + '&collectionType=tvshows&studios=' +
                              encodeURIComponent(studios) + '&nhname=' + encodeURIComponent(g.name) };
             }).catch(function () { return null; });
@@ -1095,7 +1100,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var left = el('div', 'nb-left');
     var head = el('div', 'nb-head');
     head.appendChild(el('span', 'nb-lib', libName || ''));
-    head.appendChild(el('span', 'nb-div'));
+    if (sortsFor(target.type, target.view).length) head.appendChild(el('span', 'nb-div'));
     var sorts = el('div', 'nb-sort');
     sortsFor(target.type, target.view).forEach(function (s, n) {
       var b = el('button', n === B.sort ? 'is-on' : null, s.name);
