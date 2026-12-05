@@ -152,9 +152,12 @@ isn't enough), then run the installer again.
 → Path: Container Path `/custom-cont-init.d`, Host Path
 `/mnt/user/appdata/jellyfin/custom-cont-init.d` → **Apply**.
 
-### Loading the theme from GitHub instead
+### Loading the theme from GitHub instead (not recommended)
 
-You can load the theme straight from this repository by putting this in
+Installed normally, the theme is part of the page and is ready before anything
+shows. Loaded from GitHub through Custom CSS, Jellyfin only fetches it after
+the page has appeared, so for about a second each time the page loads you see
+Jellyfin's own look first. If you still want to, put this in
 **Dashboard → Branding → Custom CSS** (the repository must be public):
 
 ```css
