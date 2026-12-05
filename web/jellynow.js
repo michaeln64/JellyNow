@@ -2289,7 +2289,13 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
         if (!force && cached && cached.sha === mine.sha && Date.now() - cached.at < 6 * 3600e3) return cached.res;
         return fetch('https://api.github.com/repos/' + REPO + '/compare/' + mine.sha + '...main',
                      { headers: { Accept: 'application/vnd.github+json' } })
-          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (r) {
+            /* 404: the installed version isn't in the repository's history any more
+               (history was reset), so it's older than anything there */
+            if (r.status === 404) return { status: 'ahead', files: [{ filename: 'web/jellynow.js' }], commits: [] };
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+          })
           .then(function (c) {
             var files = (c.files || []).map(function (f) { return f.filename; });
             var matters = files.some(function (f) { return /^(web|init)\/|^install\.sh$/.test(f); });
