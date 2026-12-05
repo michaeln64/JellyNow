@@ -1179,7 +1179,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     input.type = 'text';                   // 'search' adds the browser's own clear button
     input.setAttribute('inputmode', 'search');
     input.setAttribute('enterkeyhint', 'search');
-    input.placeholder = 'Search films, shows, music and people';
+    input.placeholder = CONFIG.searchKeyboard === false ? 'Search films, shows, music and people' : 'Search';
     input.setAttribute('aria-label', 'Search');
     input.autocomplete = 'off';
     input.addEventListener('input', function () { setQuery(input.value, true); });
