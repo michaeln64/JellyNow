@@ -126,8 +126,11 @@
 #${ID} .nh-feature .nh-fpanel span{font-size:.8rem;color:rgba(255,255,255,.65);}
 /* film rows: portrait posters, no text on top (the poster has the title) */
 #${ID} .nh-row--poster .nh-tile{aspect-ratio:2/3;width:clamp(130px,12.5vw,220px);}
-#${ID} .nh-row--poster .nh-tile:not(.nh-sq) .nh-t,
-#${ID} .nh-row--poster .nh-tile:not(.nh-sq)::after{display:none;}
+#${ID} .nh-row--poster .nh-tile:not(.nh-sq):not(.nh-nopic) .nh-t,
+#${ID} .nh-row--poster .nh-tile:not(.nh-sq):not(.nh-nopic)::after{display:none;}
+/* no artwork: show the name on a plain tile */
+#${ID} .nh-tile.nh-nopic{background:linear-gradient(160deg,#1f3236,#14242a) !important;}
+#${ID} .nh-tile.nh-nopic::after{display:none;}
 /* empty placeholder in a poster row: poster height, wider for the text */
 #${ID} .nh-row--poster .nh-tile.nh-empty{aspect-ratio:auto;width:clamp(260px,30vw,460px);
   height:calc(clamp(130px,12.5vw,220px) * 3 / 2);}
@@ -312,6 +315,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     var a = el('a', square ? 'nh-tile nh-sq' : 'nh-tile');
     a.href = detailsHash(item);
     var pic = square ? squareImage(item) : poster ? (posterImage(item) || wideImage(item)) : wideImage(item);
+    if (!pic) a.classList.add('nh-nopic');
     if (pic) a.style.backgroundImage = 'url("' + pic + '")';
     var t = el('div', 'nh-t');
     if (item.Type === 'MusicAlbum' || item.Type === 'Audio') {
@@ -946,6 +950,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var css = `
 html.ns-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;}
 html.ns-on body{overflow:hidden !important;}
+html.ns-on header.MuiAppBar-root{background:rgba(11,19,21,.97) !important;}
 #${SID}{position:fixed;inset:0;z-index:5;overflow-y:auto;padding:84px 0 4em 0;box-sizing:border-box;
   background:var(--now-bg,#0b1315);color:#fff;scrollbar-width:thin;scrollbar-color:#333 transparent;}
 #${SID} .ns-bar{display:flex;align-items:center;gap:.8em;margin:0 3.3% 1.6em 3.3%;
@@ -970,8 +975,9 @@ html.ns-on body{overflow:hidden !important;}
 #${SID} .nh-tile.nh-person{aspect-ratio:auto;width:calc(clamp(180px,17.5vw,300px) * 9 / 16);height:auto;
   background:none !important;overflow:visible;}
 #${SID} .nh-person::after,#${SID} .nh-person::before{display:none;}
-#${SID} .nh-person .ns-face{display:block;width:100%;aspect-ratio:1/1;border-radius:50%;background:#1b282c center/cover no-repeat;
-  border:3px solid transparent;box-sizing:border-box;transition:border-color .12s;}
+#${SID} .nh-person .ns-face{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:1/1;border-radius:50%;
+  background:#1b282c center/cover no-repeat;border:3px solid transparent;box-sizing:border-box;transition:border-color .12s;
+  color:rgba(255,255,255,.55);font-size:1.5rem;font-weight:300;letter-spacing:.05em;}
 #${SID} .nh-person:hover .ns-face,#${SID} .nh-person:focus-visible .ns-face{border-color:var(--now-focus,#19a7a3);}
 #${SID} .nh-person .nh-t{position:static;margin-top:.45em;text-align:center;}
 #${SID} .nh-person .nh-t b{font-size:.8rem;white-space:normal;}`;
@@ -998,6 +1004,7 @@ html.ns-on body{overflow:hidden !important;}
     var face = el('span', 'ns-face');
     var tag = (p.ImageTags || {}).Primary || p.PrimaryImageTag;
     if (tag) face.style.backgroundImage = 'url("' + img(p.Id, 'Primary', tag, 300) + '")';
+    else face.textContent = (p.Name || '?').split(/\s+/).map(function (w) { return w.charAt(0); }).slice(0, 2).join('').toUpperCase();
     a.appendChild(face);
     var t = el('div', 'nh-t');
     t.appendChild(el('b', null, p.Name));
