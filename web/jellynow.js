@@ -1640,7 +1640,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   var DID = 'now-details';
   var D = { el: null, id: null, item: null, seq: 0, skip: null, lastFocus: null };
   var TYPES = {};                                   // id -> type, from tiles already shown
-  var TAKE = { Movie: 1, Series: 1, Episode: 1, MusicAlbum: 1, MusicArtist: 1 };
+  var TAKE = { Movie: 1, Series: 1, Episode: 1, MusicAlbum: 1, MusicArtist: 1, BoxSet: 1 };
   function seriesIdOf(item) { return item.Type === 'Series' ? item.Id : item.SeriesId; }
   var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>';
@@ -1701,6 +1701,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 #${DID} .nd-classic{font-size:.8rem;color:rgba(255,255,255,.45);text-decoration:none;margin-left:.5em;}
 #${DID} .nd-classic:hover,#${DID} .nd-classic:focus-visible{color:#fff;}
 #${DID} .nd-rows{position:relative;z-index:2;padding:0 0 4em 3.3%;}
+#${DID} .nd-grid{flex-wrap:wrap;overflow:visible;row-gap:16px;gap:16px 12px;}
 #${DID} .nd-seasons{display:flex;flex-wrap:wrap;gap:.4em 1.3em;margin:0 0 .7em;}
 #${DID} .nd-seasons button{background:none;border:0;border-bottom:2px solid transparent;color:rgba(255,255,255,.55);
   font:inherit;font-size:.98rem;padding:.15em 0;cursor:pointer;outline:none;scroll-margin:96px 0 48px 0;}
@@ -1883,12 +1884,19 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
         bits.push(el('span', null, item.ProductionYear + (end && end !== item.ProductionYear ? '–' + end : '')));
       }
       if (item.ChildCount) bits.push(el('span', null, item.ChildCount + (item.ChildCount === 1 ? ' Season' : ' Seasons')));
+    } else if (item.Type === 'BoxSet') {
+      bits.push(el('span', 'nd-kind', 'Collection'));
+      var n = item.ChildCount || item.RecursiveItemCount;
+      if (n) bits.push(el('span', null, n + (n === 1 ? ' film' : ' films')));
+      bits.push(el('span', 'nd-years'));                  // filled in once the films are in
     } else {
       if (item.ProductionYear) bits.push(el('span', null, String(item.ProductionYear)));
       if (item.RunTimeTicks) bits.push(el('span', null, runtime(item.RunTimeTicks)));
     }
     if ((item.Genres || []).length) bits.push(el('span', null, item.Genres.slice(0, 2).join(', ')));
     bits.forEach(function (b, i) { if (i) meta.appendChild(el('span', 'nd-sep', '|')); meta.appendChild(b); });
+    var yrs = meta.querySelector('.nd-years');
+    if (yrs) { yrs.style.display = 'none'; yrs.previousSibling.style.display = 'none'; }
     if (item.OfficialRating) meta.appendChild(el('span', 'nd-badge', item.OfficialRating));
     qualityBadges(item).forEach(function (q) { meta.appendChild(el('span', 'nd-badge is-q', q)); });
     info.appendChild(meta);
@@ -1948,6 +1956,9 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       acts.appendChild(main);
       if (resumable) acts.appendChild(detailsButton('Start over', ICON_BACK, null, function () {
         pressJellyfin('.btnReplay', item.Id);
+      }));
+      if (item.Type === 'BoxSet') acts.appendChild(detailsButton('Shuffle', ICON_SHUFFLE, null, function () {
+        pressJellyfin('.btnShuffle', item.Id);
       }));
       if ((item.RemoteTrailers || []).length || item.LocalTrailerCount) acts.appendChild(detailsButton('Trailer', ICON_FILM, null, function () {
         pressJellyfin('.btnPlayTrailer', item.Id);
@@ -2238,6 +2249,11 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
         if (D.wantSeason) showSeason(item, D.wantSeason);
       }).catch(function () {});
     }
+    if (item.Type === 'BoxSet') {
+      collectionRows(item, rows, bg, !bt);
+      root.appendChild(rows);
+      return root;
+    }
     var cast = (item.People || []).filter(function (p) { return p.Type === 'Actor'; }).slice(0, CONFIG.rowSize);
     if (cast.length) {
       var cr = el('section', 'nh-row');
@@ -2261,6 +2277,38 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       }).catch(function () {});
     root.appendChild(rows);
     return root;
+  }
+
+  /* a collection's films, oldest first, as a grid of posters */
+  function collectionRows(item, rows, bg, needBg) {
+    var sec = el('section', 'nh-row nh-row--poster nd-coll');
+    var head = el('div', 'nh-rowhead');
+    head.appendChild(el('span', 'is-on', 'In this collection'));
+    sec.appendChild(head);
+    var grid = el('div', 'nh-track nd-grid');
+    sec.appendChild(grid);
+    rows.appendChild(sec);
+    get('Users/' + uid() + '/Items', { ParentId: item.Id, SortBy: 'ProductionYear,PremiereDate,SortName', SortOrder: 'Ascending',
+      Fields: FIELDS + ',BackdropImageTags', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 })
+      .then(function (r) {
+        var films = r.Items || [];
+        if (!films.length) { grid.appendChild(el('div', 'nd-note', 'Nothing in this collection yet.')); return; }
+        films.forEach(function (f) { grid.appendChild(tile(f, 'poster')); });
+        /* year range in the line under the title */
+        var ys = films.map(function (f) { return f.ProductionYear; }).filter(Boolean);
+        var yrs = D.el && D.el.querySelector('.nd-years');
+        if (yrs && ys.length) {
+          var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+          yrs.textContent = lo === hi ? String(lo) : lo + '–' + hi;
+          yrs.style.display = '';
+          if (yrs.previousSibling) yrs.previousSibling.style.display = '';
+        }
+        /* no picture of its own: use the newest film's */
+        if (needBg) {
+          var f = films.slice().reverse().filter(function (x) { return (x.BackdropImageTags || []).length; })[0];
+          if (f) bg.style.backgroundImage = 'url("' + img(f.Id, 'Backdrop', f.BackdropImageTags[0], screenWidth()) + '")';
+        }
+      }).catch(function () {});
   }
 
   /* film/show details, fetched early when a tile is pointed at or selected,
