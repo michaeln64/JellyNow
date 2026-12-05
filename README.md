@@ -72,6 +72,15 @@ each user only sees their own libraries and watch progress.
   (a quick check each time a page loads), lists what's changed, and gives the one-line
   command to update with a Copy button. A teal dot on the cog means an
   update is out.
+- **Sign-in** like NOW: "Who's watching?" with everyone's picture, then a
+  PIN pad (keypad, keyboard or remote). The PIN is simply that account's
+  Jellyfin password set to digits (Settings → Profile), so nothing changes on
+  the server; "Use password instead" is there for accounts with a normal
+  password, plus Other user and Quick Connect, all in the same style.
+  Because a 4-digit PIN is easy to guess, make sure Dashboard → Users →
+  (user) → "Maximum number of failed login attempts before user is locked
+  out" is set, especially if your server is reachable from the internet.
+  `#/login?jn=0` always opens Jellyfin's own sign-in page.
 - **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
   search and film/show pages. Up and down move row by row, left and right
   along a row, Up from the top reaches the menu, OK opens. Back returns to the
@@ -196,6 +205,8 @@ beside it always has the full, current list.
 | `replaceSearch`       | `true`          | NOW-style search page                         |
 | `replaceDetails`      | `true`          | NOW-style film and show pages                 |
 | `replaceSettings`     | `true`          | The cog opens a NOW-style Settings page       |
+| `replaceLogin`        | `true`          | NOW-style sign-in: pick a profile, then a PIN pad |
+| `pinLength`           | `4`             | PIN digits (signs in as soon as they're all typed) |
 | `settingsBackdrop`    | `false`         | Settings page background: plain teal (`false`) or the blurred banner picture (`true`) |
 | `themeAdmin`          | `true`          | NOW colours (not layout) on the Dashboard and Metadata Manager |
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
