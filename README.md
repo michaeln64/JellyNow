@@ -219,6 +219,7 @@ beside it always has the full, current list.
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
+| `continueInNextUp`    | `true`          | Next Up row starts with what you're part-way through (with time left), then the next episodes |
 | `showNetworks`        | `true`          | Networks row under Shows                      |
 | `networks`            | (9 networks)    | Which networks, in what order, and their names |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |

@@ -42,6 +42,7 @@
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
+    continueInNextUp: true,    // Next Up row starts with part-watched films and episodes (not the one in the first row's card)
     showNetworks: true,        // "Networks" row under Shows
     /* the networks shown, in this order. "match" lists the names TMDB uses for
        each one (shows also list production companies, so only these count).
@@ -409,8 +410,9 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       var sub = [];
       if (item.ProductionYear) sub.push(item.ProductionYear);
       if ((item.Genres || [])[0]) sub.push(item.Genres[0]);
-      if (sub.length) t.appendChild(el('i', null, sub.join(' • ')));
+      if (sub.length && !item._left) t.appendChild(el('i', null, sub.join(' • ')));   // films part-watched: time left instead
     }
+    if (item._left && timeLeft(item)) t.appendChild(el('i', 'nh-left', timeLeft(item)));
     a.appendChild(t);
     var pct = item.UserData && item.UserData.PlayedPercentage;
     if (pct) { var p = el('div', 'nh-prog'); p.style.width = Math.min(100, pct) + '%'; a.appendChild(p); }
@@ -622,11 +624,23 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
        you've played, most recent first */
     var onTheGoAll = data.resumeTv.concat(data.resumeMovies, data.listening)
       .sort(byLastPlayed).slice(0, CONFIG.rowSize);
+    /* Next Up: what you're part-way through first (most recent first, minus
+       the card above), then the next episode of each show you're following */
+    var nextUpRow = data.nextUp;
+    if (CONFIG.continueInNextUp) {
+      var midway = data.resumeTv.concat(data.resumeMovies).sort(byLastPlayed)
+        .filter(function (i) { return i !== onTheGo; })
+        .map(function (i) { return Object.assign({}, i, { _left: true }); });
+      var busyShows = {};
+      midway.concat(onTheGo ? [onTheGo] : []).forEach(function (i) { if (i.SeriesId) busyShows[i.SeriesId] = 1; });
+      nextUpRow = midway.concat(data.nextUp.filter(function (i) { return !busyShows[i.SeriesId]; }))
+        .slice(0, CONFIG.rowSize);
+    }
     var list = [
       row(['Home', 'New and Trending'], data.latest, null, { size: 'big', feature: onTheGo }),
       CONFIG.showContinueRow && row(null, onTheGoAll, { text: 'Continue Watching', href: libraryHash(v, hasLib('movies') ? 'movies' : 'tvshows'),
         emptyText: 'Nothing on the go. Start a film, an episode or an album and it will appear here.' }),
-      hasLib('tvshows') && row(null, data.nextUp, { text: 'Next Up',
+      hasLib('tvshows') && row(null, nextUpRow, { text: 'Next Up',
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
         emptyText: 'Watch an episode of a show and the next one will wait here.' })
     ];
