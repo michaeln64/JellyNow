@@ -15,7 +15,8 @@ each user only sees their own libraries and watch progress.
   and a two-line description. Changes every 9 seconds; click to open the title.
 - **Home / New and Trending:** big tiles of your newest films and shows,
   overlapping the bottom of the banner, led by a NOW-style card for whatever
-  you watched last ("Continue Watching … 26 mins left").
+  you watched last ("Continue Watching … 26 mins left"), or, if nothing is
+  part-watched, your next episode ("Up Next").
 - **Next Up**, starting with a "View All" tile. (A separate Continue Watching
   row is available with `showContinueRow: true`.)
 - Square album tiles for music.
@@ -36,7 +37,6 @@ each user only sees their own libraries and watch progress.
   the left (square covers for music) with "Recently Added / A–Z / Top Rated"
   and a "1 of 558" counter, and the selected title's backdrop and details on
   the right (stars, year, running time or seasons, age rating, description).
-  A "Classic view" link opens Jellyfin's own library page.
 - **Film and show pages** like NOW: full-screen backdrop, the title's logo,
   stars, year, running time or seasons, genres, age rating and picture/sound
   badges (4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles), description, who's
@@ -45,8 +45,13 @@ each user only sees their own libraries and watch progress.
   next episode, season tabs and episode cards with pictures and synopses
   (select one to play it). Then a **Cast** row and **More Like This**.
   Playback uses Jellyfin's own player, so nothing about playing changes.
-  People, episodes and albums keep Jellyfin's page; "Classic view" opens
-  Jellyfin's page for any title.
+  People and episodes keep Jellyfin's page.
+- **Album pages** to match: the cover over a blurred copy of itself, title,
+  artist, year, tracks, length and genres, **Play / Shuffle / Instant Mix**,
+  the track list (select a track to play the album from there), then more by
+  the same artist.
+- **Cast and Watch together (SyncPlay)** sit with the Play buttons on film,
+  show and album pages instead of in the top bar.
 - **Settings page** behind the cog, in the same style: your picture and name,
   then Profile, Quick Connect, Remote Control, Playback, Subtitles, Display,
   Home, Controls, and for admins Dashboard and Metadata Manager, each with a
