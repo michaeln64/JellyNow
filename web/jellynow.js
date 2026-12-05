@@ -2803,6 +2803,20 @@ html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{vi
 #${LID} .nl-input{height:3em;padding:0 1em;border-radius:2px;border:1px solid rgba(255,255,255,.15);background:rgba(27,40,44,.85);
   color:#fff;font:inherit;font-size:1rem;outline:none;}
 #${LID} .nl-input:focus{border-color:var(--now-focus,#19a7a3);box-shadow:0 0 0 2px var(--now-focus,#19a7a3);}
+/* the browser's saved-login fill keeps the dark look */
+#${LID} .nl-input:-webkit-autofill,#${LID} .nl-input:-webkit-autofill:hover,#${LID} .nl-input:-webkit-autofill:focus{
+  -webkit-box-shadow:0 0 0 100px #1b282c inset !important;-webkit-text-fill-color:#fff !important;caret-color:#fff;
+  transition:background-color 99999s ease-out 0s;}
+#${LID} .nl-input::placeholder{color:rgba(255,255,255,.45);}
+#${LID} .nl-plus{background:rgba(255,255,255,.07);font-size:2.6rem;}
+#${LID} .nl-qcicon{background:rgba(25,167,163,.15);}
+#${LID} .nl-qcicon svg{width:46px;height:46px;fill:var(--now-focus,#19a7a3);}
+#${LID} .nl-code{gap:10px;margin:.2em 0 1.2em;}
+#${LID} .nl-digit{font-size:2rem;font-weight:300;letter-spacing:0;border-color:rgba(25,167,163,.6);}
+#${LID} .nl-steps{margin:0 0 1.2em;padding-left:1.3em;max-width:430px;color:rgba(255,255,255,.75);font-size:.95rem;line-height:1.55;}
+#${LID} .nl-wait{color:rgba(255,255,255,.5);font-size:.9rem;animation:nl-pulse 1.6s ease-in-out infinite;}
+@keyframes nl-pulse{50%{opacity:.4;}}
+html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;pointer-events:none !important;}
 #${LID} .nl-go{height:3em;border:0;border-radius:2px;background:#fff;color:#0b1315;font:inherit;font-weight:600;font-size:1rem;cursor:pointer;outline:none;}
 #${LID} .nl-go:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);}`;
     var s = document.createElement('style');
@@ -2820,6 +2834,7 @@ html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{vi
   }
 
   function loginReset(title) {
+    qcClose();
     var root = L.el;
     root.innerHTML = '';
     root.appendChild(el('div', 'nl-logo', L.server || ''));
@@ -2838,6 +2853,63 @@ html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{vi
     return page && [].slice.call(page.querySelectorAll('button')).filter(function (b) {
       return re.test(b.textContent) && !b.closest('.hide');
     })[0];
+  }
+
+  /* Quick Connect: Jellyfin makes the code and waits for it to be approved
+     (and signs in when it is); we just show its code our way */
+  function qcDialog() {
+    return [].filter.call(document.querySelectorAll('.dialog.opened'), function (d) { return /\b\d{6}\b/.test(d.textContent); })[0];
+  }
+  function qcClose() {
+    clearInterval(L.qcT);
+    var d = qcDialog(), ok = d && d.querySelector('button');
+    if (ok) ok.click();
+    document.documentElement.classList.remove('nl-qc');
+  }
+  function quickConnect() {
+    var b = jfLoginButton(/Quick Connect/i);
+    if (!b) return;
+    var root = loginReset(null);
+    var box = el('div', 'nl-pin nl-qcbox');
+    box.insertAdjacentHTML('beforeend', '<span class="nl-face nl-qcicon">' + svgIcon('quick') + '</span>');
+    box.appendChild(el('div', 'nl-who', 'Quick Connect'));
+    var ask = el('div', 'nl-ask', 'Getting a code…');
+    box.appendChild(ask);
+    var code = el('div', 'nl-dots nl-code');
+    box.appendChild(code);
+    var how = el('ol', 'nl-steps');
+    ['On a phone, tablet or computer where you’re already signed in, open Settings.',
+     'Choose Quick Connect and enter this code.',
+     'This screen signs in by itself as soon as you do.'].forEach(function (t) { how.appendChild(el('li', null, t)); });
+    box.appendChild(el('div', 'nl-err', ''));
+    var links = el('div', 'nl-links');
+    var back = el('button', 'nl-link', 'Back to profiles');
+    back.type = 'button';
+    back.addEventListener('click', showUsers);
+    links.appendChild(back);
+    root.appendChild(box);
+    document.documentElement.classList.add('nl-qc');       // Jellyfin's own code box stays out of sight
+    b.click();
+    var t0 = Date.now();
+    L.qcT = setInterval(function () {
+      var d = qcDialog(), m = d && d.textContent.match(/\b(\d{6})\b/);
+      if (m) {
+        clearInterval(L.qcT);
+        var ok = d.querySelector('button');
+        if (ok) ok.click();                                 // closing it doesn't stop Jellyfin waiting
+        ask.textContent = 'Your code';
+        m[1].split('').forEach(function (c) { code.appendChild(el('span', 'nl-dot nl-digit', c)); });
+        box.insertBefore(how, box.querySelector('.nl-err'));
+        box.appendChild(el('div', 'nl-wait', 'Waiting for approval…'));
+        box.appendChild(links);
+        loginFocus('.nl-link');
+      } else if (Date.now() - t0 > 8000) {
+        clearInterval(L.qcT);
+        document.documentElement.classList.remove('nl-qc');
+        ask.textContent = 'Quick Connect isn’t available right now.';
+        box.appendChild(links);
+      }
+    }, 150);
   }
 
   function showUsers() {
@@ -2860,15 +2932,14 @@ html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{vi
     other.addEventListener('click', function () { showPassword(null); });
     list.appendChild(other);
     root.appendChild(list);
-    var links = el('div', 'nl-links');
-    [[/Quick Connect/i, 'Use Quick Connect'], [/Forgot/i, 'Forgot your PIN?']].forEach(function (x) {
-      if (!jfLoginButton(x[0])) return;
-      var a = el('button', 'nl-link', x[1]);
-      a.type = 'button';
-      a.addEventListener('click', function () { var b = jfLoginButton(x[0]); if (b) b.click(); });
-      links.appendChild(a);
-    });
-    if (links.childNodes.length) root.appendChild(links);
+    if (jfLoginButton(/Quick Connect/i)) {
+      var links = el('div', 'nl-links');
+      var qc = el('button', 'nl-link', 'Use Quick Connect');
+      qc.type = 'button';
+      qc.addEventListener('click', quickConnect);
+      links.appendChild(qc);
+      root.appendChild(links);
+    }
     loginFocus('.nl-user');
   }
 
@@ -2930,9 +3001,11 @@ html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{vi
 
   function showPassword(u) {
     L.user = u; L.pin = '';
-    var root = loginReset(u ? null : 'Sign in');
+    var root = loginReset(null);
     var box = el('div', 'nl-pin');
     if (u) { box.appendChild(loginFace(u)); box.appendChild(el('div', 'nl-who', u.Name)); box.appendChild(el('div', 'nl-ask', 'Enter your password')); }
+    else { box.appendChild(el('span', 'nl-face nl-plus', '+')); box.appendChild(el('div', 'nl-who', 'Other user'));
+           box.appendChild(el('div', 'nl-ask', 'Enter your name and password')); }
     var form = el('form', 'nl-form');
     var name = el('input', 'nl-input');
     name.placeholder = 'Name'; name.autocomplete = 'username';
