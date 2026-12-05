@@ -44,7 +44,9 @@ each user only sees their own libraries and watch progress.
   next episode, season tabs and episode cards with pictures and synopses
   (select one to play it). Then a **Cast** row and **More Like This**.
   Playback uses Jellyfin's own player, so nothing about playing changes.
-  People and episodes keep Jellyfin's page.
+  **Episodes** get the same page: the show's logo, "S1:E3 · title",
+  Resume / Start over / Mark watched / Go to show, and the rest of the season.
+  People keep Jellyfin's page.
 - **Album pages** to match: the cover over a blurred copy of itself, title,
   artist, year, tracks, length and genres, **Play / Shuffle / Instant Mix**,
   the track list (select a track to play the album from there), then more by
