@@ -15,8 +15,12 @@ each user only sees their own libraries and watch progress.
   and a two-line description. Changes every 9 seconds; click to open the title.
 - **Home / New and Trending:** your newest films and shows, overlapping the
   bottom of the banner like NOW.
-- **Continue Watching** and **Next Up**, each starting with a "View All" tile.
-- **Recently added in …** a row for each film and TV library.
+- **Continue Watching TV**, **Next Up**, **Continue Watching Movies** and
+  **Continue Listening** (music), each starting with a "View All" tile.
+- **Movie Collections** and **TV Collections** rows (any collection with a
+  show in it counts as TV).
+- Square album tiles for music.
+- **Recently added in …** a row for each film, TV and music library.
 - **Theme:** teal-black background, text-only top bar with a bold wordmark,
   near-square tiles with a teal outline, white Play buttons, quieter row titles.
 - Removes the Abyss Spotlight banner if it's installed.
