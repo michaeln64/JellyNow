@@ -27,10 +27,11 @@ each user only sees their own libraries and watch progress.
   Each tile opens a browse screen of just that network's shows. Change the
   list, its order, or the names each network goes by in `networks` in
   `CONFIG`.
-- **Top menu** like NOW: your server name as the logo, then a search icon,
-  Home, your libraries and a settings cog, with a thin underline under the
-  page you're on. SyncPlay, Cast, the clock and your profile stay on the right.
-- **Clock** at the right of the top bar.
+- **Top menu** like NOW: your server name as the logo on the left, then a
+  search icon, Home, your libraries and a settings cog centred across the
+  bar, with a thin underline under the page you're on. The cog opens the
+  profile menu (Profile, Settings, Dashboard, Sign Out…), so the profile
+  picture is hidden. SyncPlay and Cast stay on the right.
 - **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
   the left (square covers for music) with "Recently Added / A–Z / Top Rated"
   and a "1 of 558" counter, and the selected title's backdrop and details on
@@ -133,7 +134,7 @@ it, and restart Jellyfin:
 | `heroTypes`           | `Movie,Series`  | What the banner features                      |
 | `rowSize`             | `16`            | Tiles per row                                 |
 | `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
-| `showClock`           | `true`          | Clock at the right of the top bar             |
+| `showClock`           | `false`         | Clock at the right of the top bar             |
 | `showMovieCollections`| `true`          | Movie Collections row under the films row     |
 | `replaceLibraryPages` | `true`          | NOW-style Movies / Shows / Music pages        |
 | `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
