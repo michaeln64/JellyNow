@@ -130,11 +130,14 @@
 /* "what you're watching" card: picture on top, details panel below */
 #${ID} .nh-feature{display:flex;flex-direction:column;aspect-ratio:auto;background:#122226;
   width:calc(clamp(300px,31vw,560px) * .6);height:calc(clamp(300px,31vw,560px) * 9 / 16);}
+/* a little wider than square (5:4), so the picture keeps its 16:9 shape
+   and the details sit underneath; same height as the tiles next to it */
+#${ID} .nh-row--big .nh-tile.nh-feature{width:calc(clamp(300px,31vw,560px) * 9 / 16 * 1.25);}
 #${ID} .nh-feature::after{display:none;}
-#${ID} .nh-feature .nh-fimg{position:relative;flex:0 0 58%;background:#1b282c center/cover no-repeat;}
+#${ID} .nh-feature .nh-fimg{position:relative;flex:0 0 auto;aspect-ratio:16/9;background:#1b282c center/cover no-repeat;}
 #${ID} .nh-feature .nh-fprog{position:absolute;left:0;bottom:0;height:3px;background:#fff;}
-#${ID} .nh-feature .nh-fpanel{display:flex;flex-direction:column;gap:.2em;padding:.65em .85em;min-width:0;}
-#${ID} .nh-feature .nh-fpanel small{font-size:.8rem;color:rgba(255,255,255,.65);}
+#${ID} .nh-feature .nh-fpanel{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.12em;padding:.4em .85em;min-width:0;min-height:0;overflow:hidden;}
+#${ID} .nh-feature .nh-fpanel small{font-size:.74rem;color:rgba(255,255,255,.65);}
 #${ID} .nh-feature .nh-fpanel strong{font-size:1rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${ID} .nh-feature .nh-fpanel span{font-size:.8rem;color:rgba(255,255,255,.65);}
 /* film rows: portrait posters, no text on top (the poster has the title) */
@@ -189,6 +192,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   #${ID} .nh-info{width:88%;top:auto;bottom:calc(16vh + 1.8rem);max-height:calc(100% - 16vh - 1.8rem - 64px);}
   #${ID} .nh-rows{margin-top:-16vh;}
   #${ID} .nh-tile{width:62vw;}
+  #${ID} .nh-row--big .nh-tile.nh-feature{width:calc(62vw * 9 / 16 * 1.25);height:calc(62vw * 9 / 16);}
   #${ID} .nh-tile.nh-sq{width:calc(62vw * 9 / 16);}
   #${ID} .nh-empty{height:calc(62vw * 9 / 16);}
 }`;
