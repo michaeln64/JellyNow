@@ -140,6 +140,7 @@ it, and restart Jellyfin:
 | `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
 | `nowMenu`             | `true`          | NOW-style top menu (search, Home, libraries, cog) |
 | `replaceSearch`       | `true`          | NOW-style search page                         |
+| `searchKeyboard`      | `'auto'`        | On-screen keyboard: `'auto'` (on for TVs), `true`, `false` |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `showNetworks`        | `true`          | Networks row under Shows                      |
 | `networks`            | (9 networks)    | Which networks, in what order, and their names |

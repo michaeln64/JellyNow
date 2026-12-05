@@ -1143,7 +1143,6 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     })).then(function () {
       if (seq !== SR.seq) return;
       if (!found) { msg.style.display = ''; msg.textContent = 'Nothing found for \u201c' + q + '\u201d.'; }
-      rememberSearch(q);
     });
   }
 
@@ -1172,7 +1171,10 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     input.setAttribute('aria-label', 'Search');
     input.autocomplete = 'off';
     input.addEventListener('input', function () { setQuery(input.value, true); });
-    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') setQuery(''); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setQuery('');
+      if (e.key === 'Enter' && SR.q) rememberSearch(SR.q);
+    });
     bar.appendChild(input);
     var clear = el('button', 'ns-clear', '×');
     clear.type = 'button';
@@ -1188,7 +1190,12 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     bar.appendChild(kbt);
     root.appendChild(bar);
     root.appendChild(keyboardBuild(input));
-    root.appendChild(el('div', 'ns-results'));
+    var results = el('div', 'ns-results');
+    /* a search counts as "recent" once you open one of its results */
+    results.addEventListener('click', function (e) {
+      if (SR.q && e.target.closest && e.target.closest('a.nh-tile')) rememberSearch(SR.q);
+    });
+    root.appendChild(results);
     root.addEventListener('keydown', function (e) { spatialKey(root, e); });
     return root;
   }
