@@ -37,6 +37,24 @@ each user only sees their own libraries and watch progress.
   and a "1 of 558" counter, and the selected title's backdrop and details on
   the right (stars, year, running time or seasons, age rating, description).
   A "Classic view" link opens Jellyfin's own library page.
+- **Film and show pages** like NOW: full-screen backdrop, the title's logo,
+  stars, year, running time or seasons, genres, age rating and picture/sound
+  badges (4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles), description, who's
+  in it, and big **Play / Resume** (with time left), **Start over**,
+  **Trailer** and **Mark watched** buttons. Shows get **Play S1:E3** for the
+  next episode, season tabs and episode cards with pictures and synopses
+  (select one to play it). Then a **Cast** row and **More Like This**.
+  Playback uses Jellyfin's own player, so nothing about playing changes.
+  People, episodes and albums keep Jellyfin's page; "Classic view" opens
+  Jellyfin's page for any title.
+- **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
+  search and film/show pages. Up and down move row by row, left and right
+  along a row, Up from the top reaches the menu, OK opens. Back returns to the
+  tile you were on.
+- **Fast:** the home screen is kept on the device and appears instantly, then
+  refreshes quietly; pictures are WebP where possible and only load as they
+  come into view; a film's details and backdrop start loading as soon as its
+  tile is selected, so its page usually opens at once.
 - **Theme:** teal-black background, text-only top bar with a bold wordmark,
   near-square tiles with a teal outline, white Play buttons, quieter row titles.
 - Removes the Abyss Spotlight banner if it's installed.
@@ -124,8 +142,19 @@ docker logs jellyfin 2>&1 | grep jellynow
 
 ## Settings
 
-Edit `jellynow.js` (the `CONFIG` block at the top) wherever the installer put
-it, and restart Jellyfin:
+Your settings live in **`jellynow.json`**, next to `jellynow.js` (usually
+`/mnt/user/appdata/jellyfin/custom-web/jellynow.json`; the installer prints the
+exact path). The installer creates it the first time and **never overwrites
+it**, so your choices survive updates. Change a value, save, and restart
+Jellyfin. Leave a setting out to use the default; `jellynow.example.json`
+beside it always has the full, current list.
+
+```json
+{
+  "heroItems": 5,
+  "showNetworks": false
+}
+```
 
 | Setting               | Default         | What it does                                  |
 |-----------------------|-----------------|-----------------------------------------------|
@@ -140,6 +169,7 @@ it, and restart Jellyfin:
 | `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
 | `nowMenu`             | `true`          | NOW-style top menu (search, Home, libraries, cog) |
 | `replaceSearch`       | `true`          | NOW-style search page                         |
+| `replaceDetails`      | `true`          | NOW-style film and show pages                 |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `showNetworks`        | `true`          | Networks row under Shows                      |
@@ -167,7 +197,8 @@ You can also make your own: on any film, **⋮ → Add to collection**.
 
 ## Updating
 
-Run the install command again. It replaces the files and restarts Jellyfin.
+Run the install command again. It replaces the files and restarts Jellyfin,
+and keeps your `jellynow.json`.
 
 ## Uninstall
 
@@ -175,7 +206,8 @@ Run the install command again. It replaces the files and restarts Jellyfin.
 curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/uninstall.sh | bash
 ```
 
-or `bash uninstall.sh` from a downloaded copy. Any volume lines you added can
+or `bash uninstall.sh` from a downloaded copy. It leaves your `jellynow.json`
+in case you reinstall. Any volume lines you added can
 stay; they do nothing once the files are gone.
 
 ## Where it shows

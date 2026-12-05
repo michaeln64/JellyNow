@@ -2136,7 +2136,8 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     if (!CONFIG.nowMenu) return;
     var header = document.querySelector('header.MuiAppBar-root');
     var userId = uid();
-    if (!header || !userId) {                       // signed out, or the legacy layout
+    var player = /^#\/(video|queue|nowplaying)/.test(location.hash);
+    if (!header || !userId || player) {             // signed out, the legacy layout, or watching something
       if (NAV.el) NAV.el.remove();
       document.documentElement.classList.remove('nn-on');
       return;

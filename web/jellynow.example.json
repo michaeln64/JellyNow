@@ -11,6 +11,7 @@
   "hideFavourites": true,
   "nowMenu": true,
   "replaceSearch": true,
+  "replaceDetails": true,
   "searchKeyboard": true,
   "showContinueRow": false,
   "showNetworks": true,
