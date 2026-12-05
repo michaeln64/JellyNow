@@ -27,6 +27,7 @@
     hideFavourites: true,      // remove the Favourites link from the top bar
     nowMenu: true,             // NOW-style top menu: logo, search, Home, libraries, settings cog
     replaceSearch: true,       // NOW-style search page
+    searchKeyboard: 'auto',    // on-screen keyboard: 'auto' (on for TVs), true or false
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     showNetworks: true,        // "Networks" row under Shows
     /* the networks shown, in this order. "match" lists the names TMDB uses for
@@ -963,6 +964,18 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
 #${SID} .ns-input:focus,#${SID} .ns-input:focus-visible{outline:none !important;box-shadow:none !important;}
 #${SID} .ns-clear{background:none;border:0;color:rgba(255,255,255,.55);font-size:1.6rem;cursor:pointer;padding:0 .2em;}
 #${SID} .ns-clear:hover{color:#fff;}
+#${SID} .ns-kbtoggle{background:none;border:0;color:rgba(255,255,255,.55);cursor:pointer;padding:.2em;display:flex;}
+#${SID} .ns-kbtoggle:hover,#${SID} .ns-kbtoggle.is-on{color:#fff;}
+#${SID} .ns-kbtoggle svg{width:28px;height:28px;}
+/* on-screen keyboard: three rows like a TV app */
+#${SID} .ns-kb{display:none;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin:-.6em 3.3% 1.8em 3.3%;max-width:980px;}
+#${SID}.kb-on .ns-kb{display:grid;}
+#${SID} .ns-key{background:rgba(255,255,255,.07);border:0;border-radius:2px;color:#fff;cursor:pointer;
+  font:500 1.05rem/1 var(--now-font,inherit);height:46px;padding:0;text-transform:uppercase;transition:background .1s;}
+#${SID} .ns-key.wide{font-size:.85rem;text-transform:none;}
+#${SID} .ns-key:hover{background:rgba(255,255,255,.16);}
+#${SID} .ns-key:focus,#${SID} .ns-key:focus-visible{outline:none;background:var(--now-focus,#19a7a3);}
+#${SID} .ns-chip:focus,#${SID} .ns-kbtoggle:focus-visible,#${SID} .ns-clear:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:2px;}
 #${SID} .ns-chips{display:flex;flex-wrap:wrap;gap:.6em;margin:0 3.3% 1.8em 3.3%;align-items:center;}
 #${SID} .ns-chips small{color:rgba(255,255,255,.55);font-size:.9rem;margin-right:.3em;}
 #${SID} .ns-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;
@@ -1166,9 +1179,88 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     clear.setAttribute('aria-label', 'Clear search');
     clear.addEventListener('click', function () { setQuery(''); input.focus(); });
     bar.appendChild(clear);
+    var kbt = el('button', 'ns-kbtoggle');
+    kbt.type = 'button';
+    kbt.innerHTML = ICON_KEYBOARD;
+    kbt.setAttribute('aria-label', 'On-screen keyboard');
+    kbt.title = 'On-screen keyboard';
+    kbt.addEventListener('click', function () { showKeyboard(!root.classList.contains('kb-on'), true); });
+    bar.appendChild(kbt);
     root.appendChild(bar);
+    root.appendChild(keyboardBuild(input));
     root.appendChild(el('div', 'ns-results'));
+    root.addEventListener('keydown', function (e) { spatialKey(root, e); });
     return root;
+  }
+
+  /* on-screen keyboard: A-M / N-Z / 0-9, space, delete, clear */
+  function keyboardBuild(input) {
+    var kb = el('div', 'ns-kb');
+    kb.setAttribute('role', 'group');
+    kb.setAttribute('aria-label', 'On-screen keyboard');
+    var press = function (fn) {
+      return function () { fn(); setQuery(input.value, true); };
+    };
+    'abcdefghijklmnopqrstuvwxyz0123456789'.split('').forEach(function (ch) {
+      var k = el('button', 'ns-key', ch);
+      k.type = 'button';
+      k.addEventListener('click', press(function () { input.value += ch; }));
+      kb.appendChild(k);
+    });
+    [['Space', function () { if (input.value && !/ $/.test(input.value)) input.value += ' '; }],
+     ['\u232b', function () { input.value = input.value.slice(0, -1); }, 'Delete'],
+     ['Clear', function () { input.value = ''; }]].forEach(function (d) {
+      var k = el('button', 'ns-key wide', d[0]);
+      k.type = 'button';
+      if (d[2]) k.setAttribute('aria-label', d[2]);
+      k.addEventListener('click', press(d[1]));
+      kb.appendChild(k);
+    });
+    return kb;
+  }
+
+  function isTv() {
+    return document.documentElement.classList.contains('layout-tv') || document.body.classList.contains('layout-tv') ||
+           !!document.querySelector('.layout-tv');
+  }
+
+  function showKeyboard(on, focusIt) {
+    if (!SR.el) return;
+    SR.el.classList.toggle('kb-on', on);
+    var t = SR.el.querySelector('.ns-kbtoggle');
+    if (t) t.classList.toggle('is-on', on);
+    if (focusIt) {
+      var target = on ? SR.el.querySelector('.ns-key') : SR.el.querySelector('.ns-input');
+      if (target) target.focus();
+    }
+  }
+
+  /* arrow keys / TV remote: move to the nearest control in that direction */
+  function spatialKey(root, e) {
+    var dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (!dir || e.altKey || e.ctrlKey || e.metaKey) return;
+    var cur = document.activeElement;
+    if (!root.contains(cur)) return;
+    if (cur.tagName === 'INPUT' && (dir === 'left' || dir === 'right')) return;   // move the text cursor
+    var r = cur.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var best = null, bestScore = Infinity;
+    root.querySelectorAll('button, a[href], input').forEach(function (c) {
+      if (c === cur || !c.offsetParent) return;
+      var b = c.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+      var x = b.left + b.width / 2, y = b.top + b.height / 2, main, side;
+      if (dir === 'right') { if (b.left < r.right - 4) return; main = b.left - r.right; side = Math.abs(y - cy); }
+      if (dir === 'left')  { if (b.right > r.left + 4) return; main = r.left - b.right; side = Math.abs(y - cy); }
+      if (dir === 'down')  { if (b.top < r.bottom - 4) return; main = b.top - r.bottom; side = Math.abs(x - cx); }
+      if (dir === 'up')    { if (b.bottom > r.top + 4) return; main = r.top - b.bottom; side = Math.abs(x - cx); }
+      var score = main + side * (dir === 'left' || dir === 'right' ? 4 : 1.2);
+      if (score < bestScore) { bestScore = score; best = c; }
+    });
+    if (!best) return;
+    e.preventDefault();
+    best.focus({ preventScroll: true });
+    best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function searchCheck() {
@@ -1186,8 +1278,9 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
       document.documentElement.classList.add('ns-on');
       var q = new URLSearchParams(location.hash.split('?')[1] || '').get('query') || SR.q || '';
       setQuery(q);
-      var input = SR.el.querySelector('.ns-input');
-      setTimeout(function () { input.focus(); }, 50);
+      var kb = CONFIG.searchKeyboard === true || (CONFIG.searchKeyboard === 'auto' && isTv());
+      if (CONFIG.searchKeyboard === false) SR.el.querySelector('.ns-kbtoggle').style.display = 'none';
+      setTimeout(function () { showKeyboard(kb, true); }, 50);
     }
   }
 
@@ -1198,6 +1291,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   var NAV = { el: null, views: null, name: null, loading: false, user: null };
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" ' +
     'd="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>';
+  var ICON_KEYBOARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1 2v8h16V8H4zm2 1h2v2H6V9zm3 0h2v2H9V9zm3 0h2v2h-2V9zm3 0h2v2h-2V9zm-9 3h2v2H6v-2zm3 0h6v2H9v-2zm7 0h2v2h-2v-2z"/></svg>';
   var ICON_COG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" ' +
     'd="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 ' +
     '3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5L19.4 ' +
