@@ -143,6 +143,7 @@ it, and restart Jellyfin:
 | `showNetworks`        | `true`          | Networks row under Shows                      |
 | `networks`            | (9 networks)    | Which networks, in what order, and their names |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
+| `refreshAfterMs`      | `60000`         | Home appears instantly when you come back, and reloads in the background if older than this |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
 on).
