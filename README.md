@@ -27,6 +27,9 @@ each user only sees their own libraries and watch progress.
   Each tile opens a browse screen of just that network's shows. Change the
   list, its order, or the names each network goes by in `networks` in
   `CONFIG`.
+- **Top menu** like NOW: your server name as the logo, then a search icon,
+  Home, your libraries and a settings cog, with a thin underline under the
+  page you're on. SyncPlay, Cast, the clock and your profile stay on the right.
 - **Clock** at the right of the top bar.
 - **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
   the left (square covers for music) with "Recently Added / A–Z / Top Rated"
@@ -134,6 +137,7 @@ it, and restart Jellyfin:
 | `showMovieCollections`| `true`          | Movie Collections row under the films row     |
 | `replaceLibraryPages` | `true`          | NOW-style Movies / Shows / Music pages        |
 | `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
+| `nowMenu`             | `true`          | NOW-style top menu (search, Home, libraries, cog) |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `showNetworks`        | `true`          | Networks row under Shows                      |
 | `networks`            | (9 networks)    | Which networks, in what order, and their names |

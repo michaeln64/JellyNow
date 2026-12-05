@@ -132,7 +132,7 @@ html.nh-hide-fav .homePage .emby-tabs-slider .emby-tab-button[data-index="1"]{di
    so it works even while a browser still has an older theme cached) */
 html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault{background:rgba(11,19,21,.97) !important;}
 /* clock in the top bar */
-.nh-clock{margin-left:1.1em;font-size:1.05rem;font-weight:500;color:#fff;white-space:nowrap;align-self:center;}
+.nh-clock{margin:0 .9em 0 1.1em;font-size:1.05rem;font-weight:500;color:#fff;white-space:nowrap;align-self:center;}
 @media (max-width:700px){.nh-clock{display:none;}}
 /* network tiles: darker picture so the name reads like a channel card */
 #${ID} .nh-net::after{height:100%;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.35));}
