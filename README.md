@@ -34,6 +34,7 @@ each user only sees their own libraries and watch progress.
   picture is hidden. SyncPlay and Cast stay on the right.
 - **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
   the left (square covers for music) with "Recently Added / A–Z / Top Rated"
+  (music: "Recently Added / Albums A–Z / Artists A–Z")
   and a "1 of 558" counter, and the selected title's backdrop and details on
   the right (stars, year, running time or seasons, age rating, description).
 - **Film and show pages** like NOW: full-screen backdrop, the title's logo,
