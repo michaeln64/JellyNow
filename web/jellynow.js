@@ -27,7 +27,7 @@
     hideFavourites: true,      // remove the Favourites link from the top bar
     nowMenu: true,             // NOW-style top menu: logo, search, Home, libraries, settings cog
     replaceSearch: true,       // NOW-style search page
-    searchKeyboard: 'auto',    // on-screen keyboard: 'auto' (on for TVs), true or false
+    searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     showNetworks: true,        // "Networks" row under Shows
     /* the networks shown, in this order. "match" lists the names TMDB uses for
@@ -952,37 +952,49 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 html.ns-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;}
 html.ns-on body{overflow:hidden !important;}
 html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(11,19,21,.97) !important;}
-#${SID}{position:fixed;inset:0;z-index:5;overflow-y:auto;padding:84px 0 4em 0;box-sizing:border-box;
-  background:var(--now-bg,#0b1315);color:#fff;scrollbar-width:thin;scrollbar-color:#333 transparent;}
-#${SID} .ns-bar{display:flex;align-items:center;gap:.8em;margin:0 3.3% 1.6em 3.3%;
+/* keyboard column on the left (always there, like NOW), results on the right */
+#${SID}{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(280px,25vw,360px) minmax(0,1fr);
+  padding-top:84px;box-sizing:border-box;background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
+#${SID} .ns-side{padding:0 1.8em 2em 3.3vw;overflow-y:auto;scrollbar-width:none;}
+#${SID} .ns-main{overflow-y:auto;padding:0 0 4em 0;scrollbar-width:thin;scrollbar-color:#333 transparent;}
+#${SID}.no-kb{grid-template-columns:minmax(0,1fr);}
+#${SID}.no-kb .ns-side{padding-right:3.3%;overflow:visible;}
+#${SID}.no-kb .ns-main{padding-left:3.3vw;}
+#${SID} .ns-bar{display:flex;align-items:center;gap:.6em;margin:0 0 1.2em 0;
   border-bottom:2px solid rgba(255,255,255,.22);transition:border-color .2s;}
 #${SID} .ns-bar:focus-within{border-bottom-color:var(--now-focus,#19a7a3);}
-#${SID} .ns-bar svg{flex:0 0 auto;width:30px;height:30px;color:rgba(255,255,255,.6);}
+#${SID} .ns-bar svg{flex:0 0 auto;width:24px;height:24px;color:rgba(255,255,255,.6);}
 #${SID} .ns-input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;caret-color:var(--now-focus,#19a7a3);
-  font:300 clamp(1.6rem,3vw,2.6rem)/1.3 var(--now-font,inherit);padding:.35em 0;}
+  font:300 clamp(1.3rem,1.9vw,1.8rem)/1.3 var(--now-font,inherit);padding:.35em 0;}
+#${SID}.no-kb .ns-input{font-size:clamp(1.6rem,3vw,2.6rem);}
 #${SID} .ns-input::placeholder{color:rgba(255,255,255,.35);}
 #${SID} .ns-input:focus,#${SID} .ns-input:focus-visible{outline:none !important;box-shadow:none !important;}
 #${SID} .ns-clear{background:none;border:0;color:rgba(255,255,255,.55);font-size:1.6rem;cursor:pointer;padding:0 .2em;}
 #${SID} .ns-clear:hover{color:#fff;}
-#${SID} .ns-kbtoggle{background:none;border:0;color:rgba(255,255,255,.55);cursor:pointer;padding:.2em;display:flex;}
-#${SID} .ns-kbtoggle:hover,#${SID} .ns-kbtoggle.is-on{color:#fff;}
-#${SID} .ns-kbtoggle svg{width:28px;height:28px;}
-/* on-screen keyboard: three rows like a TV app */
-#${SID} .ns-kb{display:none;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;margin:-.6em 3.3% 1.8em 3.3%;max-width:980px;}
-#${SID}.kb-on .ns-kb{display:grid;}
+/* on-screen keyboard: six keys across, letters then numbers */
+#${SID} .ns-kb{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;}
+#${SID}.no-kb .ns-kb{display:none;}
 #${SID} .ns-key{background:rgba(255,255,255,.07);border:0;border-radius:2px;color:#fff;cursor:pointer;
-  font:500 1.05rem/1 var(--now-font,inherit);height:46px;padding:0;text-transform:uppercase;transition:background .1s;}
-#${SID} .ns-key.wide{font-size:.85rem;text-transform:none;}
+  font:500 1.05rem/1 var(--now-font,inherit);height:44px;padding:0;text-transform:uppercase;transition:background .1s;}
+#${SID} .ns-key.wide{grid-column:span 2;font-size:.85rem;text-transform:none;}
+#${SID} .ns-key.gap{margin-top:8px;}
 #${SID} .ns-key:hover{background:rgba(255,255,255,.16);}
 #${SID} .ns-key:focus,#${SID} .ns-key:focus-visible{outline:none;background:var(--now-focus,#19a7a3);}
-#${SID} .ns-chip:focus,#${SID} .ns-kbtoggle:focus-visible,#${SID} .ns-clear:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:2px;}
-#${SID} .ns-chips{display:flex;flex-wrap:wrap;gap:.6em;margin:0 3.3% 1.8em 3.3%;align-items:center;}
+#${SID} .ns-chip:focus,#${SID} .ns-clear:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:2px;}
+#${SID} .ns-chips{display:flex;flex-wrap:wrap;gap:.6em;margin:.3em 0 1.6em 0;align-items:center;}
 #${SID} .ns-chips small{color:rgba(255,255,255,.55);font-size:.9rem;margin-right:.3em;}
 #${SID} .ns-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;
   padding:.35em .95em;font:inherit;font-size:.88rem;cursor:pointer;}
 #${SID} .ns-chip:hover,#${SID} .ns-chip:focus-visible{border-color:var(--now-focus,#19a7a3);outline:none;}
-#${SID} .nh-rows{margin-top:0;padding-bottom:0;}
-#${SID} .ns-msg{margin:1em 3.3%;color:rgba(255,255,255,.6);font-size:1rem;}
+#${SID} .nh-rows{margin-top:0;padding:4px 0 0 0;}
+#${SID} .ns-msg{margin:.6em 0;color:rgba(255,255,255,.6);font-size:1rem;}
+/* phones and narrow windows: no on-screen keyboard, one column */
+@media (max-width:800px){
+  #${SID}{grid-template-columns:minmax(0,1fr);overflow-y:auto;display:block;}
+  #${SID} .ns-kb{display:none;}
+  #${SID} .ns-side{padding:0 3.3%;overflow:visible;}
+  #${SID} .ns-main{padding:0 0 4em 3.3%;overflow:visible;}
+}
 #${SID} .nh-label strong small{display:block;font-size:.78rem;font-weight:400;color:rgba(255,255,255,.55);margin-top:.25em;}
 /* people: round photos, name underneath */
 #${SID} .nh-tile.nh-person{aspect-ratio:auto;width:calc(clamp(180px,17.5vw,300px) * 9 / 16);height:auto;
@@ -1181,21 +1193,19 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     clear.setAttribute('aria-label', 'Clear search');
     clear.addEventListener('click', function () { setQuery(''); input.focus(); });
     bar.appendChild(clear);
-    var kbt = el('button', 'ns-kbtoggle');
-    kbt.type = 'button';
-    kbt.innerHTML = ICON_KEYBOARD;
-    kbt.setAttribute('aria-label', 'On-screen keyboard');
-    kbt.title = 'On-screen keyboard';
-    kbt.addEventListener('click', function () { showKeyboard(!root.classList.contains('kb-on'), true); });
-    bar.appendChild(kbt);
-    root.appendChild(bar);
-    root.appendChild(keyboardBuild(input));
+    var side = el('div', 'ns-side');
+    side.appendChild(bar);
+    side.appendChild(keyboardBuild(input));
+    root.appendChild(side);
+    var main = el('div', 'ns-main');
+    root.appendChild(main);
+    if (CONFIG.searchKeyboard === false) root.classList.add('no-kb');
     var results = el('div', 'ns-results');
     /* a search counts as "recent" once you open one of its results */
     results.addEventListener('click', function (e) {
       if (SR.q && e.target.closest && e.target.closest('a.nh-tile')) rememberSearch(SR.q);
     });
-    root.appendChild(results);
+    main.appendChild(results);
     root.addEventListener('keydown', function (e) { spatialKey(root, e); });
     return root;
   }
@@ -1208,21 +1218,19 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     var press = function (fn) {
       return function () { fn(); setQuery(input.value, true); };
     };
-    'abcdefghijklmnopqrstuvwxyz0123456789'.split('').forEach(function (ch) {
-      var k = el('button', 'ns-key', ch);
+    var key = function (label, fn, cls, aria) {
+      var k = el('button', 'ns-key' + (cls ? ' ' + cls : ''), label);
       k.type = 'button';
-      k.addEventListener('click', press(function () { input.value += ch; }));
+      if (aria) k.setAttribute('aria-label', aria);
+      k.addEventListener('click', press(fn));
       kb.appendChild(k);
-    });
-    [['Space', function () { if (input.value && !/ $/.test(input.value)) input.value += ' '; }],
-     ['\u232b', function () { input.value = input.value.slice(0, -1); }, 'Delete'],
-     ['Clear', function () { input.value = ''; }]].forEach(function (d) {
-      var k = el('button', 'ns-key wide', d[0]);
-      k.type = 'button';
-      if (d[2]) k.setAttribute('aria-label', d[2]);
-      k.addEventListener('click', press(d[1]));
-      kb.appendChild(k);
-    });
+    };
+    var letter = function (ch) { return function () { input.value += ch; }; };
+    'abcdefghijklmnopqrstuvwxyz'.split('').forEach(function (ch) { key(ch, letter(ch)); });
+    key('Space', function () { if (input.value && !/ $/.test(input.value)) input.value += ' '; }, 'wide');
+    key('\u232b', function () { input.value = input.value.slice(0, -1); }, 'wide', 'Delete');
+    '1234567890'.split('').forEach(function (ch, i) { key(ch, letter(ch), i < 6 ? 'gap' : null); });
+    key('Clear', function () { input.value = ''; }, 'wide');
     return kb;
   }
 
@@ -1231,15 +1239,12 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
            !!document.querySelector('.layout-tv');
   }
 
-  function showKeyboard(on, focusIt) {
+  /* on TVs start on the first key; elsewhere in the text box, ready to type */
+  function focusSearch() {
     if (!SR.el) return;
-    SR.el.classList.toggle('kb-on', on);
-    var t = SR.el.querySelector('.ns-kbtoggle');
-    if (t) t.classList.toggle('is-on', on);
-    if (focusIt) {
-      var target = on ? SR.el.querySelector('.ns-key') : SR.el.querySelector('.ns-input');
-      if (target) target.focus();
-    }
+    var useKeys = isTv() && CONFIG.searchKeyboard !== false && window.innerWidth > 800;
+    var target = useKeys ? SR.el.querySelector('.ns-key') : SR.el.querySelector('.ns-input');
+    if (target) target.focus();
   }
 
   /* arrow keys / TV remote: move to the nearest control in that direction */
@@ -1285,9 +1290,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
       document.documentElement.classList.add('ns-on');
       var q = new URLSearchParams(location.hash.split('?')[1] || '').get('query') || SR.q || '';
       setQuery(q);
-      var kb = CONFIG.searchKeyboard === true || (CONFIG.searchKeyboard === 'auto' && isTv());
-      if (CONFIG.searchKeyboard === false) SR.el.querySelector('.ns-kbtoggle').style.display = 'none';
-      setTimeout(function () { showKeyboard(kb, true); }, 50);
+      setTimeout(focusSearch, 50);
     }
   }
 
@@ -1298,7 +1301,6 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   var NAV = { el: null, views: null, name: null, loading: false, user: null };
   var ICON_SEARCH = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" ' +
     'd="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>';
-  var ICON_KEYBOARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1 2v8h16V8H4zm2 1h2v2H6V9zm3 0h2v2H9V9zm3 0h2v2h-2V9zm3 0h2v2h-2V9zm-9 3h2v2H6v-2zm3 0h6v2H9v-2zm7 0h2v2h-2v-2z"/></svg>';
   var ICON_COG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" ' +
     'd="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 ' +
     '3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5L19.4 ' +
