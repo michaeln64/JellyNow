@@ -102,6 +102,9 @@
 /* label tiles: text at the top like NOW, with a faint "..." at the bottom */
 #${ID} .nh-label{justify-content:flex-start;padding:1em;position:relative;}
 #${ID} .nh-label::after{content:"\\2026";position:absolute;right:.8em;bottom:.3em;color:rgba(255,255,255,.35);letter-spacing:.1em;}
+/* top bar turns solid once you scroll (also in jellynow.css; repeated here
+   so it works even while a browser still has an older theme cached) */
+html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault{background:rgba(11,19,21,.97) !important;}
 /* clock in the top bar */
 .nh-clock{margin-left:1.1em;font-size:1.05rem;font-weight:500;color:#fff;white-space:nowrap;align-self:center;}
 @media (max-width:700px){.nh-clock{display:none;}}
@@ -399,7 +402,14 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
         return v.CollectionType === 'movies' || v.CollectionType === 'tvshows' || v.CollectionType === 'music';
       });
       var latestPerLib = Promise.all(libs.map(function (v) {
-        return get('Users/' + userId + '/Items/Latest', Object.assign({ ParentId: v.Id, Limit: CONFIG.rowSize }, common))
+        /* TV: one tile per show, newest content first (not single episodes or seasons) */
+        var req = v.CollectionType === 'tvshows'
+          ? get('Users/' + userId + '/Items', Object.assign({
+              ParentId: v.Id, IncludeItemTypes: 'Series', Recursive: true,
+              SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending', Limit: CONFIG.rowSize
+            }, common)).then(function (x) { return (x && x.Items) || []; })
+          : get('Users/' + userId + '/Items/Latest', Object.assign({ ParentId: v.Id, Limit: CONFIG.rowSize }, common));
+        return req
           .then(function (list) { return { view: v, items: list || [] }; })
           .catch(function () { return { view: v, items: [] }; });
       })).then(function (libRows) { res.libRows = libRows; });
