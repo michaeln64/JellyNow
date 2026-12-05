@@ -68,11 +68,15 @@
   linear-gradient(90deg,${bg} 0%,rgba(11,19,21,.8) 22%,rgba(11,19,21,0) 55%),
   linear-gradient(0deg,${bg} 0%,rgba(11,19,21,.55) 30%,rgba(11,19,21,0) 55%),
   linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 18%);}
-#${ID} .nh-info{position:absolute;left:3.3%;top:17%;width:min(40%,620px);z-index:2;}
+/* banner text sits just above where the rows overlap the banner (22vh) and
+   grows upwards, so long titles never run into "Home / New and Trending" */
+#${ID} .nh-info{position:absolute;left:3.3%;top:auto;bottom:calc(22vh + 2.4rem);width:min(40%,620px);z-index:2;
+  max-height:calc(100% - 22vh - 2.4rem - 72px);overflow:hidden;}
 #${ID} .nh-kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
   color:#fff;background:var(--now-focus,#19a7a3);padding:.15em .45em;border-radius:2px;margin-bottom:.6em;}
-#${ID} .nh-title{font-weight:300;font-size:clamp(2.2rem,4.6vw,4rem);line-height:1;letter-spacing:.02em;
-  text-transform:uppercase;margin:0 0 .3em 0;color:#fff;}
+#${ID} .nh-title{font-weight:300;font-size:clamp(2.2rem,4.6vw,4rem);line-height:1.02;letter-spacing:.02em;
+  text-transform:uppercase;margin:0 0 .3em 0;color:#fff;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 #${ID} .nh-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;font-size:.88rem;color:rgba(255,255,255,.8);margin-bottom:.55em;}
 #${ID} .nh-badge{border:1px solid rgba(255,255,255,.6);border-radius:2px;padding:0 .3em;font-size:.72rem;line-height:1.35;}
 #${ID} .nh-overview{font-size:.92rem;line-height:1.4;color:rgba(255,255,255,.85);margin:0;
@@ -163,7 +167,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
 .featurediframe,#abyss-spotlight-backdrop{display:none !important;}
 @media (max-width:700px){
   #${ID} .nh-hero{height:56vh;}
-  #${ID} .nh-info{width:88%;top:auto;bottom:24vh;}
+  #${ID} .nh-info{width:88%;top:auto;bottom:calc(16vh + 1.8rem);max-height:calc(100% - 16vh - 1.8rem - 64px);}
   #${ID} .nh-rows{margin-top:-16vh;}
   #${ID} .nh-tile{width:62vw;}
   #${ID} .nh-tile.nh-sq{width:calc(62vw * 9 / 16);}
