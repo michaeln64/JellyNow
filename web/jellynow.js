@@ -2641,7 +2641,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
   function hideDisplayOptions(page) {
     if (!page || page.id !== 'displayPreferencesPage') return;
     HIDE_DISPLAY.forEach(function (name) {
-      var input = page.querySelector('input[name="' + name + '"], #' + name + ', #mui-component-select-' + name);
+      var input = page.querySelector('[name="' + name + '"], #' + name + ', #mui-component-select-' + name);
       var box = input && (input.closest('.MuiFormControl-root') || input.closest('.MuiFormControlLabel-root') ||
                           input.closest('.selectContainer, .checkboxContainer, .inputContainer'));
       if (box && box.style.display !== 'none') {
