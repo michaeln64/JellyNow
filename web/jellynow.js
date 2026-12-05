@@ -739,7 +739,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   /* artist order done here: Jellyfin's own artist sort is unreliable, and
      "The Kooks" / "Kooks, The" should sit together under K */
   function artistKey(a) {
-    return ((a.AlbumArtist || (a.Artists || [])[0] || '') + '').replace(/^the\s+/i, '').replace(/,\s*the$/i, '').trim();
+    return ((a.Type === 'MusicArtist' ? a.Name : a.AlbumArtist || (a.Artists || [])[0] || '') + '').replace(/^the\s+/i, '').replace(/,\s*the$/i, '').trim();
   }
   function byArtist(a, b) {
     return artistKey(a).localeCompare(artistKey(b), undefined, { sensitivity: 'base', numeric: true }) ||
@@ -791,6 +791,14 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-card:hover::before,#${BID} .nb-card:focus-visible::before,#${BID} .nb-card.is-sel::before{border-color:var(--now-focus,#19a7a3);}
 #${BID} .nb-card .nb-name{position:absolute;inset:auto .5em .5em .5em;font-size:.8rem;font-weight:600;color:#fff;
   text-shadow:0 1px 3px #000;}
+/* artists: picture with the name across the bottom */
+#${BID} .nb-card.is-artist::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;
+  background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));}
+#${BID} .nb-card .nb-artistname{position:absolute;left:.6em;right:.6em;bottom:.5em;z-index:1;font-size:.88rem;font-weight:600;
+  line-height:1.2;color:#fff;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#${BID} .nb-card .nb-initial{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:2.6rem;font-weight:300;color:rgba(255,255,255,.45);background:linear-gradient(160deg,#1f3236,#14242a);}
+#${BID} .nb-art.is-round{border-radius:50%;}
 #${BID} .nb-card .nb-prog{position:absolute;left:0;bottom:0;height:3px;background:var(--now-focus,#19a7a3);z-index:1;}
 #${BID} .nb-right{position:relative;z-index:2;flex:1;display:flex;align-items:flex-end;padding:0 4% 9vh 2%;min-width:0;}
 #${BID} .nb-info{max-width:600px;}
@@ -841,6 +849,18 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 
   function browseInfo(item) {
     var p = el('div', 'nb-info');
+    if (item.Type === 'MusicArtist') {
+      var face = squareImage(item);
+      if (face) { var f = el('img', 'nb-art is-round'); f.src = face; f.alt = ''; p.appendChild(f); }
+      p.appendChild(el('span', 'nb-kicker', 'Artist'));
+      p.appendChild(el('h2', 'nb-title', item.Name));
+      var am = el('div', 'nb-meta');
+      if (item._albums) am.appendChild(el('span', null, item._albums + (item._albums === 1 ? ' album' : ' albums')));
+      if (am.childNodes.length) p.appendChild(am);
+      if (item.Overview) p.appendChild(el('p', 'nb-overview', item.Overview));
+      if ((item.Genres || []).length) p.appendChild(el('div', 'nb-genres', item.Genres.slice(0, 3).join(' • ')));
+      return p;
+    }
     var music = item.Type === 'MusicAlbum';
     if (music) {
       var art = squareImage(item);
@@ -896,7 +916,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     B.t = setTimeout(function () {
       var bg = root.querySelector('.nb-bg');
       var src = null, blur = false;
-      if (item.Type === 'MusicAlbum') {
+      if (item.Type === 'MusicArtist' && !(item.BackdropImageTags || []).length) {
+        src = squareImage(item); blur = true;
+      } else if (item.Type === 'MusicAlbum') {
         if (item.ParentBackdropItemId && (item.ParentBackdropImageTags || []).length)
           src = img(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags[0], screenWidth());
         else { src = squareImage(item); blur = true; }
@@ -915,7 +937,10 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       };
       paint();
       /* description, genres, studio etc. only for the selected title */
-      if (!item._full) {
+      if (item.Type === 'MusicArtist') {
+        if (item._albums == null) get('Users/' + uid() + '/Items', { AlbumArtistIds: item.Id, IncludeItemTypes: 'MusicAlbum',
+          Recursive: true, Limit: 0 }).then(function (r) { item._albums = r.TotalRecordCount || 0; paint(); }).catch(function () {});
+      } else if (!item._full) {
         get('Users/' + uid() + '/Items', {
           Ids: item.Id, Fields: 'Overview,Genres,Studios,EndDate,Status,ChildCount', EnableImageTypes: 'Primary', ImageTypeLimit: 1
         }).then(function (r) {
@@ -938,7 +963,12 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     TYPES[item.Id] = item.Type;
     a.title = item.Name;
     var src = square ? squareImage(item) : posterImage(item);
-    if (src) setBg(a, src);
+    if (item.Type === 'MusicArtist') {
+      a.classList.add('is-artist');
+      if (src) setBg(a, src);
+      else a.appendChild(el('span', 'nb-initial', (item.Name || '?').charAt(0).toUpperCase()));
+      a.appendChild(el('span', 'nb-artistname', item.Name));
+    } else if (src) setBg(a, src);
     else a.appendChild(el('span', 'nb-name', item.Name));
     var pct = item.UserData && item.UserData.PlayedPercentage;
     if (pct) { var p = el('div', 'nb-prog'); p.style.width = Math.min(100, pct) + '%'; a.appendChild(p); }
@@ -954,9 +984,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     /* sorted here: fetch the whole list once (just what the grid needs), then
        hand it out 60 at a time like the server would */
     var fetchPage = sort.byArtist
-      ? (B.all ? Promise.resolve(B.all) : get('Users/' + uid() + '/Items', {
-          ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, SortBy: 'SortName',
-          Fields: 'ChildCount', EnableImageTypes: 'Primary', ImageTypeLimit: 1, EnableUserData: false
+      ? (B.all ? Promise.resolve(B.all) : get('Artists/AlbumArtists', {
+          ParentId: t.id, UserId: uid(), SortBy: 'SortName', Fields: 'Overview,Genres',
+          EnableImageTypes: 'Primary,Backdrop', ImageTypeLimit: 1, EnableUserData: false
         }).then(function (r) { B.all = ((r && r.Items) || []).sort(byArtist); return B.all; }))
         .then(function (all) { return { Items: all.slice(B.items.length, B.items.length + 60), TotalRecordCount: all.length }; })
       : null;
@@ -1388,7 +1418,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   var DID = 'now-details';
   var D = { el: null, id: null, item: null, seq: 0, skip: null, lastFocus: null };
   var TYPES = {};                                   // id -> type, from tiles already shown
-  var TAKE = { Movie: 1, Series: 1, Episode: 1, MusicAlbum: 1 };
+  var TAKE = { Movie: 1, Series: 1, Episode: 1, MusicAlbum: 1, MusicArtist: 1 };
   function seriesIdOf(item) { return item.Type === 'Series' ? item.Id : item.SeriesId; }
   var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>';
@@ -1489,6 +1519,9 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   padding:110px 3.3% 2.2em;}
 #${DID} .nd-cover{flex:0 0 auto;width:clamp(200px,24vw,340px);aspect-ratio:1/1;object-fit:cover;border-radius:2px;
   box-shadow:0 18px 50px rgba(0,0,0,.6);background:#1b282c;}
+#${DID} .nd-cover.is-round{border-radius:50%;}
+#${DID}.is-album .nd-bg.is-wide{position:absolute;top:0;right:0;width:78%;height:92vh;}
+#${DID} .nd-album .nd-overview{max-width:760px;-webkit-line-clamp:3;}
 #${DID} .nd-cover.is-empty{display:flex;align-items:center;justify-content:center;font-size:4rem;color:rgba(255,255,255,.3);}
 #${DID} .nd-album .nd-info{width:auto;flex:1;min-width:0;}
 #${DID} .nd-kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
@@ -1884,6 +1917,59 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     return root;
   }
 
+  /* ---- NOW-style artist page ---- */
+  function artistBuild(item, root) {
+    root.classList.add('is-album');
+    var pic = (item.ImageTags || {}).Primary, bd = (item.BackdropImageTags || [])[0];
+    var bg = el('div', bd ? 'nd-bg is-wide' : 'nd-bg is-blur');
+    if (bd) bg.style.backgroundImage = 'url("' + img(item.Id, 'Backdrop', bd, screenWidth()) + '")';
+    else if (pic) bg.style.backgroundImage = 'url("' + img(item.Id, 'Primary', pic, 300) + '")';
+    root.appendChild(bg);
+
+    var top = el('div', 'nd-album');
+    if (pic) {
+      var im = el('img', 'nd-cover is-round');
+      im.src = img(item.Id, 'Primary', pic, 600);
+      im.alt = '';
+      top.appendChild(im);
+    } else top.appendChild(el('div', 'nd-cover is-round is-empty', (item.Name || '?').charAt(0).toUpperCase()));
+
+    var info = el('div', 'nd-info');
+    info.appendChild(el('span', 'nd-kicker', 'Artist'));
+    info.appendChild(el('h1', 'nd-title', item.Name));
+    var meta = el('div', 'nd-meta');
+    info.appendChild(meta);
+    if (item.Overview) info.appendChild(el('p', 'nd-overview', item.Overview));
+    var acts = el('div', 'nd-actions');
+    var play = detailsButton('Play', ICON_PLAY, 'is-main', function () {
+      busy(play, true); pressJellyfin('.btnPlay', item.Id, function () { busy(play, false); });
+    });
+    acts.appendChild(play);
+    acts.appendChild(detailsButton('Shuffle', ICON_SHUFFLE, null, function () { pressJellyfin('.btnShuffle', item.Id); }));
+    acts.appendChild(detailsButton('Instant Mix', ICON_MIX, null, function () { pressJellyfin('.btnInstantMix', item.Id); }));
+    shareButtons(acts, 'nd-btn nd-round');
+    info.appendChild(acts);
+    top.appendChild(info);
+    root.appendChild(top);
+
+    var rows = el('div', 'nd-rows');
+    var slot = el('div');
+    rows.appendChild(slot);
+    root.appendChild(rows);
+    get('Users/' + uid() + '/Items', { AlbumArtistIds: item.Id, IncludeItemTypes: 'MusicAlbum', Recursive: true,
+      SortBy: 'ProductionYear,SortName', SortOrder: 'Descending', Fields: FIELDS, EnableImageTypes: 'Primary', ImageTypeLimit: 1 })
+      .then(function (r) {
+        var albums = r.Items || [];
+        var bits = [];
+        if (albums.length) bits.push(albums.length + (albums.length === 1 ? ' album' : ' albums'));
+        if ((item.Genres || []).length) bits.push(item.Genres.slice(0, 3).join(', '));
+        bits.forEach(function (b, i) { if (i) meta.appendChild(el('span', 'nd-sep', '|')); meta.appendChild(el('span', null, b)); });
+        var sec = row(['Albums'], albums, null, {});
+        if (sec) slot.replaceWith(sec);
+      }).catch(function () {});
+    return root;
+  }
+
   function detailsBuild(item) {
     var root = el('div');
     root.id = DID;
@@ -1891,6 +1977,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       document.documentElement.classList.toggle('nd-scrolled', root.scrollTop > 40);
     }, { passive: true });
     if (item.Type === 'MusicAlbum') return albumBuild(item, root);
+    if (item.Type === 'MusicArtist') return artistBuild(item, root);
     var bg = el('div', 'nd-bg');
     var bt = (item.BackdropImageTags || [])[0], bid = item.Id, btype = 'Backdrop';
     if (item.Type === 'Episode') {                  // the show's big picture; the episode still if there isn't one
@@ -2086,7 +2173,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       D.item = item;
       var acts = D.el.querySelector('.nd-actions');
       var had = acts && acts.contains(document.activeElement);
-      if (acts && item.Type !== 'MusicAlbum') detailsActions(item, acts);
+      if (acts && item.Type !== 'MusicAlbum' && item.Type !== 'MusicArtist') detailsActions(item, acts);
       if (had && (REMOTE.used || isTv())) { var b = acts.querySelector('.nd-btn'); if (b) b.focus(); }
       if (item.Type === 'Series' && D.season) showSeason(item, D.season, true);
     }).catch(function () {});
