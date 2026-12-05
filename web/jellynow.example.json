@@ -13,6 +13,7 @@
   "replaceSearch": true,
   "replaceDetails": true,
   "replaceSettings": true,
+  "splash": true,
   "replaceLogin": true,
   "pinLength": 4,
   "settingsBackdrop": false,
