@@ -25,6 +25,7 @@
     showMovieCollections: true,// "Movie Collections" row under the films row
     replaceLibraryPages: true, // NOW-style browse screen for Movies, Shows and Music
     hideFavourites: true,      // remove the Favourites link from the top bar
+    nowMenu: true,             // NOW-style top menu: logo, search, Home, libraries, settings cog
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     showNetworks: true,        // "Networks" row under Shows
     /* the networks shown, in this order. "match" lists the names TMDB uses for
@@ -895,6 +896,117 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     browseOpen(target, false);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* NOW-style top menu: logo, search, Home, libraries, settings cog     */
+  /* (drawn over Jellyfin's own left-hand links, which are hidden)      */
+  /* ------------------------------------------------------------------ */
+  var NAV = { el: null, views: null, name: null, loading: false, user: null };
+  var ICON_SEARCH = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" ' +
+    'd="M10 3a7 7 0 0 1 5.6 11.2l4.6 4.6-1.4 1.4-4.6-4.6A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>';
+  var ICON_COG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" ' +
+    'd="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 ' +
+    '3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5L19.4 ' +
+    '13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+
+  function addNavStyles() {
+    if (document.getElementById('now-nav-style')) return;
+    var css = `
+html.nn-on header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type{visibility:hidden !important;}
+html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:none !important;}
+#now-nav{position:fixed;top:0;left:0;height:64px;z-index:1101;display:flex;align-items:center;
+  padding-left:3.3%;gap:2.2em;font-family:var(--now-font,inherit);pointer-events:none;}
+#now-nav a{pointer-events:auto;color:rgba(255,255,255,.82);text-decoration:none;}
+#now-nav .nn-logo{font-weight:800;font-size:1.55rem;letter-spacing:-.02em;color:#fff;margin-right:.6em;white-space:nowrap;}
+#now-nav .nn-links{display:flex;align-items:center;gap:1.7em;}
+#now-nav .nn-links a{position:relative;font-size:.95rem;font-weight:400;padding:.4em 0;white-space:nowrap;}
+#now-nav .nn-links a:hover{color:#fff;}
+#now-nav .nn-links a.is-on{color:#fff;}
+#now-nav .nn-links a.is-on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:#fff;}
+#now-nav .nn-links a.nn-icon{display:flex;align-items:center;padding:.4em .1em;}
+#now-nav .nn-links a:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
+@media (max-width:800px){
+  #now-nav{display:none;}
+  html.nn-on header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type{visibility:visible !important;}
+  html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:inline-flex !important;}
+}`;
+    var s = document.createElement('style');
+    s.id = 'now-nav-style';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  function navLink(href, label, cls, html) {
+    var a = el('a', cls || null);
+    a.href = href;
+    if (html) { a.innerHTML = html; a.setAttribute('aria-label', label); a.title = label; }
+    else a.textContent = label;
+    return a;
+  }
+
+  function navActive() {
+    if (!NAV.el) return;
+    var h = location.hash;
+    var q = new URLSearchParams(h.split('?')[1] || '');
+    NAV.el.querySelectorAll('.nn-links a').forEach(function (a) {
+      var k = a.getAttribute('data-k');
+      var on = k === 'home' ? /^#\/(home)?(\?|$)/.test(h) && !q.get('tab')
+             : k === 'search' ? h.indexOf('#/search') === 0
+             : k === 'settings' ? /^#\/(mypreferences|userprofile)/.test(h)
+             : q.get('topParentId') === k;
+      a.classList.toggle('is-on', !!on);
+    });
+  }
+
+  function navBuild() {
+    var nav = el('nav');
+    nav.id = 'now-nav';
+    nav.appendChild(navLink('#/home', NAV.name || 'Home', 'nn-logo'));
+    var links = el('div', 'nn-links');
+    var s = navLink('#/search', 'Search', 'nn-icon', ICON_SEARCH); s.setAttribute('data-k', 'search'); links.appendChild(s);
+    var home = navLink('#/home', 'Home'); home.setAttribute('data-k', 'home'); links.appendChild(home);
+    var ORDER = { movies: 0, tvshows: 1, music: 2 };
+    (NAV.views || []).filter(function (v) { return v.CollectionType in ORDER; })
+      .sort(function (a, b) { return ORDER[a.CollectionType] - ORDER[b.CollectionType]; })
+      .forEach(function (v) {
+        var a = navLink(libraryHash(NAV.views, v.CollectionType), v.Name);
+        a.setAttribute('data-k', v.Id);
+        links.appendChild(a);
+      });
+    var cog = navLink('#/mypreferencesmenu', 'Settings', 'nn-icon', ICON_COG); cog.setAttribute('data-k', 'settings');
+    links.appendChild(cog);
+    nav.appendChild(links);
+    return nav;
+  }
+
+  function placeNav() {
+    if (!CONFIG.nowMenu) return;
+    var header = document.querySelector('header.MuiAppBar-root');
+    var userId = uid();
+    if (!header || !userId) {                       // signed out, or the legacy layout
+      if (NAV.el) NAV.el.remove();
+      document.documentElement.classList.remove('nn-on');
+      return;
+    }
+    if (NAV.user !== userId) { NAV.user = userId; NAV.views = null; if (NAV.el) { NAV.el.remove(); NAV.el = null; } }
+    if (!NAV.views) {
+      if (NAV.loading) return;
+      NAV.loading = true;
+      Promise.all([
+        get('Users/' + userId + '/Views').then(function (r) { return (r && r.Items) || []; }).catch(function () { return []; }),
+        api().getPublicSystemInfo().then(function (i) { return i && i.ServerName; }).catch(function () { return null; })
+      ]).then(function (r) {
+        NAV.views = r[0]; NAV.name = r[1]; NAV.loading = false;
+        placeNav();
+      });
+      return;
+    }
+    addNavStyles();
+    if (!NAV.el) NAV.el = navBuild();
+    if (!NAV.el.isConnected) document.body.appendChild(NAV.el);
+    document.documentElement.classList.add('nn-on');
+    navActive();
+  }
+
   /* clock at the right-hand end of the top bar, e.g. "8:16pm" */
   function clockText() {
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
@@ -918,10 +1030,11 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   new MutationObserver(function () {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(function () { pending = false; check(); placeClock(); browseCheck(); });
+    requestAnimationFrame(function () { pending = false; check(); placeClock(); placeNav(); browseCheck(); });
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener("hashchange", check);
   window.addEventListener("hashchange", browseCheck);
+  window.addEventListener("hashchange", placeNav);
   placeClock();
   browseCheck();
   check();
