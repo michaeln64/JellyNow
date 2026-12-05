@@ -116,6 +116,10 @@
 #${ID} .nh-label small{font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:.25em;}
 #${ID} .nh-label strong{font-size:1rem;font-weight:500;line-height:1.2;}
 #${ID} .nh-label:hover,#${ID} .nh-label:focus-visible{outline:3px solid var(--now-focus,#19a7a3);outline-offset:-3px;}
+/* remote: a selected banner gets the teal frame; selected tiles never hide under the top bar */
+#${ID} .nh-slide:focus{outline:none;}
+#${ID} .nh-slide:focus-visible{outline:3px solid var(--now-focus,#19a7a3);outline-offset:-3px;}
+#${ID} .nh-tile,#${ID} .nh-label,#${ID} .nh-slide{scroll-margin:96px 0 48px 0;}
 /* first row: big wide tiles */
 #${ID} .nh-row--big .nh-tile{width:clamp(300px,31vw,560px);}
 #${ID} .nh-row--big .nh-tile .nh-t b{font-size:1.02rem;}
@@ -283,6 +287,9 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     s.appendChild(info);
 
     s.addEventListener('click', function () { location.hash = detailsHash(item); });
+    s.setAttribute('tabindex', '0');
+    s.setAttribute('role', 'link');
+    s.setAttribute('aria-label', item.Name);
     return s;
   }
 
@@ -547,6 +554,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   function attach(homeTab, root) {
     var sections = homeTab.querySelector(':scope > .sections');
     homeTab.insertBefore(root, sections || homeTab.firstChild);
+    restoreFocus(S.lastFocus, root);
     homeTab.classList.add('now-home-active');
     homeTab.classList.toggle('now-home-replace', !!CONFIG.replaceJellyfinRows);
     showHero(S.heroIndex || 0);
@@ -750,6 +758,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-grid.is-sq .nb-card{padding-top:100%;}
 #${BID} .nb-card::before{content:"";position:absolute;inset:0;z-index:2;border:3px solid transparent;border-radius:2px;
   pointer-events:none;transition:border-color .12s;}
+#${BID} .nb-card{scroll-margin:24px 0 24px 0;}
 #${BID} .nb-card:hover::before,#${BID} .nb-card:focus-visible::before,#${BID} .nb-card.is-sel::before{border-color:var(--now-focus,#19a7a3);}
 #${BID} .nb-card .nb-name{position:absolute;inset:auto .5em .5em .5em;font-size:.8rem;font-weight:600;color:#fff;
   text-shadow:0 1px 3px #000;}
@@ -930,7 +939,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       });
       if (!B.items.length) grid.appendChild(el('div', 'nb-empty', 'Nothing in this library yet.'));
       B.done = B.items.length >= B.total || !list.length;
-      if (B.sel < 0 && B.items.length) browseSelect(0);
+      if (B.sel < 0 && B.items.length) { browseSelect(0); restoreFocus(null, B.el); }
       else B.el.querySelector('.nb-count').textContent = (B.sel + 1) + ' of ' + B.total;
     }).catch(function (e) {
       console.warn('[now-browse]', e);
@@ -979,7 +988,10 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   function browseOpen(target, fresh) {
     var key = target.id + '|' + (target.studios || '') + '|' + B.sort;
     if (!fresh && B.key === key && B.el) {             // coming back: keep place
-      if (!B.el.isConnected) document.body.appendChild(B.el);
+      if (!B.el.isConnected) {
+        document.body.appendChild(B.el);
+        restoreFocus(B.lastFocus, B.el);
+      }
       document.documentElement.classList.add('nb-on');
       return;
     }
@@ -1287,7 +1299,6 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
       if (SR.q && e.target.closest && e.target.closest('a.nh-tile')) rememberSearch(SR.q);
     });
     main.appendChild(results);
-    root.addEventListener('keydown', function (e) { spatialKey(root, e); });
     return root;
   }
 
@@ -1328,32 +1339,115 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     if (target) target.focus();
   }
 
-  /* arrow keys / TV remote: move to the nearest control in that direction */
-  function spatialKey(root, e) {
-    var dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
-    if (!dir || e.altKey || e.ctrlKey || e.metaKey) return;
-    var cur = document.activeElement;
-    if (!root.contains(cur)) return;
-    if (cur.tagName === 'INPUT' && (dir === 'left' || dir === 'right')) return;   // move the text cursor
+  /* ------------------------------------------------------------------ */
+  /* remote control / arrow keys on every NOW page                      */
+  /* ------------------------------------------------------------------ */
+  var REMOTE = { used: false };
+  var FOCUSABLE = 'button, a[href], input, [tabindex="0"]';
+
+  function usable(c) {
+    if (!c.offsetParent && getComputedStyle(c).position !== 'fixed') return false;
+    if (c.closest('.nh-slide:not(.is-active)')) return false;          // hidden banner slides
+    var st = getComputedStyle(c);
+    return st.visibility !== 'hidden' && st.display !== 'none';
+  }
+
+  /* nearest control in the given direction, across the given areas */
+  function spatialMove(roots, cur, dir) {
     var r = cur.getBoundingClientRect();
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     var best = null, bestScore = Infinity;
-    root.querySelectorAll('button, a[href], input').forEach(function (c) {
-      if (c === cur || !c.offsetParent) return;
-      var b = c.getBoundingClientRect();
-      if (!b.width || !b.height) return;
-      var x = b.left + b.width / 2, y = b.top + b.height / 2, main, side;
-      if (dir === 'right') { if (b.left < r.right - 4) return; main = b.left - r.right; side = Math.abs(y - cy); }
-      if (dir === 'left')  { if (b.right > r.left + 4) return; main = r.left - b.right; side = Math.abs(y - cy); }
-      if (dir === 'down')  { if (b.top < r.bottom - 4) return; main = b.top - r.bottom; side = Math.abs(x - cx); }
-      if (dir === 'up')    { if (b.bottom > r.top + 4) return; main = r.top - b.bottom; side = Math.abs(x - cx); }
-      var score = main + side * (dir === 'left' || dir === 'right' ? 4 : 1.2);
-      if (score < bestScore) { bestScore = score; best = c; }
+    roots.forEach(function (root) {
+      if (!root) return;
+      root.querySelectorAll(FOCUSABLE).forEach(function (c) {
+        if (c === cur || !usable(c)) return;
+        var b = c.getBoundingClientRect();
+        if (!b.width || !b.height) return;
+        var x = b.left + b.width / 2, y = b.top + b.height / 2, main, side;
+        if (dir === 'right') { if (b.left < r.right - 4) return; main = b.left - r.right; side = Math.abs(y - cy); }
+        if (dir === 'left')  { if (b.right > r.left + 4) return; main = r.left - b.right; side = Math.abs(y - cy); }
+        if (dir === 'down')  { if (b.top < r.bottom - 4) return; main = b.top - r.bottom; side = Math.abs(x - cx); }
+        if (dir === 'up')    { if (b.bottom > r.top + 4) return; main = r.top - b.bottom; side = Math.abs(x - cx); }
+        var score = main + side * (dir === 'left' || dir === 'right' ? 4 : 1.2);
+        if (score < bestScore) { bestScore = score; best = c; }
+      });
     });
+    return best;
+  }
+
+  function focusEl(c) {
+    c.focus({ preventScroll: true });
+    c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /* the NOW page on screen right now, if any */
+  function activeArea() {
+    var h = document.documentElement.classList;
+    if (h.contains('ns-on')) return SR.el;
+    if (typeof D !== 'undefined' && h.contains('nd-on')) return D.el;
+    if (h.contains('nb-on')) return B.el;
+    if (S.root && S.root.isConnected) return S.root;
+    return null;
+  }
+
+  function firstFocus(area) {
+    if (!area) return null;
+    var pick = area === SR.el ? '.ns-key, .ns-input'
+             : area === B.el ? '.nb-card'
+             : '.nh-row .nh-tile:not(.nh-empty), .nh-slide.is-active';
+    var c = [].slice.call(area.querySelectorAll(pick)).filter(usable)[0];
+    return c || [].slice.call(area.querySelectorAll(FOCUSABLE)).filter(usable)[0] || null;
+  }
+
+  function spatialKey(e) {
+    var dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+    if (!dir || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    var area = activeArea();
+    if (!area) return;
+    REMOTE.used = true;
+    var cur = document.activeElement;
+    var inArea = cur && (area.contains(cur) || (NAV.el && NAV.el.contains(cur)));
+    if (!inArea) {                                   // nothing selected yet: start on the first tile
+      var f = firstFocus(area);
+      if (f) { e.preventDefault(); e.stopPropagation(); focusEl(f); }
+      return;
+    }
+    if (cur.tagName === 'INPUT' && (dir === 'left' || dir === 'right')) return;   // move the text cursor
+    var best = spatialMove([area, NAV.el], cur, dir);
     if (!best) return;
     e.preventDefault();
-    best.focus({ preventScroll: true });
-    best.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    e.stopPropagation();                            // don't let Jellyfin move focus as well
+    focusEl(best);
+  }
+
+  /* Enter / OK on things that aren't links or buttons (the banner) */
+  function enterKey(e) {
+    if (e.key !== 'Enter' || e.defaultPrevented) return;
+    var t = document.activeElement;
+    if (t && t.getAttribute && t.getAttribute('tabindex') === '0' && t.tagName !== 'A' && t.tagName !== 'BUTTON') {
+      e.preventDefault();
+      t.click();
+    }
+  }
+
+  /* remember the last thing selected on each page, to return to it after Back */
+  function rememberFocus(e) {
+    var t = e.target;
+    if (S.root && S.root.contains(t)) S.lastFocus = t;
+    if (B.el && B.el.contains(t)) B.lastFocus = t;
+  }
+  function restoreFocus(last, area) {
+    if (!REMOTE.used && !isTv()) return;
+    setTimeout(function () {
+      var c = last && last.isConnected && usable(last) ? last : firstFocus(area);
+      if (c && (!document.activeElement || document.activeElement === document.body)) focusEl(c);
+    }, 60);
+  }
+
+  function setupRemote() {
+    document.addEventListener('keydown', spatialKey, true);   // before Jellyfin's own handler
+    document.addEventListener('keydown', enterKey, true);
+    document.addEventListener('focusin', rememberFocus, true);
   }
 
   function searchCheck() {
