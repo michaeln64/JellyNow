@@ -596,8 +596,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       var la = (a.UserData && a.UserData.LastPlayedDate) || '', lb = (b.UserData && b.UserData.LastPlayedDate) || '';
       return la < lb ? 1 : la > lb ? -1 : 0;
     };
-    /* nothing part-watched: the next episode to watch takes its place */
-    var onTheGo = data.resumeTv.concat(data.resumeMovies).sort(byLastPlayed)[0] || (data.nextUp || [])[0];
+    var onTheGo = data.resumeTv.concat(data.resumeMovies).sort(byLastPlayed)[0];
     /* one Continue Watching row: part-watched films and episodes, plus albums
        you've played, most recent first */
     var onTheGoAll = data.resumeTv.concat(data.resumeMovies, data.listening)
@@ -1409,7 +1408,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 #${DID} .nd-btn.is-busy{opacity:.6;pointer-events:none;}
 #${DID} .nd-btn svg{width:1.15em;height:1.15em;fill:currentColor;flex:0 0 auto;}
 #${DID} .nd-btn small{font-weight:400;opacity:.7;}
-#${DID} .nd-btn.nd-round{width:2.8em;padding:0;justify-content:center;border-radius:50%;}
+#${DID} .nd-btn.nd-round{width:2.8em;padding:0;justify-content:center;}
 #${DID} .nd-btn.nd-round svg{width:1.3em;height:1.3em;}
 #${DID} .nd-classic{font-size:.8rem;color:rgba(255,255,255,.45);text-decoration:none;margin-left:.5em;}
 #${DID} .nd-classic:hover,#${DID} .nd-classic:focus-visible{color:#fff;}

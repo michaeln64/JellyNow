@@ -15,8 +15,7 @@ each user only sees their own libraries and watch progress.
   and a two-line description. Changes every 9 seconds; click to open the title.
 - **Home / New and Trending:** big tiles of your newest films and shows,
   overlapping the bottom of the banner, led by a NOW-style card for whatever
-  you watched last ("Continue Watching … 26 mins left"), or, if nothing is
-  part-watched, your next episode ("Up Next").
+  you watched last ("Continue Watching … 26 mins left").
 - **Next Up**, starting with a "View All" tile. (A separate Continue Watching
   row is available with `showContinueRow: true`.)
 - Square album tiles for music.
