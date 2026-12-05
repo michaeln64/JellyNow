@@ -21,7 +21,7 @@
     heroTypes: 'Movie,Series',
     rowSize: 16,               // tiles per row
     showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
-    showClock: true,           // clock at the right of the top bar, like NOW
+    showClock: false,          // clock at the right of the top bar
     showMovieCollections: true,// "Movie Collections" row under the films row
     replaceLibraryPages: true, // NOW-style browse screen for Movies, Shows and Music
     hideFavourites: true,      // remove the Favourites link from the top bar
@@ -913,21 +913,31 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var css = `
 html.nn-on header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type{visibility:hidden !important;}
 html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:none !important;}
-#now-nav{position:fixed;top:0;left:0;height:64px;z-index:1101;display:flex;align-items:center;
-  padding-left:3.3%;gap:2.2em;font-family:var(--now-font,inherit);pointer-events:none;}
-#now-nav a{pointer-events:auto;color:rgba(255,255,255,.82);text-decoration:none;}
-#now-nav .nn-logo{font-weight:800;font-size:1.55rem;letter-spacing:-.02em;color:#fff;margin-right:.6em;white-space:nowrap;}
-#now-nav .nn-links{display:flex;align-items:center;gap:1.7em;}
-#now-nav .nn-links a{position:relative;font-size:.95rem;font-weight:400;padding:.4em 0;white-space:nowrap;}
-#now-nav .nn-links a:hover{color:#fff;}
-#now-nav .nn-links a.is-on{color:#fff;}
-#now-nav .nn-links a.is-on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:#fff;}
-#now-nav .nn-links a.nn-icon{display:flex;align-items:center;padding:.4em .1em;}
-#now-nav .nn-links a:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
+/* the profile picture is hidden; the cog opens its menu. The button is
+   parked under the cog so the menu drops down from there. */
+html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !important;
+  top:var(--nn-cog-y,16px);left:var(--nn-cog-x,90%);width:var(--nn-cog-w,24px);height:var(--nn-cog-h,24px);
+  min-width:0 !important;padding:0 !important;margin:0 !important;opacity:0 !important;pointer-events:none !important;}
+/* logo on the left, the rest of the menu centred across the bar, like NOW */
+#now-nav{position:fixed;top:0;left:0;right:0;height:64px;z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
+#now-nav a,#now-nav button{pointer-events:auto;color:rgba(255,255,255,.8);text-decoration:none;}
+#now-nav .nn-logo{position:absolute;left:3.3%;top:50%;transform:translateY(-50%);
+  font-weight:800;font-size:1.6rem;letter-spacing:-.02em;color:#fff;white-space:nowrap;}
+#now-nav .nn-links{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;gap:clamp(1.1em,2.4vw,2.4em);}
+#now-nav .nn-links a,#now-nav .nn-links button{position:relative;font-size:.92rem;font-weight:400;padding:.45em 0;
+  white-space:nowrap;background:none;border:0;font-family:inherit;cursor:pointer;}
+#now-nav .nn-links a:hover,#now-nav .nn-links button:hover{color:#fff;}
+#now-nav .nn-links .is-on{color:#fff;}
+#now-nav .nn-links .is-on::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:#fff;}
+#now-nav .nn-links .nn-icon{display:flex;align-items:center;padding:.45em .1em;}
+#now-nav .nn-links a:focus-visible,#now-nav .nn-links button:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
 @media (max-width:800px){
   #now-nav{display:none;}
   html.nn-on header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type{visibility:visible !important;}
   html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:inline-flex !important;}
+  html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:static !important;width:auto;height:auto;
+    opacity:1 !important;pointer-events:auto !important;}
 }`;
     var s = document.createElement('style');
     s.id = 'now-nav-style';
@@ -947,7 +957,7 @@ html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:none !important;}
     if (!NAV.el) return;
     var h = location.hash;
     var q = new URLSearchParams(h.split('?')[1] || '');
-    NAV.el.querySelectorAll('.nn-links a').forEach(function (a) {
+    NAV.el.querySelectorAll('.nn-links [data-k]').forEach(function (a) {
       var k = a.getAttribute('data-k');
       var on = k === 'home' ? /^#\/(home)?(\?|$)/.test(h) && !q.get('tab')
              : k === 'search' ? h.indexOf('#/search') === 0
@@ -956,6 +966,24 @@ html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:none !important;}
       a.classList.toggle('is-on', !!on);
     });
   }
+
+  /* put the hidden profile button under the cog, then open its menu */
+  function parkUserButton() {
+    var cog = NAV.el && NAV.el.querySelector('.nn-cog');
+    if (!cog) return;
+    var r = cog.getBoundingClientRect(), st = document.documentElement.style;
+    st.setProperty('--nn-cog-x', r.left + 'px');
+    st.setProperty('--nn-cog-y', r.top + 'px');
+    st.setProperty('--nn-cog-w', r.width + 'px');
+    st.setProperty('--nn-cog-h', r.height + 'px');
+  }
+  function openUserMenu() {
+    parkUserButton();
+    var btn = document.querySelector('header.MuiAppBar-root button[aria-label="User Menu"]');
+    if (btn) btn.click();
+    else location.hash = '#/mypreferencesmenu';
+  }
+  window.addEventListener('resize', parkUserButton);
 
   function navBuild() {
     var nav = el('nav');
@@ -972,7 +1000,13 @@ html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:none !important;}
         a.setAttribute('data-k', v.Id);
         links.appendChild(a);
       });
-    var cog = navLink('#/mypreferencesmenu', 'Settings', 'nn-icon', ICON_COG); cog.setAttribute('data-k', 'settings');
+    var cog = el('button', 'nn-icon nn-cog');
+    cog.type = 'button';
+    cog.innerHTML = ICON_COG;
+    cog.setAttribute('aria-label', 'Settings and profile');
+    cog.title = 'Settings and profile';
+    cog.setAttribute('data-k', 'settings');
+    cog.addEventListener('click', openUserMenu);
     links.appendChild(cog);
     nav.appendChild(links);
     return nav;
@@ -1005,6 +1039,7 @@ html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:none !important;}
     if (!NAV.el.isConnected) document.body.appendChild(NAV.el);
     document.documentElement.classList.add('nn-on');
     navActive();
+    parkUserButton();
   }
 
   /* clock at the right-hand end of the top bar, e.g. "8:16pm" */
