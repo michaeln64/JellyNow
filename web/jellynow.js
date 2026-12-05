@@ -543,6 +543,11 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     if (document.getElementById(BID + '-style')) return;
     var css = `
 html.nb-on body{overflow:hidden !important;}
+/* hide Jellyfin's own library page and its toolbar / A-Z picker underneath */
+html.nb-on .skinBody .mainAnimatedPage:not(.hide),
+html.nb-on .alphaPicker,
+html.nb-on header.MuiAppBar-root .MuiToolbar-root ~ .MuiToolbar-root,
+html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:64px;box-sizing:border-box;
   background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
 #${BID} .nb-bg{position:absolute;top:0;right:0;width:70%;height:100%;background:#0b1315 center 20%/cover no-repeat;
@@ -563,12 +568,13 @@ html.nb-on body{overflow:hidden !important;}
 #${BID} .nb-sort button:hover{color:#fff;}
 #${BID} .nb-sort button.is-on{color:#fff;border-bottom-color:#fff;}
 #${BID} .nb-count{margin-left:auto;color:rgba(255,255,255,.6);font-size:.9rem;white-space:nowrap;}
-#${BID} .nb-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+#${BID} .nb-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
   align-content:start;padding:4px 1em 3em 4px;margin-left:-4px;scrollbar-width:thin;scrollbar-color:#333 transparent;}
-#${BID} .nb-grid.is-sq{grid-template-columns:repeat(4,1fr);}
-#${BID} .nb-card{position:relative;display:block;aspect-ratio:2/3;border-radius:2px;overflow:hidden;
+#${BID} .nb-grid.is-sq{grid-template-columns:repeat(4,minmax(0,1fr));}
+/* height set with padding (aspect-ratio collapses rows in a scrolling grid) */
+#${BID} .nb-card{position:relative;display:block;width:100%;height:0;padding-top:150%;border-radius:2px;overflow:hidden;
   background:#1b282c center/cover no-repeat;outline:none;}
-#${BID} .nb-grid.is-sq .nb-card{aspect-ratio:1/1;}
+#${BID} .nb-grid.is-sq .nb-card{padding-top:100%;}
 #${BID} .nb-card::before{content:"";position:absolute;inset:0;z-index:2;border:3px solid transparent;border-radius:2px;
   pointer-events:none;transition:border-color .12s;}
 #${BID} .nb-card:hover::before,#${BID} .nb-card:focus-visible::before,#${BID} .nb-card.is-sel::before{border-color:var(--now-focus,#19a7a3);}
@@ -716,7 +722,7 @@ html.nb-on body{overflow:hidden !important;}
     var t = B.target, sort = SORTS[B.sort], key = B.key;
     get('Users/' + uid() + '/Items', {
       ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true,
-      SortBy: sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
+      SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
       Fields: 'Overview,Genres,OfficialRating,CommunityRating,ProductionYear,RunTimeTicks,ChildCount,Studios,EndDate,Status,PrimaryImageAspectRatio',
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1
     }).then(function (res) {

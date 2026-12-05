@@ -24,6 +24,11 @@ each user only sees their own libraries and watch progress.
   posters, then shows as posters (one per show), then music as square covers.
 - **Movie Collections** straight under the films row, as small tiles.
 - **Clock** at the right of the top bar.
+- **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
+  the left (square covers for music) with "Recently Added / A–Z / Top Rated"
+  and a "1 of 558" counter, and the selected title's backdrop and details on
+  the right (stars, year, running time or seasons, age rating, description).
+  A "Classic view" link opens Jellyfin's own library page.
 - **Theme:** teal-black background, text-only top bar with a bold wordmark,
   near-square tiles with a teal outline, white Play buttons, quieter row titles.
 - Removes the Abyss Spotlight banner if it's installed.
@@ -123,6 +128,7 @@ it, and restart Jellyfin:
 | `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
 | `showClock`           | `true`          | Clock at the right of the top bar             |
 | `showMovieCollections`| `true`          | Movie Collections row under the films row     |
+| `replaceLibraryPages` | `true`          | NOW-style Movies / Shows / Music pages        |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
