@@ -20,6 +20,7 @@
     heroIntervalMs: 9000,      // time on each banner title
     heroTypes: 'Movie,Series',
     rowSize: 16,               // tiles per row
+    showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
     replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
   };
 
@@ -79,6 +80,10 @@
 #${ID} .nh-label small{font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:.25em;}
 #${ID} .nh-label strong{font-size:1rem;font-weight:500;line-height:1.2;}
 #${ID} .nh-label:hover,#${ID} .nh-label:focus-visible{outline:3px solid var(--now-focus,#19a7a3);outline-offset:-3px;}
+#${ID} .nh-empty{display:flex;align-items:center;padding:0 1.2em;width:clamp(260px,30vw,460px);
+  aspect-ratio:auto;height:calc(clamp(180px,17.5vw,300px) * 9 / 16);
+  background:rgba(27,40,44,.45);border:1px dashed rgba(255,255,255,.18);color:rgba(255,255,255,.6);font-size:.85rem;line-height:1.35;}
+#${ID} .nh-empty::after,#${ID} .nh-empty::before{display:none;}
 /* banner runs up behind the top bar, like NOW */
 #${ID} .nh-hero{margin-top:-56px;height:calc(64vh + 56px);}
 /* "DingleBongle" (first top-bar link) becomes a bold wordmark like the NOW logo */
@@ -216,8 +221,15 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     return a;
   }
 
+  function emptyTile(text) {
+    var d = el('div', 'nh-tile nh-empty');
+    d.appendChild(el('span', null, text));
+    return d;
+  }
+
   function row(headParts, items, labelTile) {
-    if (!items || !items.length) return null;
+    var empty = !items || !items.length;
+    if (empty && !(labelTile && labelTile.emptyText && CONFIG.showEmptyRows)) return null;
     var r = el('section', 'nh-row');
     if (headParts) {
       var h = el('div', 'nh-rowhead');
@@ -232,7 +244,8 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       l.appendChild(el('strong', null, labelTile.text));
       track.appendChild(l);
     }
-    items.forEach(function (it) { track.appendChild(tile(it)); });
+    if (empty) track.appendChild(emptyTile(labelTile.emptyText));
+    else items.forEach(function (it) { track.appendChild(tile(it)); });
     r.appendChild(track);
     return r;
   }
@@ -293,8 +306,10 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     var rows = el('div', 'nh-rows');
     var serverId = api().serverId();
     var r1 = row(['Home', 'New and Trending'], data.latest);
-    var r2 = row(null, data.resume, { text: 'Continue Watching' });
-    var r3 = row(null, data.nextUp, { text: 'Next Up', href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId) });
+    var r2 = row(null, data.resume, { text: 'Continue Watching',
+      emptyText: 'Nothing on the go. Start a film or episode and it will appear here.' });
+    var r3 = row(null, data.nextUp, { text: 'Next Up', href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
+      emptyText: 'Watch an episode of a show and the next one will wait here.' });
     [r1, r2, r3].forEach(function (r) { if (r) rows.appendChild(r); });
     (data.libRows || []).forEach(function (lr) {
       var r = row(['Recently added in ' + lr.view.Name], lr.items,

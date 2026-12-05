@@ -51,6 +51,12 @@ html[data-theme="dark"] header.MuiAppBar-root {
   box-shadow: none !important;
   border: none !important;
 }
+/* once you scroll, Jellyfin switches the bar to colorDefault: make it solid
+   so page content doesn't show through behind the links */
+html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault {
+  background: rgba(11, 19, 21, .97) !important;
+  transition: background .25s ease;
+}
 header.MuiAppBar-root .MuiButton-root .MuiButton-startIcon { display: none !important; }
 html[data-theme="dark"] header.MuiAppBar-root .MuiButton-root {
   color: var(--now-text-dim) !important;

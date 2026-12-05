@@ -113,6 +113,7 @@ it, and restart Jellyfin:
 | `heroIntervalMs`      | `9000`          | Time on each banner title (ms)                |
 | `heroTypes`           | `Movie,Series`  | What the banner features                      |
 | `rowSize`             | `16`            | Tiles per row                                 |
+| `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
