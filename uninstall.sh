@@ -4,8 +4,7 @@
 #   bash uninstall.sh                     # default: /mnt/user/appdata/jellyfin
 #   bash uninstall.sh /path/to/jellyfin
 # Removes JellyNow's files and its lines from Jellyfin's web page, then
-# restarts Jellyfin. The two volume lines can stay; they do nothing
-# once the files are gone.
+# restarts Jellyfin. Any volume lines you added can stay.
 # =====================================================================
 set -euo pipefail
 
@@ -17,12 +16,23 @@ say() { printf '\033[1;36m[jellynow]\033[0m %s\n' "$*"; }
 
 [ "$(id -u)" -eq 0 ] || { echo "Run this as root." >&2; exit 1; }
 
-rm -f "$APPDATA/custom-cont-init.d/90-jellynow.sh" \
-      "$APPDATA/custom-web/jellynow.js" \
-      "$APPDATA/custom-web/jellynow.css"
-say "Removed JellyNow files from $APPDATA"
-
+DIRS_INIT="$APPDATA/custom-cont-init.d"
+DIRS_FILES="$APPDATA/custom-web"
+HAVE=0
 if command -v docker >/dev/null 2>&1 && docker inspect "$CONTAINER" >/dev/null 2>&1; then
+  HAVE=1
+  mounts=$(docker inspect -f '{{range .Mounts}}{{.Destination}}|{{.Source}}{{println}}{{end}}' "$CONTAINER")
+  src() { echo "$mounts" | awk -F'|' -v d="$1" '$1==d {print $2; exit}'; }
+  [ -n "$(src /custom-cont-init.d)" ] && DIRS_INIT="$DIRS_INIT $(src /custom-cont-init.d)"
+  [ -n "$(src /custom-web)" ] && DIRS_FILES="$DIRS_FILES $(src /custom-web)"
+  [ -n "$(src /config)" ] && DIRS_FILES="$DIRS_FILES $(src /config)/jellynow"
+fi
+
+for d in $DIRS_INIT;  do rm -f "$d/90-jellynow.sh"; done
+for d in $DIRS_FILES; do rm -f "$d/jellynow.js" "$d/jellynow.css"; done
+say "Removed JellyNow files"
+
+if [ "$HAVE" = "1" ]; then
   docker exec -u 0 "$CONTAINER" sh -c '
     for d in /usr/share/jellyfin/web /jellyfin/jellyfin-web; do
       [ -f "$d/index.html" ] || continue

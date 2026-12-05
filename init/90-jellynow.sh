@@ -9,11 +9,18 @@
 # Jellyfin updates replace the web folder, so redoing this at every
 # start keeps JellyNow in place.
 #
-# Files come from /custom-web (mapped to <jellyfin appdata>/custom-web).
-# To turn a part off, delete its file from custom-web and restart.
+# Files come from /custom-web if that folder is mapped, otherwise from
+# /config/jellynow (inside Jellyfin's own config folder).
+# To turn a part off, delete its file and restart Jellyfin.
 # ---------------------------------------------------------------------
 
-SRC=/custom-web
+SRC=""
+for s in /custom-web /config/jellynow; do
+  if [ -f "$s/jellynow.js" ] || [ -f "$s/jellynow.css" ]; then SRC="$s"; break; fi
+done
+if [ -z "$SRC" ]; then
+  echo "[jellynow] no jellynow.js or jellynow.css found in /custom-web or /config/jellynow"
+fi
 
 for d in /usr/share/jellyfin/web /jellyfin/jellyfin-web; do
   [ -f "$d/index.html" ] && WEB="$d" && break

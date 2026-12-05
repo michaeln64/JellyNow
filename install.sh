@@ -2,15 +2,24 @@
 # =====================================================================
 # JellyNow installer
 # ---------------------------------------------------------------------
-# Installs the NOW-style theme and home screen into Jellyfin's appdata
-# folder, then restarts Jellyfin if it's already set up to load them.
+# Installs the NOW-style theme and home screen for Jellyfin and
+# restarts it.
 #
 #   bash install.sh                       # default: /mnt/user/appdata/jellyfin
 #   bash install.sh /path/to/jellyfin     # other appdata folder
 #
+# It looks at the running Jellyfin container to see which folders it
+# already has, and installs into those:
+#   - the startup script goes in whatever folder is mapped to
+#     /custom-cont-init.d (if none is, it tells you the one line to add)
+#   - jellynow.js / jellynow.css go in /custom-web if that's mapped,
+#     otherwise in Jellyfin's config folder under jellynow/
+# It also removes the Abyss Spotlight startup script if it finds one.
+#
 # Options (environment variables):
 #   JF_CONTAINER=jellyfin   name of the Jellyfin container
 #   JF_NO_RESTART=1         don't restart Jellyfin afterwards
+#   JELLYNOW_NO_CSS=1       skip the theme file (e.g. you load it from GitHub)
 #   JELLYNOW_REF=main       branch or tag to download when run via curl
 #
 # Needs the LinuxServer Jellyfin image (lscr.io / ghcr.io linuxserver).
@@ -27,8 +36,6 @@ warn() { printf '\033[1;33m[jellynow]\033[0m %s\n' "$*"; }
 die()  { printf '\033[1;31m[jellynow]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || die "Run this as root (on Unraid, use the web terminal)."
-[ -d "$APPDATA" ] || die "Jellyfin appdata folder not found: $APPDATA
-Pass the right folder, e.g.  bash install.sh /mnt/user/appdata/jellyfin"
 
 # --- get the files: from this folder if it's a copy of the repo, else download
 TMP=$(mktemp -d)
@@ -48,57 +55,96 @@ If the JellyNow repository is private, make it public, or download it and run:  
   done
 fi
 
-# --- install
-mkdir -p "$APPDATA/custom-web" "$APPDATA/custom-cont-init.d"
+# --- work out where things go, from the container's own folders
+HAVE_CONTAINER=0
+INIT_DIR="" WEB_DIR="" CONFIG_DIR=""
+if command -v docker >/dev/null 2>&1 && docker inspect "$CONTAINER" >/dev/null 2>&1; then
+  HAVE_CONTAINER=1
+  mount_src() {
+    docker inspect -f '{{range .Mounts}}{{.Destination}}|{{.Source}}{{println}}{{end}}' "$CONTAINER" \
+      | awk -F'|' -v d="$1" '$1==d {print $2; exit}'
+  }
+  INIT_DIR=$(mount_src /custom-cont-init.d)
+  WEB_DIR=$(mount_src /custom-web)
+  CONFIG_DIR=$(mount_src /config)
 
-cp "$TMP/web/jellynow.js"  "$APPDATA/custom-web/jellynow.js"
-cp "$TMP/web/jellynow.css" "$APPDATA/custom-web/jellynow.css"
-cp "$TMP/init/90-jellynow.sh" "$APPDATA/custom-cont-init.d/90-jellynow.sh"
-
-# Windows line endings would stop the startup script running
-sed -i 's/\r$//' "$APPDATA/custom-cont-init.d/90-jellynow.sh"
-# LinuxServer only runs startup scripts owned by root
-chown root:root "$APPDATA/custom-cont-init.d/90-jellynow.sh"
-chmod 755 "$APPDATA/custom-cont-init.d/90-jellynow.sh"
-chmod 644 "$APPDATA/custom-web/jellynow.js" "$APPDATA/custom-web/jellynow.css"
-
-# tidy up files from the earlier manual setup
-rm -f "$APPDATA/custom-cont-init.d/90-now-hero.sh" "$APPDATA/custom-web/now-hero.js"
-
-say "Installed into $APPDATA"
-say "  custom-web/jellynow.js           (NOW home screen)"
-say "  custom-web/jellynow.css          (NOW theme)"
-say "  custom-cont-init.d/90-jellynow.sh (loads them at every start)"
-
-# --- check the container and restart it
-if ! command -v docker >/dev/null 2>&1 || ! docker inspect "$CONTAINER" >/dev/null 2>&1; then
-  warn "No container called '$CONTAINER' found. If yours has another name, run:"
-  warn "  JF_CONTAINER=yourname bash install.sh $APPDATA"
-  exit 0
+  IMAGE=$(docker inspect -f '{{.Config.Image}}' "$CONTAINER")
+  case "$IMAGE" in
+    *linuxserver*) ;;
+    *) warn "'$CONTAINER' uses $IMAGE. JellyNow needs the LinuxServer image"
+       warn "(ghcr.io/linuxserver/jellyfin), which runs startup scripts." ;;
+  esac
+else
+  warn "No container called '$CONTAINER' found; installing into $APPDATA."
+  warn "If your container has another name:  JF_CONTAINER=yourname bash install.sh"
 fi
 
-IMAGE=$(docker inspect -f '{{.Config.Image}}' "$CONTAINER")
-case "$IMAGE" in
-  *linuxserver*) ;;
-  *) warn "'$CONTAINER' uses $IMAGE. JellyNow needs the LinuxServer image"
-     warn "(ghcr.io/linuxserver/jellyfin), which runs startup scripts." ;;
-esac
+# Startup script folder
+INIT_MAPPED=1
+if [ -z "$INIT_DIR" ]; then
+  INIT_MAPPED=0
+  INIT_DIR="$APPDATA/custom-cont-init.d"
+fi
 
-MOUNTS=$(docker inspect -f '{{range .Mounts}}{{.Destination}} {{end}}' "$CONTAINER")
-if [[ " $MOUNTS " != *" /custom-cont-init.d "* || " $MOUNTS " != *" /custom-web "* ]]; then
+# Theme / home-screen folder: /custom-web if mapped, else inside /config
+if [ -n "$WEB_DIR" ]; then
+  FILES_DIR="$WEB_DIR";            FILES_IN="/custom-web"
+elif [ -n "$CONFIG_DIR" ]; then
+  FILES_DIR="$CONFIG_DIR/jellynow"; FILES_IN="/config/jellynow"
+else
+  FILES_DIR="$APPDATA/custom-web";  FILES_IN="/custom-web"
+fi
+
+# --- install
+mkdir -p "$INIT_DIR" "$FILES_DIR"
+
+cp "$TMP/web/jellynow.js" "$FILES_DIR/jellynow.js"
+chmod 644 "$FILES_DIR/jellynow.js"
+if [ "${JELLYNOW_NO_CSS:-0}" = "1" ]; then
+  rm -f "$FILES_DIR/jellynow.css"
+else
+  cp "$TMP/web/jellynow.css" "$FILES_DIR/jellynow.css"
+  chmod 644 "$FILES_DIR/jellynow.css"
+fi
+
+cp "$TMP/init/90-jellynow.sh" "$INIT_DIR/90-jellynow.sh"
+sed -i 's/\r$//' "$INIT_DIR/90-jellynow.sh"      # Windows line endings stop it running
+chown root:root "$INIT_DIR/90-jellynow.sh"        # LinuxServer only runs root-owned scripts
+chmod 755 "$INIT_DIR/90-jellynow.sh"
+
+# Remove Abyss Spotlight's startup script and our older files
+for f in "$INIT_DIR"/abyss-spotlight.sh "$INIT_DIR"/90-now-hero.sh; do
+  if [ -f "$f" ]; then rm -f "$f"; say "Removed $(basename "$f") (it re-added the old banner at every start)"; fi
+done
+rm -f "$FILES_DIR/now-hero.js"
+
+# If files moved between locations, don't leave a stale copy behind
+for d in "$APPDATA/custom-web" "${CONFIG_DIR:+$CONFIG_DIR/jellynow}"; do
+  [ -n "$d" ] && [ "$d" != "$FILES_DIR" ] && rm -f "$d/jellynow.js" "$d/jellynow.css" 2>/dev/null || true
+done
+for d in "$APPDATA/custom-cont-init.d"; do
+  [ "$d" != "$INIT_DIR" ] && rm -f "$d/90-jellynow.sh" 2>/dev/null || true
+done
+
+say "Installed:"
+say "  $INIT_DIR/90-jellynow.sh  (runs at every Jellyfin start)"
+say "  $FILES_DIR/jellynow.js    (NOW home screen)"
+[ -f "$FILES_DIR/jellynow.css" ] && say "  $FILES_DIR/jellynow.css   (NOW theme)"
+
+[ "$HAVE_CONTAINER" = "1" ] || exit 0
+
+if [ "$INIT_MAPPED" = "0" ]; then
   echo
-  warn "One more step: give Jellyfin these two folders, then recreate it."
+  warn "One more step: Jellyfin needs a startup-script folder. Add this one path,"
+  warn "then recreate Jellyfin ('Compose Up', or 'Apply' in the Unraid template):"
   echo
-  echo "  Docker Compose - add under jellyfin: volumes:"
-  echo "      - $APPDATA/custom-cont-init.d:/custom-cont-init.d:ro"
-  echo "      - $APPDATA/custom-web:/custom-web:ro"
+  echo "  Docker Compose, under jellyfin: volumes:"
+  echo "      - $INIT_DIR:/custom-cont-init.d:ro"
   echo
-  echo "  Unraid Docker template - Add another Path, twice:"
-  echo "      Container Path /custom-cont-init.d  ->  Host Path $APPDATA/custom-cont-init.d"
-  echo "      Container Path /custom-web          ->  Host Path $APPDATA/custom-web"
+  echo "  Unraid template: Add another Path"
+  echo "      Container Path /custom-cont-init.d  ->  Host Path $INIT_DIR"
   echo
-  warn "Then recreate Jellyfin so it picks up the folders: 'Compose Up' for Compose,"
-  warn "or 'Apply' in the Unraid template. A plain restart isn't enough."
+  warn "A plain restart isn't enough; the container has to be recreated."
   exit 0
 fi
 
@@ -118,4 +164,4 @@ for _ in $(seq 1 30); do
   fi
 done
 warn "Jellyfin restarted but JellyNow's startup message didn't appear yet."
-warn "Check with:  docker logs $CONTAINER 2>&1 | grep jellynow"
+warn "Check with:  docker logs $CONTAINER 2>&1 | grep -E 'jellynow|custom-init'"

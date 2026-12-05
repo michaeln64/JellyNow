@@ -47,37 +47,54 @@ curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/install.sh
 > private, download it (Code → Download ZIP), copy it to the server, unzip, and
 > run `bash install.sh` from inside the folder.
 
-The installer puts three files in your Jellyfin appdata folder:
+The installer looks at your Jellyfin container and uses the folders it
+already has:
 
-```
-/mnt/user/appdata/jellyfin/
-├── custom-cont-init.d/90-jellynow.sh   # runs at every Jellyfin start
-└── custom-web/
-    ├── jellynow.js                      # NOW home screen
-    └── jellynow.css                     # NOW theme
-```
+- `90-jellynow.sh` goes in whatever folder is mapped to `/custom-cont-init.d`
+  (the LinuxServer startup-script folder).
+- `jellynow.js` and `jellynow.css` go in `/custom-web` if you've mapped it,
+  otherwise in `jellynow/` inside Jellyfin's config folder, which Jellyfin can
+  always see.
+- If it finds Abyss Spotlight's startup script (`abyss-spotlight.sh`), it
+  removes it, since that puts the Abyss banner back at every start.
 
-### First time only: give Jellyfin the two folders
+Then it restarts Jellyfin. Open Jellyfin and press **Ctrl+Shift+R**
+(Cmd+Shift+R on a Mac).
 
-If Jellyfin can't see those folders yet, the installer tells you. Add them,
-recreate the container, and you're done.
+### Only if asked: give Jellyfin a startup-script folder
+
+If Jellyfin has no `/custom-cont-init.d` folder yet, the installer tells you
+the one line to add. Add it and **recreate** the container (a plain restart
+isn't enough), then run the installer again.
 
 **Docker Compose**, under `jellyfin:` → `volumes:`
 
 ```yaml
       - /mnt/user/appdata/jellyfin/custom-cont-init.d:/custom-cont-init.d:ro
-      - /mnt/user/appdata/jellyfin/custom-web:/custom-web:ro
 ```
 
 **Unraid Docker template:** edit Jellyfin → *Add another Path, Port, Variable…*
-→ Path, twice:
+→ Path: Container Path `/custom-cont-init.d`, Host Path
+`/mnt/user/appdata/jellyfin/custom-cont-init.d` → **Apply**.
 
-| Container Path        | Host Path                                      |
-|-----------------------|------------------------------------------------|
-| `/custom-cont-init.d` | `/mnt/user/appdata/jellyfin/custom-cont-init.d` |
-| `/custom-web`         | `/mnt/user/appdata/jellyfin/custom-web`         |
+### Loading the theme from GitHub instead
 
-Then open Jellyfin and press **Ctrl+Shift+R** (Cmd+Shift+R on a Mac).
+You can load the theme straight from this repository by putting this in
+**Dashboard → Branding → Custom CSS** (the repository must be public):
+
+```css
+@import url('https://cdn.jsdelivr.net/gh/michaeln64/JellyNow@main/web/jellynow.css');
+```
+
+Then install only the home screen, so the theme isn't loaded twice:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/install.sh | JELLYNOW_NO_CSS=1 bash
+```
+
+jsDelivr can take up to 12 hours to pick up changes to `@main`. To refresh it
+now, open
+`https://purge.jsdelivr.net/gh/michaeln64/JellyNow@main/web/jellynow.css`.
 
 Check it loaded:
 
@@ -87,8 +104,8 @@ docker logs jellyfin 2>&1 | grep jellynow
 
 ## Settings
 
-Edit `custom-web/jellynow.js` (the `CONFIG` block at the top) and restart
-Jellyfin:
+Edit `jellynow.js` (the `CONFIG` block at the top) wherever the installer put
+it, and restart Jellyfin:
 
 | Setting               | Default         | What it does                                  |
 |-----------------------|-----------------|-----------------------------------------------|
@@ -98,11 +115,11 @@ Jellyfin:
 | `rowSize`             | `16`            | Tiles per row                                 |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
-Colours are at the top of `custom-web/jellynow.css` (`--now-bg`,
-`--now-focus` and so on).
+Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
+on).
 
-To use only the theme, delete `custom-web/jellynow.js`. To use only the home
-screen, delete `custom-web/jellynow.css`. Restart Jellyfin after either.
+To use only the theme, delete `jellynow.js`. To use only the home screen,
+delete `jellynow.css`. Restart Jellyfin after either.
 
 ## Updating
 
@@ -114,8 +131,8 @@ Run the install command again. It replaces the files and restarts Jellyfin.
 curl -fsSL https://raw.githubusercontent.com/michaeln64/JellyNow/main/uninstall.sh | bash
 ```
 
-or `bash uninstall.sh` from a downloaded copy. The two volume lines can stay;
-they do nothing once the files are gone.
+or `bash uninstall.sh` from a downloaded copy. Any volume lines you added can
+stay; they do nothing once the files are gone.
 
 ## Where it shows
 
@@ -126,6 +143,7 @@ TV, Roku and Tizen draw their own screens and aren't affected.
 ## How it works
 
 LinuxServer images run any script in `/custom-cont-init.d` when the container
-starts. `90-jellynow.sh` copies the two files into Jellyfin's web folder and
-adds one `<link>` and one `<script>` line to `index.html`. Jellyfin updates
-replace the web folder, so the script redoes this on every start.
+starts. `90-jellynow.sh` copies `jellynow.js` and `jellynow.css` (from
+`/custom-web` or `/config/jellynow`) into Jellyfin's web folder and adds one
+`<link>` and one `<script>` line to `index.html`. Jellyfin updates replace the
+web folder, so the script redoes this on every start.
