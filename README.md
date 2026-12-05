@@ -50,8 +50,10 @@ each user only sees their own libraries and watch progress.
 - **Settings page** behind the cog, in the same style: your picture and name,
   then Profile, Quick Connect, Remote Control, Playback, Subtitles, Display,
   Home, Controls, and for admins Dashboard and Metadata Manager, each with a
-  short description. Sign Out asks you to press it twice. Each one opens
-  Jellyfin's own screen for it.
+  short description. Choosing one opens its settings on the right, beside
+  the list, restyled to match (they're Jellyfin's own forms, so everything
+  saves as before). Dashboard, Metadata Manager and Remote Control open full
+  screen. Sign Out asks you to press it twice.
 - **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
   search and film/show pages. Up and down move row by row, left and right
   along a row, Up from the top reaches the menu, OK opens. Back returns to the
