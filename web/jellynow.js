@@ -734,8 +734,18 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   var MUSIC_SORTS = [
     { name: 'Recently Added', by: 'DateCreated,SortName', order: 'Descending' },
     { name: 'Albums A–Z', by: 'SortName', order: 'Ascending' },
-    { name: 'Artists A–Z', by: 'AlbumArtist,ProductionYear,SortName', order: 'Ascending' }
+    { name: 'Artists A–Z', by: 'SortName', order: 'Ascending', byArtist: true }
   ];
+  /* artist order done here: Jellyfin's own artist sort is unreliable, and
+     "The Kooks" / "Kooks, The" should sit together under K */
+  function artistKey(a) {
+    return ((a.AlbumArtist || (a.Artists || [])[0] || '') + '').replace(/^the\s+/i, '').replace(/,\s*the$/i, '').trim();
+  }
+  function byArtist(a, b) {
+    return artistKey(a).localeCompare(artistKey(b), undefined, { sensitivity: 'base', numeric: true }) ||
+      (a.ProductionYear || 9999) - (b.ProductionYear || 9999) ||
+      (a.SortName || a.Name || '').localeCompare(b.SortName || b.Name || '', undefined, { numeric: true });
+  }
   function sortsFor(type) { return type === 'music' ? MUSIC_SORTS : SORTS; }
   var LIBTYPE = { movies: 'Movie', tvshows: 'Series', music: 'MusicAlbum' };
 
@@ -941,12 +951,21 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     if (B.loading || B.done || !B.el) return;
     B.loading = true;
     var t = B.target, sort = sortsFor(t.type)[B.sort] || SORTS[0], key = B.key;
-    get('Users/' + uid() + '/Items', {
+    /* sorted here: fetch the whole list once (just what the grid needs), then
+       hand it out 60 at a time like the server would */
+    var fetchPage = sort.byArtist
+      ? (B.all ? Promise.resolve(B.all) : get('Users/' + uid() + '/Items', {
+          ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, SortBy: 'SortName',
+          Fields: 'ChildCount', EnableImageTypes: 'Primary', ImageTypeLimit: 1, EnableUserData: false
+        }).then(function (r) { B.all = ((r && r.Items) || []).sort(byArtist); return B.all; }))
+        .then(function (all) { return { Items: all.slice(B.items.length, B.items.length + 60), TotalRecordCount: all.length }; })
+      : null;
+    (fetchPage || get('Users/' + uid() + '/Items', {
       ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, Studios: t.studios || undefined,
       SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
       Fields: 'ChildCount',                        // the rest is fetched for the title you select
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1
-    }).then(function (res) {
+    })).then(function (res) {
       if (key !== B.key || !B.el) return;            // user switched sort or left
       var list = (res && res.Items) || [];
       B.total = (res && res.TotalRecordCount) || B.items.length + list.length;
@@ -1013,7 +1032,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       return;
     }
     if (B.el) B.el.remove();
-    B.key = key; B.target = target; B.items = []; B.total = 0; B.done = false; B.sel = -1; B.loading = false;
+    B.key = key; B.target = target; B.items = []; B.total = 0; B.done = false; B.sel = -1; B.loading = false; B.all = null;
     var name = '';
     (target.studioName ? Promise.resolve({ Name: target.studioName }) : get('Users/' + uid() + '/Items/' + target.id))
       .then(function (v) { name = v && v.Name; })
