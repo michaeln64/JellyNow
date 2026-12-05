@@ -1385,7 +1385,15 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
 
   function focusEl(c) {
     c.focus({ preventScroll: true });
+    if (NAV.el && NAV.el.contains(c)) return;                  // the menu never scrolls
+    if (c.classList.contains('nh-slide')) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /* the last thing selected on a page (to come back to from the menu) */
+  function lastIn(area) {
+    return area === B.el ? B.lastFocus : area === S.root ? S.lastFocus
+         : (typeof D !== 'undefined' && area === D.el) ? D.lastFocus : (area === SR.el ? SR.lastFocus : null);
   }
 
   /* the NOW page on screen right now, if any */
@@ -1421,8 +1429,17 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
       return;
     }
     if (cur.tagName === 'INPUT' && (dir === 'left' || dir === 'right')) return;   // move the text cursor
-    var best = spatialMove([area, NAV.el], cur, dir);
-    if (!best) return;
+    var onNav = NAV.el && NAV.el.contains(cur), best;
+    if (onNav) {
+      /* the menu is fixed at the top, so treat it as its own strip:
+         left/right along it, down back into the page */
+      if (dir === 'down') best = (area.contains(lastIn(area)) && usable(lastIn(area)) && lastIn(area)) || firstFocus(area);
+      else if (dir !== 'up') best = spatialMove([NAV.el], cur, dir);
+    } else {
+      best = spatialMove([area], cur, dir);
+      if (!best && dir === 'up' && NAV.el) best = NAV.el.querySelector('.is-on') || NAV.el.querySelector(FOCUSABLE);
+    }
+    if (!best) { if (onNav || dir === 'up' || dir === 'down') { e.preventDefault(); e.stopPropagation(); } return; }
     e.preventDefault();
     e.stopPropagation();                            // don't let Jellyfin move focus as well
     focusEl(best);
@@ -1443,6 +1460,8 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
     var t = e.target;
     if (S.root && S.root.contains(t)) S.lastFocus = t;
     if (B.el && B.el.contains(t)) B.lastFocus = t;
+    if (SR.el && SR.el.contains(t)) SR.lastFocus = t;
+    if (typeof D !== 'undefined' && D.el && D.el.contains(t)) D.lastFocus = t;
   }
   function restoreFocus(last, area) {
     if (!REMOTE.used && !isTv()) return;
