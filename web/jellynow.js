@@ -2811,6 +2811,12 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     top:var(--jn-anchor-y,-200px) !important;left:var(--jn-anchor-x,-200px) !important;width:var(--jn-anchor-w,40px) !important;
     height:var(--jn-anchor-h,40px) !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;}
 }
+/* Jellyfin's own top bar is invisible under the NOW menu, but it still caught
+   clicks, including from its hidden second row (library tabs), which covers
+   the top of the page after a refresh. Let clicks go through it. */
+@media (min-width:801px){
+  html.nn-on header.MuiAppBar-root{pointer-events:none !important;}
+}
 /* logo on the left, the rest of the menu centred across the bar, like NOW */
 #now-nav{position:fixed;top:0;left:0;right:0;height:64px;z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 #now-nav a,#now-nav button{pointer-events:auto;color:rgba(255,255,255,.8);text-decoration:none;}
