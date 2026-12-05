@@ -42,7 +42,9 @@
       { name: 'CBS',         match: ['CBS'] },
       { name: 'Disney+',     match: ['Disney+'] }
     ],
-    replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
+    replaceJellyfinRows: true, // hide Jellyfin's own home rows (My Media etc.)
+    refreshAfterMs: 60000,     // coming back to Home shows the last screen at once,
+                               // and reloads it in the background if older than this
   };
 
   var ID = 'now-home';
@@ -154,6 +156,9 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
 /* page tweaks while the NOW home is showing */
 #homeTab.now-home-active{padding-top:0 !important;}
 #homeTab.now-home-active.now-home-replace > .sections{display:none !important;}
+/* never flash Jellyfin's own rows while the NOW home screen loads */
+html.nh-replace #homeTab > .sections{display:none !important;}
+html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
 #homeTab.now-home-active > .sections{position:relative;z-index:3;}
 .featurediframe,#abyss-spotlight-backdrop{display:none !important;}
 @media (max-width:700px){
@@ -501,9 +506,21 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
   /* ------------------------------------------------------------------ */
   /* building the page                                                  */
   /* ------------------------------------------------------------------ */
+  /* put the home screen into Jellyfin's home tab and start the banner */
+  function attach(homeTab, root) {
+    var sections = homeTab.querySelector(':scope > .sections');
+    homeTab.insertBefore(root, sections || homeTab.firstChild);
+    homeTab.classList.add('now-home-active');
+    homeTab.classList.toggle('now-home-replace', !!CONFIG.replaceJellyfinRows);
+    showHero(S.heroIndex || 0);
+    clearInterval(S.timer);
+    S.timer = setInterval(function () {
+      if (!S.paused && document.visibilityState === 'visible') showHero(S.heroIndex + 1);
+    }, CONFIG.heroIntervalMs);
+  }
+
+  /* homeTab may be null: then the screen is built ready for the next visit */
   function build(homeTab, data) {
-    var old = document.getElementById(ID);
-    if (old) old.remove();
 
     var root = el('div');
     root.id = ID;
@@ -570,36 +587,47 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     });
     root.appendChild(rows);
 
-    var sections = homeTab.querySelector(':scope > .sections');
-    homeTab.insertBefore(root, sections || homeTab.firstChild);
-    homeTab.classList.add('now-home-active');
-    homeTab.classList.toggle('now-home-replace', !!CONFIG.replaceJellyfinRows);
+    var old = S.root;
+    S.root = root;
+    S.heroIndex = 0;
+    if (old && old.isConnected && homeTab && old.parentElement === homeTab) {
+      old.replaceWith(root);                       // background refresh: swap in place
+      attach(homeTab, root);
+    } else {
+      if (old) old.remove();
+      if (homeTab) attach(homeTab, root);
+    }
+  }
 
-    showHero(0);
-    clearInterval(S.timer);
-    S.timer = setInterval(function () {
-      if (!S.paused && document.visibilityState === 'visible') showHero(S.heroIndex + 1);
-    }, CONFIG.heroIntervalMs);
+  function currentHomeTab() { return document.querySelector('#indexPage:not(.hide) #homeTab.is-active'); }
+
+  function refresh(userId) {
+    S.building = true;
+    loadAll(userId).then(function (data) {
+      if (uid() !== userId) return;                // signed out / switched user meanwhile
+      build(currentHomeTab(), data);
+      S.builtFor = userId;
+      S.builtAt = Date.now();
+    }).catch(function (e) {
+      console.warn('[now-home] could not build home screen', e);
+      document.documentElement.classList.remove('nh-replace');   // fall back to Jellyfin's rows
+    }).then(function () { S.building = false; });
   }
 
   function check() {
-    var homeTab = document.querySelector('#indexPage:not(.hide) #homeTab.is-active');
-    var root = document.getElementById(ID);
+    var homeTab = currentHomeTab();
     if (!homeTab) {
-      if (root) { clearInterval(S.timer); root.remove(); S.builtFor = null; }
+      if (S.root && S.root.isConnected) { clearInterval(S.timer); S.root.remove(); }   // kept for next time
       return;
     }
-    if (root && root.parentElement === homeTab) return;
     var userId = uid();
-    if (!userId || S.building) return;
-    S.building = true;
-    loadAll(userId).then(function (data) {
-      var tab = document.querySelector('#indexPage:not(.hide) #homeTab.is-active');
-      if (tab && !document.getElementById(ID)) build(tab, data);
-      S.builtFor = userId;
-    }).catch(function (e) {
-      console.warn('[now-home] could not build home screen', e);
-    }).then(function () { S.building = false; });
+    if (!userId) return;
+    if (S.root && S.builtFor === userId) {
+      if (S.root.parentElement !== homeTab) attach(homeTab, S.root);   // instant on return
+      if (!S.building && Date.now() - (S.builtAt || 0) > CONFIG.refreshAfterMs) refresh(userId);
+      return;
+    }
+    if (!S.building) refresh(userId);
   }
 
   /* ------------------------------------------------------------------ */
@@ -1060,6 +1088,7 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
   setInterval(placeClock, 15000);
 
   addStyles();
+  if (CONFIG.replaceJellyfinRows) document.documentElement.classList.add('nh-replace');
   if (CONFIG.hideFavourites) document.documentElement.classList.add('nh-hide-fav');
   var pending = false;
   new MutationObserver(function () {
