@@ -182,9 +182,14 @@ docker logs jellyfin 2>&1 | grep jellynow
 
 ### Network logos
 
-Netflix, Apple TV, HBO, FOX, Paramount+ and CBS show their logo in white over
-the network's picture. The logos come from [Simple Icons](https://simpleicons.org)
-(CC0). Networks without one show their name. To use your own picture for a
+Each network shows its logo in white over the network's picture. Netflix,
+Apple TV, HBO, FOX, Paramount+ and CBS use logos from
+[Simple Icons](https://simpleicons.org) (CC0), built into the script. Prime
+Video, Hulu and Disney+ load white logos from the
+[selfh.st icon collection](https://selfh.st/icons/) (CC BY 4.0) through
+jsDelivr; if one can't load, the network's name shows instead. Networks you
+add yourself show their name. `"logoScale"` makes a logo bigger or smaller,
+for example `1.5`. To use your own picture for a
 network, add `"logo"` with its address to that network in `networks` in
 `jellynow.json`, for example
 `{ "name": "Hulu", "match": ["Hulu"], "logo": "https://…/hulu.png" }`.
