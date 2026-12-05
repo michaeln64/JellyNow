@@ -1995,43 +1995,56 @@ html.nst-side body{overflow:auto !important;}
 html.nst-side #${STID}{pointer-events:none;}
 html.nst-side #${STID} .nst-left{pointer-events:auto;}
 html.nst-side #${STID} .nst-right,html.nst-side #${STID} .nst-foot{display:none;}
-html.nst-side .skinBody .mainAnimatedPage:not(.hide){visibility:visible !important;z-index:6;
-  left:min(42%,560px) !important;right:0 !important;width:auto !important;background:none !important;}
-html.nst-side .mainAnimatedPage:not(.hide) .settingsContainer,
-html.nst-side .mainAnimatedPage:not(.hide) > .padded-left{max-width:820px;padding:1.1em clamp(48px,6vw,120px) 5em 2.2em !important;margin:0 !important;
+html.nst-side .skinBody .page:not(.hide){visibility:visible !important;z-index:6;position:relative !important;
+  left:0 !important;right:auto !important;margin-left:min(42%,560px) !important;width:auto !important;background:none !important;}
+html.nst-side .page:not(.hide) .settingsContainer,
+html.nst-side .page:not(.hide) > .padded-left{max-width:820px;padding:1.1em clamp(48px,6vw,120px) 5em 2.2em !important;margin:0 !important;
   box-sizing:border-box;color:#fff;}
-html.nst-side .mainAnimatedPage:not(.hide) .readOnlyContent{max-width:none !important;}
+html.nst-side .page:not(.hide) .readOnlyContent{max-width:none !important;}
 html.nst-side .nst-pagehead{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
   margin:.3em 0 .4em;color:#fff;}
-html.nst-side .mainAnimatedPage:not(.hide) .sectionTitle{font-size:.74rem !important;font-weight:700 !important;
+html.nst-side .page:not(.hide) .sectionTitle{font-size:.74rem !important;font-weight:700 !important;
   letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.5) !important;margin:1.8em 0 .9em !important;}
-html.nst-side .mainAnimatedPage:not(.hide) .verticalSection:first-of-type .sectionTitle{margin-top:.6em !important;}
-html.nst-side .mainAnimatedPage:not(.hide) label.selectLabel,
-html.nst-side .mainAnimatedPage:not(.hide) label.inputLabel,
-html.nst-side .mainAnimatedPage:not(.hide) .inputLabel{color:rgba(255,255,255,.85) !important;font-size:.92rem;}
-html.nst-side .mainAnimatedPage:not(.hide) .fieldDescription{color:rgba(255,255,255,.5) !important;font-size:.82rem;}
-html.nst-side .mainAnimatedPage:not(.hide) select,
-html.nst-side .mainAnimatedPage:not(.hide) input[type=text],html.nst-side .mainAnimatedPage:not(.hide) input[type=password],
-html.nst-side .mainAnimatedPage:not(.hide) input[type=number],html.nst-side .mainAnimatedPage:not(.hide) input[type=email],
-html.nst-side .mainAnimatedPage:not(.hide) textarea{background:rgba(27,40,44,.8) !important;color:#fff !important;
+html.nst-side .page:not(.hide) .verticalSection:first-of-type .sectionTitle{margin-top:.6em !important;}
+html.nst-side .page:not(.hide) label.selectLabel,
+html.nst-side .page:not(.hide) label.inputLabel,
+html.nst-side .page:not(.hide) .inputLabel{color:rgba(255,255,255,.85) !important;font-size:.92rem;}
+html.nst-side .page:not(.hide) .fieldDescription{color:rgba(255,255,255,.5) !important;font-size:.82rem;}
+html.nst-side .page:not(.hide) select,
+html.nst-side .page:not(.hide) input[type=text],html.nst-side .page:not(.hide) input[type=password],
+html.nst-side .page:not(.hide) input[type=number],html.nst-side .page:not(.hide) input[type=email],
+html.nst-side .page:not(.hide) textarea{background:rgba(27,40,44,.8) !important;color:#fff !important;
   border:1px solid rgba(255,255,255,.12) !important;border-radius:2px !important;}
-html.nst-side .mainAnimatedPage:not(.hide) select:focus,html.nst-side .mainAnimatedPage:not(.hide) input:focus,
-html.nst-side .mainAnimatedPage:not(.hide) textarea:focus{border-color:var(--now-focus,#19a7a3) !important;
+html.nst-side .page:not(.hide) select:focus,html.nst-side .page:not(.hide) input:focus,
+html.nst-side .page:not(.hide) textarea:focus{border-color:var(--now-focus,#19a7a3) !important;
   box-shadow:0 0 0 2px var(--now-focus,#19a7a3) !important;outline:none !important;}
-html.nst-side .mainAnimatedPage:not(.hide) .emby-checkbox:checked + span + .checkboxOutline{
+html.nst-side .page:not(.hide) .emby-checkbox:checked + span + .checkboxOutline{
   background-color:var(--now-focus,#19a7a3) !important;border-color:var(--now-focus,#19a7a3) !important;}
-html.nst-side .mainAnimatedPage:not(.hide) .emby-checkbox-label:focus-within .checkboxOutline{
+html.nst-side .page:not(.hide) .emby-checkbox-label:focus-within .checkboxOutline{
   box-shadow:0 0 0 2px var(--now-focus,#19a7a3);}
-html.nst-side .mainAnimatedPage:not(.hide) .button-submit,
-html.nst-side .mainAnimatedPage:not(.hide) .raised.button-submit{background:#fff !important;color:#0b1315 !important;
+html.nst-side .page:not(.hide) .button-submit,
+html.nst-side .page:not(.hide) .raised.button-submit{background:#fff !important;color:#0b1315 !important;
   border-radius:2px !important;font-weight:600;max-width:320px;}
-html.nst-side .mainAnimatedPage:not(.hide) .button-submit:focus{box-shadow:0 0 0 3px var(--now-focus,#19a7a3) !important;}
-html.nst-side .mainAnimatedPage:not(.hide) .raised:not(.button-submit){background:rgba(255,255,255,.14) !important;color:#fff !important;border-radius:2px !important;}
-html.nst-side .mainAnimatedPage:not(.hide) .listItem,html.nst-side .mainAnimatedPage:not(.hide) .paperList{background:rgba(27,40,44,.6) !important;}
-html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,label,a){scroll-margin:96px 0 48px 0;}
+html.nst-side .page:not(.hide) .button-submit:focus{box-shadow:0 0 0 3px var(--now-focus,#19a7a3) !important;}
+html.nst-side .page:not(.hide) .raised:not(.button-submit){background:rgba(255,255,255,.14) !important;color:#fff !important;border-radius:2px !important;}
+html.nst-side .page:not(.hide) .listItem,html.nst-side .page:not(.hide) .paperList{background:rgba(27,40,44,.6) !important;}
+html.nst-side .page:not(.hide) :is(select,input,textarea,button,label,a){scroll-margin:96px 0 48px 0;}
+/* Jellyfin's newer (MUI) settings screens */
+html.nst-side .page:not(.hide) .MuiOutlinedInput-root,html.nst-side .page:not(.hide) .MuiFilledInput-root{background:rgba(27,40,44,.8) !important;border-radius:2px !important;}
+html.nst-side .page:not(.hide) .MuiOutlinedInput-notchedOutline{border-color:rgba(255,255,255,.12) !important;}
+html.nst-side .page:not(.hide) .Mui-focused .MuiOutlinedInput-notchedOutline{border-color:var(--now-focus,#19a7a3) !important;border-width:2px !important;}
+html.nst-side .page:not(.hide) .MuiInputLabel-root.Mui-focused{color:var(--now-focus,#19a7a3) !important;}
+html.nst-side .page:not(.hide) .MuiCheckbox-root.Mui-checked,html.nst-side .page:not(.hide) .MuiSwitch-switchBase.Mui-checked{color:var(--now-focus,#19a7a3) !important;}
+html.nst-side .page:not(.hide) .Mui-checked + .MuiSwitch-track{background-color:var(--now-focus,#19a7a3) !important;}
+html.nst-side .page:not(.hide) .MuiFormHelperText-root{color:rgba(255,255,255,.5) !important;}
+html.nst-side .page:not(.hide) .MuiTypography-h2,html.nst-side .page:not(.hide) .MuiTypography-h3,
+html.nst-side .page:not(.hide) .MuiTypography-h4{font-size:.74rem !important;font-weight:700 !important;letter-spacing:.09em;
+  text-transform:uppercase;color:rgba(255,255,255,.5) !important;margin:1.6em 0 .2em !important;}
+html.nst-side .page:not(.hide) .MuiButton-contained{background:#fff !important;color:#0b1315 !important;border-radius:2px !important;font-weight:600;box-shadow:none !important;}
+html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2px var(--now-focus,#19a7a3);}
 @media (max-width:800px){
   html.nst-side #${STID}{display:none;}
-  html.nst-side .skinBody .mainAnimatedPage:not(.hide){left:0 !important;}
+  html.nst-side .skinBody .page:not(.hide){margin-left:0 !important;}
   #${STID} .nst-left{width:100%;padding-right:3.3%;}
   #${STID} .nst-item{margin-right:0;width:100%;}
   #${STID} .nst-right{display:none;}
@@ -2151,7 +2164,7 @@ html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,labe
       n.classList.toggle('is-sel', on);
       if (on) cur = n;
     });
-    var page = document.querySelector('.mainAnimatedPage:not(.hide)');
+    var page = document.querySelector('.skinBody .page:not(.hide)');
     var box = page && (page.querySelector('.settingsContainer') || page.querySelector('.padded-left') || page.firstElementChild);
     if (box && cur && !(box.firstElementChild && box.firstElementChild.classList.contains('nst-pagehead') &&
         box.firstElementChild.textContent === cur._item.name)) {
@@ -2295,7 +2308,7 @@ html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,labe
   var FORMLAST = null;                              // last control used in a settings form
   document.addEventListener('focusin', function (e) {
     if (document.documentElement.classList.contains('nst-side') && e.target.closest &&
-        e.target.closest('.mainAnimatedPage')) FORMLAST = e.target;
+        e.target.closest('.skinBody .page')) FORMLAST = e.target;
   }, true);
 
   function firstIn(root) {
@@ -2311,9 +2324,10 @@ html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,labe
     if (!area) return;
     REMOTE.used = true;
     var cur = document.activeElement;
+    if (cur && cur.closest && cur.closest('[role=listbox],[role=menu],.MuiPopover-root,.MuiModal-root,.dialogContainer')) return;
     /* settings with a form on the right: the form counts as part of the page */
     var form = (typeof ST !== 'undefined' && area === ST.el && document.documentElement.classList.contains('nst-side'))
-      ? document.querySelector('.mainAnimatedPage:not(.hide)') : null;
+      ? document.querySelector('.skinBody .page:not(.hide)') : null;
     var inArea = cur && (area.contains(cur) || (form && form.contains(cur)) || (NAV.el && NAV.el.contains(cur)));
     if (!inArea) {                                   // nothing selected yet: start on the first tile
       var f = firstFocus(area);
@@ -2351,6 +2365,7 @@ html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,labe
     if (e.key !== 'Enter' || e.defaultPrevented) return;
     var t = document.activeElement;
     if (t && t.tagName === 'INPUT' && t.type === 'checkbox') { e.preventDefault(); t.click(); return; }
+    if (t && t.getAttribute && (t.getAttribute('role') === 'combobox' || t.getAttribute('aria-haspopup'))) return;   // opens itself
     if (t && t.getAttribute && t.getAttribute('tabindex') === '0' && t.tagName !== 'A' && t.tagName !== 'BUTTON') {
       e.preventDefault();
       t.click();
