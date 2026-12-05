@@ -655,11 +655,17 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     S.building = true;
     loadAll(userId).then(function (data) {
       if (uid() !== userId) return;                // signed out / switched user meanwhile
+      /* the banner on screen stays put during a background refresh; the new
+         random picks are saved for next time */
+      var shown = S.root && S.data && S.data.hero && S.data.hero.length ? S.data.hero : null;
+      var keepIndex = S.heroIndex;
+      saveHome(userId, data);
+      if (shown) data = Object.assign({}, data, { hero: shown });
       S.data = data;
       build(currentHomeTab(), data);
+      if (shown) showHero(keepIndex);
       S.builtFor = userId;
       S.builtAt = Date.now();
-      saveHome(userId, data);
     }).catch(function (e) {
       console.warn('[now-home] could not build home screen', e);
       document.documentElement.classList.remove('nh-replace');   // fall back to Jellyfin's rows
