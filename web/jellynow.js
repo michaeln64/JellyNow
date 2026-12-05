@@ -173,8 +173,14 @@ html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault{background:
 .nh-clock{margin:0 .9em 0 1.1em;font-size:1.05rem;font-weight:500;color:#fff;white-space:nowrap;align-self:center;}
 @media (max-width:700px){.nh-clock{display:none;}}
 /* network tiles: darker picture so the name reads like a channel card */
-#${ID} .nh-net::after{height:100%;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.35));}
+#${ID} .nh-net::after{height:100%;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.5));}
 #${ID} .nh-net .nh-t b{font-size:1.15rem;font-weight:800;letter-spacing:-.01em;}
+/* the network's logo in white, in the middle of the picture */
+.net-mark{position:absolute;inset:16% 18% 26%;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.55));}
+.net-mark svg,.net-mark img{max-width:100%;max-height:100%;width:auto;height:100%;}
+.net-mark img{object-fit:contain;filter:brightness(0) invert(1);}
+.net-mark span{color:#fff;font-weight:800;font-size:clamp(1.1rem,2.1vw,1.9rem);letter-spacing:-.02em;text-align:center;line-height:1.05;}
 /* music: square album tiles, same height as the wide ones */
 #${ID} .nh-tile.nh-sq{aspect-ratio:1/1;width:calc(clamp(180px,17.5vw,300px) * 9 / 16);}
 #${ID} .nh-tile.nh-sq .nh-t b{font-size:.8rem;}
@@ -373,13 +379,37 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   }
 
   /* network tile: newest show's picture, network name on top */
+  /* network logos, white: from Simple Icons (simpleicons.org, CC0). Networks
+     without one show their name instead, or set "logo" (a picture's address)
+     for a network in jellynow.json */
+  var NET_LOGOS = {
+    'Netflix': 'm5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z',
+    'Apple TV': 'M20.57 17.735h-1.815l-3.34-9.203h1.633l2.02 5.987c.075.231.273.9.586 2.012l.297-.997.33-1.006 2.094-6.004H24zm-5.344-.066a5.76 5.76 0 0 1-1.55.207c-1.23 0-1.84-.693-1.84-2.087V9.646h-1.063V8.532h1.121V7.081l1.476-.602v2.062h1.707v1.113H13.38v5.805c0 .446.074.75.214.932.14.182.396.264.75.264.207 0 .495-.041.883-.115zm-7.29-5.343c.017 1.764 1.55 2.358 1.567 2.366-.017.042-.248.842-.808 1.658-.487.71-.99 1.418-1.79 1.435-.783.016-1.03-.462-1.93-.462-.89 0-1.17.445-1.913.478-.758.025-1.344-.775-1.838-1.484-.998-1.451-1.765-4.098-.734-5.88.51-.89 1.426-1.451 2.416-1.46.75-.016 1.468.512 1.93.512.461 0 1.327-.627 2.234-.536.38.016 1.452.157 2.136 1.154-.058.033-1.278.743-1.27 2.219M6.468 7.988c.404-.495.685-1.18.61-1.864-.585.025-1.294.388-1.723.883-.38.437-.71 1.138-.619 1.806.652.05 1.328-.338 1.732-.825Z',
+    'HBO': 'M7.042 16.896H4.414v-3.754H2.708v3.754H.01L0 7.22h2.708v3.6h1.706v-3.6h2.628zm12.043.046C21.795 16.94 24 14.689 24 11.978a4.89 4.89 0 0 0-4.915-4.92c-2.707-.002-4.09 1.991-4.432 2.795.003-1.207-1.187-2.632-2.58-2.634H7.59v9.674l4.181.001c1.686 0 2.886-1.46 2.888-2.713.385.788 1.72 2.762 4.427 2.76zm-7.665-3.936c.387 0 .692.382.692.817 0 .435-.305.817-.692.817h-1.33v-1.634zm.005-3.633c.387 0 .692.382.692.817 0 .436-.305.818-.692.818h-1.33V9.373zm1.77 2.607c.305-.039.813-.387.992-.61-.063.276-.068 1.074.006 1.35-.204-.314-.688-.701-.998-.74zm3.43 0a2.462 2.462 0 1 1 4.924 0 2.462 2.462 0 0 1-4.925 0zm2.462 1.936a1.936 1.936 0 1 0 0-3.872 1.936 1.936 0 0 0 0 3.872Z',
+    'FOX': 'M3.069 9.7h3.42L6.3 6.932H0v10.136h3.069V13.8h2.789v-2.778H3.069ZM24 6.932h-3.291L19.48 9.1l-1.231-2.168h-3.292l2.871 5.076-2.871 5.06h3.308l1.215-2.142 1.213 2.142H24l-2.871-5.06Zm-12.592 0A5.067 5.067 0 1 0 16.475 12a5.067 5.067 0 0 0-5.067-5.065Zm.888 7.146a.867.867 0 0 1-.873.847.847.847 0 0 1-.837-.858V9.919a.882.882 0 0 1 .837-.9.913.913 0 0 1 .873.9Z',
+    'Paramount+': 'M16.347 21.373c.057-.084.151-.314-.025-.74l-.53-1.428c-.073-.182.084-.293.19-.173 0 0 1.004 1.157 1.264 1.64l.495.822c.425.028 1.6.06 2.732.06a3.26 3.26 0 0 1-.316-.364c-1.93-2.392-3.154-3.724-3.166-3.737-.391-.426-.572-.508-.87-.643a4.82 4.82 0 0 1-.138-.065v.364c0 .047-.057.073-.086.022l-2.846-5.001a1.598 1.598 0 0 0-.508-.587l-.277-.194-1.354 3.123c.212 0 .354.216.27.409l-1.25 2.893h1.147c.443 0 .883.087 1.294.255l.302.125s-.913 1.878-.913 2.867c0 .181.028.362.075.534h2.104l-.096-.595s1.266.294 2.502.413M12 2.437c-6.627 0-12 5.373-12 12 0 2.669.873 5.133 2.346 7.126.503-.218.783-.542.983-.791l2.234-2.858a.467.467 0 0 1 .179-.138l.336-.146 3.674-4.659.534-.417 1.094-1.524a.482.482 0 0 1 .101-.102l.478-.347a.34.34 0 0 1 .398-.004l.578.407c.308.216.557.504.726.84l2.322 4.077c.051.09.09.129.182.174.454.227.732.268 1.33.913.277.304 1.495 1.666 3.203 3.784.236.318.538.588.963.783A11.948 11.948 0 0 0 24 14.437c0-6.627-5.373-12-12-12M3.236 15.1l-.778-.253-.48.662v-.818l-.778-.253.778-.253v-.818l.48.662.778-.253-.48.662Zm-.185 2.676-.252.778-.253-.778h-.818l.661-.481-.253-.777.663.48.66-.48-.252.777.662.481Zm.156-6.195.253.778-.661-.48-.663.48.253-.778-.66-.48h.817l.253-.778.252.777h.818Zm1.314-1.76L4.04 9.16l-.778.253.48-.661-.48-.663.778.254.48-.662v.818l.778.253-.777.252Zm2.045-2.862-.253.777-.252-.777h-.818l.662-.48-.253-.778.661.48.661-.48-.252.777.662.48Zm2.577-1.313-.48.661V5.49l-.779-.254.778-.253v-.817l.48.66.78-.253-.481.663.48.66zm3.265-.75.253.778-.661-.48-.662.48.252-.777-.66-.481h.818L12 3.637l.252.778h.818zm2.93.595v.816l-.481-.661-.777.252.48-.662-.48-.662.777.253.48-.66v.817l.779.252zm5.426 8.285.778.253.48-.662v.818l.778.253-.778.253v.818l-.48-.662-.778.253.48-.662zm-3.077-6.04-.253-.777h-.818l.662-.48-.253-.778.662.48.662-.48-.254.778.662.48h-.818zm1.792 2.086v-.818l-.777-.252.777-.253V7.68l.481.662.777-.254-.48.663.48.66-.777-.252zm1.469 1.278.253-.777.254.777h.816l-.66.481.252.778-.662-.48-.661.48.253-.778-.662-.48zm.506 6.676-.253.778-.253-.778h-.817l.662-.481-.253-.777.66.48.663-.48-.253.777.661.481zm-12.08-.615.76-1.588c.024-.048-.032-.108-.067-.067l-.664.668c-.313.329-.847 1.25-.95 1.421l-.808 1.335a.109.109 0 0 1 .1.162l-.739 1.238c-.18.309.145.523.189.452 1.157-1.868 1.832-1.719 1.832-1.719l.387-.897c.022-.047-.001-.1-.05-.12-.12-.05-.316-.27.01-.885z',
+    'CBS': 'M12 24C5.314 24 .068 18.587.068 11.949.068 5.413 5.314 0 12 0s11.932 5.413 11.932 11.949C23.932 18.587 18.686 24 12 24zm0-5.106c5.452 0 9.36-3.473 11.109-6.945C21.875 9.294 18.172 5.106 12 5.106c-5.452 0-9.36 3.37-11.109 6.843C2.537 15.42 6.548 18.894 12 18.894zm0-.613c-3.497 0-6.377-2.86-6.377-6.332S8.503 5.617 12 5.617s6.377 2.86 6.377 6.332c0 3.574-2.88 6.332-6.377 6.332Z'
+  };
+  function netMark(net) {
+    var m = el('div', 'net-mark');
+    var g = (CONFIG.networks || []).filter(function (n) { return n.name === net.Name; })[0] || {};
+    if (g.logo) {
+      var img = el('img'); img.src = g.logo; img.alt = net.Name; m.appendChild(img);
+    } else if (NET_LOGOS[net.Name]) {
+      m.innerHTML = '<svg viewBox="0 0 24 24" aria-label="' + net.Name.replace(/"/g, '') + '"><path fill="#fff" d="' + NET_LOGOS[net.Name] + '"/></svg>';
+    } else {
+      m.appendChild(el('span', null, net.Name));
+    }
+    return m;
+  }
+
   function networkTile(net) {
     var a = el('a', 'nh-tile nh-net');
     a.href = net.href;
     var pic = wideImage(net.show);
     setBg(a, pic);
+    a.appendChild(netMark(net));
     var t = el('div', 'nh-t');
-    t.appendChild(el('b', null, net.Name));
     t.appendChild(el('i', null, net.ChildCount + (net.ChildCount === 1 ? ' show' : ' shows')));
     a.appendChild(t);
     a.title = net.Name;
@@ -828,6 +858,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-grid.is-wide .nb-card{padding-top:56.25%;}
 #${BID} .nb-grid.is-wide .nb-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;
   background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));}
+#${BID} .nb-card.is-net{box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.5);}   /* darker picture, so the logo stands out */
 #${BID} .nb-card .nb-cap{position:absolute;left:.7em;right:.7em;bottom:.55em;z-index:1;line-height:1.25;text-shadow:0 1px 3px #000;}
 #${BID} .nb-card .nb-cap b{display:block;font-size:.9rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${BID} .nb-card .nb-cap i{display:block;font-style:normal;font-size:.78rem;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1072,7 +1103,8 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
         cap.appendChild(el('i', null, ((epCode(item) ? epCode(item) + ' ' : '') + (item.Name || '')).trim()));
         if (item._left && timeLeft(item)) cap.appendChild(el('i', null, timeLeft(item)));
       } else {
-        cap.appendChild(el('b', null, item.Name));
+        if (item.Type === 'Network') { a.classList.add('is-net'); a.appendChild(netMark(item)); }
+        else cap.appendChild(el('b', null, item.Name));
         if (item._left && timeLeft(item)) cap.appendChild(el('i', null, timeLeft(item)));
         if (item.Type === 'Network') cap.appendChild(el('i', null, item.ChildCount + (item.ChildCount === 1 ? ' show' : ' shows')));
       }

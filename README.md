@@ -180,6 +180,16 @@ Check it loaded:
 docker logs jellyfin 2>&1 | grep jellynow
 ```
 
+### Network logos
+
+Netflix, Apple TV, HBO, FOX, Paramount+ and CBS show their logo in white over
+the network's picture. The logos come from [Simple Icons](https://simpleicons.org)
+(CC0). Networks without one show their name. To use your own picture for a
+network, add `"logo"` with its address to that network in `networks` in
+`jellynow.json`, for example
+`{ "name": "Hulu", "match": ["Hulu"], "logo": "/web/jellynow/hulu.png" }`.
+Any colour logo with a clear background works: it's shown in white.
+
 ## Settings
 
 Your settings live in **`jellynow.json`**, next to `jellynow.js` (usually
