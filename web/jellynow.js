@@ -1998,7 +1998,7 @@ html.nst-side #${STID} .nst-right,html.nst-side #${STID} .nst-foot{display:none;
 html.nst-side .skinBody .mainAnimatedPage:not(.hide){visibility:visible !important;z-index:6;
   left:min(42%,560px) !important;right:0 !important;width:auto !important;background:none !important;}
 html.nst-side .mainAnimatedPage:not(.hide) .settingsContainer,
-html.nst-side .mainAnimatedPage:not(.hide) > .padded-left{max-width:760px;padding:1.1em 4% 5em 2.2em !important;margin:0 !important;
+html.nst-side .mainAnimatedPage:not(.hide) > .padded-left{max-width:820px;padding:1.1em clamp(48px,6vw,120px) 5em 2.2em !important;margin:0 !important;
   box-sizing:border-box;color:#fff;}
 html.nst-side .mainAnimatedPage:not(.hide) .readOnlyContent{max-width:none !important;}
 html.nst-side .nst-pagehead{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
@@ -2292,6 +2292,12 @@ html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,labe
     return c || [].slice.call(area.querySelectorAll(FOCUSABLE)).filter(usable)[0] || null;
   }
 
+  var FORMLAST = null;                              // last control used in a settings form
+  document.addEventListener('focusin', function (e) {
+    if (document.documentElement.classList.contains('nst-side') && e.target.closest &&
+        e.target.closest('.mainAnimatedPage')) FORMLAST = e.target;
+  }, true);
+
   function firstIn(root) {
     return [].slice.call(root.querySelectorAll(FOCUSABLE)).filter(function (c) {
       var r = rectOf(c); return usable(c) && r.width && r.height && r.bottom > 64;
@@ -2324,7 +2330,7 @@ html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,labe
       else if (dir !== 'up') best = spatialMove([NAV.el], cur, dir);
     } else if (form) {
       if (area.contains(cur)) {                       // in the list: up/down along it, right into the form
-        best = dir === 'right' ? spatialMove([form], cur, dir) || firstIn(form) : spatialMove([area], cur, dir);
+        best = dir === 'right' ? (form.contains(FORMLAST) && usable(FORMLAST) ? FORMLAST : firstIn(form)) : spatialMove([area], cur, dir);
       } else {                                         // in the form: left back to the list
         best = dir === 'left' ? (spatialMove([form], cur, dir) || area.querySelector('.nst-item.is-sel'))
                               : spatialMove([form], cur, dir);
