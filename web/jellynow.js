@@ -2434,37 +2434,49 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
         if (!mine || !mine.sha) return { state: 'unknown', mine: mine };
         var cached = null;
         try { cached = JSON.parse(localStorage.getItem('jellynow-update') || 'null'); } catch (e) {}
-        if (!force && cached && cached.sha === mine.sha && Date.now() - cached.at < 3600e3) return cached.res;
-        return fetch('https://api.github.com/repos/' + REPO + '/compare/' + mine.sha + '...main',
-                     { headers: { Accept: 'application/vnd.github+json' } })
-          .then(function (r) {
-            /* 404: the installed version isn't in the repository's history any more
-               (history was reset), so it's older than anything there */
-            if (r.status === 404) {
-              return fetch('https://api.github.com/repos/' + REPO + '/commits/main', { headers: { Accept: 'application/vnd.github+json' } })
-                .then(function (m) { return m.ok ? m.json() : null; }).catch(function () { return null; })
-                .then(function (m) {
-                  return { status: 'ahead', files: [{ filename: 'web/jellynow.js' }], commits: [],
-                           latest: m && m.sha ? { sha: m.sha, date: m.commit.committer.date } : null };
-                });
-            }
-            if (!r.ok) throw new Error(r.status);
-            return r.json();
-          })
-          .then(function (c) {
-            var files = (c.files || []).map(function (f) { return f.filename; });
-            var matters = files.some(function (f) { return /^(web|init)\/|^install\.sh$/.test(f); });
-            var commits = (c.commits || []).map(function (x) {
-              return { msg: x.commit.message.split('\n')[0], date: x.commit.committer.date };
-            }).filter(function (x) { return !/^README/i.test(x.msg); }).reverse();
-            var last = (c.commits || []).slice(-1)[0];
-            var res = { state: (c.status === 'ahead' || c.status === 'diverged') && matters ? 'update' : 'current',
-                        mine: mine, count: commits.length, commits: commits,
-                        latest: last ? { sha: last.sha, date: last.commit.committer.date } : (c.latest || (c.status === 'identical' ? { sha: mine.sha, date: mine.date } : null)) };
-            try { localStorage.setItem('jellynow-update', JSON.stringify({ sha: mine.sha, at: Date.now(), res: res })); } catch (e) {}
-            return res;
-          })
-          .catch(function () { return { state: 'offline', mine: mine }; });
+        var save = function (o) { try { localStorage.setItem('jellynow-update', JSON.stringify(o)); } catch (e) {} };
+        /* 1. the newest version's id: tiny, and when it hasn't changed GitHub answers
+              "not modified" without counting it against its hourly limit */
+        var recent = !force && cached && cached.latestAt && Date.now() - cached.latestAt < 120000;
+        var latest = recent ? Promise.resolve(cached.latestSha)
+          : fetch('https://api.github.com/repos/' + REPO + '/commits/main',
+                  { headers: { Accept: 'application/vnd.github.sha' }, cache: 'no-cache' })
+              .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+              .then(function (t) { return t.trim(); });
+        return latest.then(function (latestSha) {
+          /* 2. nothing new since last time: same answer */
+          if (!force && cached && cached.res && cached.sha === mine.sha && cached.latestSha === latestSha) {
+            if (!recent) { cached.latestAt = Date.now(); save(cached); }
+            return cached.res;
+          }
+          var keep = function (res) { save({ sha: mine.sha, latestSha: latestSha, latestAt: Date.now(), res: res }); return res; };
+          if (latestSha === mine.sha) {
+            return keep({ state: 'current', mine: mine, count: 0, commits: [], latest: { sha: mine.sha, date: mine.date } });
+          }
+          /* 3. something new: what's changed since the installed version */
+          return fetch('https://api.github.com/repos/' + REPO + '/compare/' + mine.sha + '...' + latestSha,
+                       { headers: { Accept: 'application/vnd.github+json' } })
+            .then(function (r) {
+              /* 404: the installed version isn't in the repository's history any more
+                 (history was reset), so it's older than anything there */
+              if (r.status === 404) return { status: 'ahead', files: [{ filename: 'web/jellynow.js' }], commits: [] };
+              if (!r.ok) throw new Error(r.status);
+              return r.json();
+            })
+            .then(function (c) {
+              var files = (c.files || []).map(function (f) { return f.filename; });
+              var matters = files.some(function (f) { return /^(web|init)\/|^install\.sh$/.test(f); });
+              var commits = (c.commits || []).map(function (x) {
+                return { msg: x.commit.message.split('\n')[0], date: x.commit.committer.date };
+              }).filter(function (x) { return !/^README/i.test(x.msg); }).reverse();
+              var last = (c.commits || []).slice(-1)[0];
+              return keep({ state: (c.status === 'ahead' || c.status === 'diverged') && matters ? 'update' : 'current',
+                            mine: mine, count: commits.length, commits: commits,
+                            latest: { sha: latestSha, date: last ? last.commit.committer.date : null } });
+            });
+        }).catch(function () {
+          return cached && cached.res && cached.sha === mine.sha ? cached.res : { state: 'offline', mine: mine };
+        });
       });
     UPD.p.then(updateBadges);
     return UPD.p;
@@ -2542,7 +2554,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       panel.appendChild(acts);
       var foot = [];
       if (ver) foot.push(ver);
-      if (u.state === 'update' && u.latest && u.latest.sha) foot.push('Latest: ' + u.latest.sha.slice(0, 7) + ' · ' + shortDate(u.latest.date));
+      if (u.state === 'update' && u.latest && u.latest.sha) foot.push('Latest: ' + u.latest.sha.slice(0, 7) + (u.latest.date ? ' · ' + shortDate(u.latest.date) : ''));
       if (foot.length) panel.appendChild(el('p', 'nst-small', foot.join('   ·   ')));
     });
   }

@@ -69,7 +69,7 @@ each user only sees their own libraries and watch progress.
   hidden, along with ones that no longer do anything (Details Banner,
   Library page size, Backdrops).
   **Updates** shows the installed version and checks GitHub for a newer one
-  (at most once an hour), lists what's changed, and gives the one-line
+  (a quick check each time a page loads), lists what's changed, and gives the one-line
   command to update with a Copy button. A teal dot on the cog means an
   update is out.
 - **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
