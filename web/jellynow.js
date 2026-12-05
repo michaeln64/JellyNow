@@ -3062,7 +3062,10 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     var header = document.querySelector('header.MuiAppBar-root');
     var userId = uid();
     var player = /^#\/(video|queue|nowplaying)/.test(location.hash);
-    if (!header || !userId || player) {             // signed out, the legacy layout, or watching something
+    /* the Dashboard, Metadata Manager and plugin pages have Jellyfin's own
+       admin top bar (back arrow, side menu): leave those as they are */
+    var admin = /^#\/(dashboard|metadata|configurationpage)(\/|\?|$)/.test(location.hash);
+    if (!header || !userId || player || admin) {    // signed out, the legacy layout, watching something, or admin
       if (NAV.el) NAV.el.remove();
       document.documentElement.classList.remove('nn-on');
       return;
