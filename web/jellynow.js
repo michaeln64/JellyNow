@@ -2336,7 +2336,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
   /* side mode: highlight the open setting and title Jellyfin's form */
   function settingsSide(side) {
     if (!ST.el) return;
-    if (ST.peek) peek(null);
+    if (ST.route !== location.hash) { ST.route = location.hash; if (ST.peek) peek(null); }   // a different setting opened
     if (!side) {
       var sel = (ST.want && ST.el.querySelector('.nst-item[data-k="' + ST.want + '"]')) || ST.el.querySelector('.nst-item.is-sel');
       ST.want = null;
