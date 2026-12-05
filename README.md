@@ -61,7 +61,7 @@ each user only sees their own libraries and watch progress.
   saves as before). Dashboard, Metadata Manager and Remote Control open full
   screen. Sign Out asks you to press it twice.
   **Updates** shows the installed version and checks GitHub for a newer one
-  (at most every 6 hours), lists what's changed, and gives the one-line
+  (at most once an hour), lists what's changed, and gives the one-line
   command to update with a Copy button. A teal dot on the cog means an
   update is out.
 - **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,

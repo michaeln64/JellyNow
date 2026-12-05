@@ -2313,13 +2313,20 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
         if (!mine || !mine.sha) return { state: 'unknown', mine: mine };
         var cached = null;
         try { cached = JSON.parse(localStorage.getItem('jellynow-update') || 'null'); } catch (e) {}
-        if (!force && cached && cached.sha === mine.sha && Date.now() - cached.at < 6 * 3600e3) return cached.res;
+        if (!force && cached && cached.sha === mine.sha && Date.now() - cached.at < 3600e3) return cached.res;
         return fetch('https://api.github.com/repos/' + REPO + '/compare/' + mine.sha + '...main',
                      { headers: { Accept: 'application/vnd.github+json' } })
           .then(function (r) {
             /* 404: the installed version isn't in the repository's history any more
                (history was reset), so it's older than anything there */
-            if (r.status === 404) return { status: 'ahead', files: [{ filename: 'web/jellynow.js' }], commits: [] };
+            if (r.status === 404) {
+              return fetch('https://api.github.com/repos/' + REPO + '/commits/main', { headers: { Accept: 'application/vnd.github+json' } })
+                .then(function (m) { return m.ok ? m.json() : null; }).catch(function () { return null; })
+                .then(function (m) {
+                  return { status: 'ahead', files: [{ filename: 'web/jellynow.js' }], commits: [],
+                           latest: m && m.sha ? { sha: m.sha, date: m.commit.committer.date } : null };
+                });
+            }
             if (!r.ok) throw new Error(r.status);
             return r.json();
           })
@@ -2332,7 +2339,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
             var last = (c.commits || []).slice(-1)[0];
             var res = { state: (c.status === 'ahead' || c.status === 'diverged') && matters ? 'update' : 'current',
                         mine: mine, count: commits.length, commits: commits,
-                        latest: last ? { sha: last.sha, date: last.commit.committer.date } : { sha: mine.sha, date: mine.date } };
+                        latest: last ? { sha: last.sha, date: last.commit.committer.date } : (c.latest || (c.status === 'identical' ? { sha: mine.sha, date: mine.date } : null)) };
             try { localStorage.setItem('jellynow-update', JSON.stringify({ sha: mine.sha, at: Date.now(), res: res })); } catch (e) {}
             return res;
           })
@@ -2414,7 +2421,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       panel.appendChild(acts);
       var foot = [];
       if (ver) foot.push(ver);
-      if (u.state === 'update' && u.latest) foot.push('Latest: ' + u.latest.sha.slice(0, 7) + ' · ' + shortDate(u.latest.date));
+      if (u.state === 'update' && u.latest && u.latest.sha) foot.push('Latest: ' + u.latest.sha.slice(0, 7) + ' · ' + shortDate(u.latest.date));
       if (foot.length) panel.appendChild(el('p', 'nst-small', foot.join('   ·   ')));
     });
   }
