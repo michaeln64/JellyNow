@@ -24,6 +24,7 @@
     showClock: true,           // clock at the right of the top bar, like NOW
     showMovieCollections: true,// "Movie Collections" row under the films row
     replaceLibraryPages: true, // NOW-style browse screen for Movies, Shows and Music
+    hideFavourites: true,      // remove the Favourites link from the top bar
     replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
   };
 
@@ -107,6 +108,9 @@
 /* label tiles: text at the top like NOW, with a faint "..." at the bottom */
 #${ID} .nh-label{justify-content:flex-start;padding:1em;position:relative;}
 #${ID} .nh-label::after{content:"\\2026";position:absolute;right:.8em;bottom:.3em;color:rgba(255,255,255,.35);letter-spacing:.1em;}
+/* no Favourites link in the top bar (and no Favourites tab on the legacy layout) */
+html.nh-hide-fav header.MuiAppBar-root a[href="#/home?tab=1"],
+html.nh-hide-fav .homePage .emby-tabs-slider .emby-tab-button[data-index="1"]{display:none !important;}
 /* top bar turns solid once you scroll (also in jellynow.css; repeated here
    so it works even while a browser still has an older theme cached) */
 html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault{background:rgba(11,19,21,.97) !important;}
@@ -833,6 +837,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   setInterval(placeClock, 15000);
 
   addStyles();
+  if (CONFIG.hideFavourites) document.documentElement.classList.add('nh-hide-fav');
   var pending = false;
   new MutationObserver(function () {
     if (pending) return;

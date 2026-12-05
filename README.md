@@ -129,6 +129,7 @@ it, and restart Jellyfin:
 | `showClock`           | `true`          | Clock at the right of the top bar             |
 | `showMovieCollections`| `true`          | Movie Collections row under the films row     |
 | `replaceLibraryPages` | `true`          | NOW-style Movies / Shows / Music pages        |
+| `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
