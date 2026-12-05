@@ -22,10 +22,11 @@ each user only sees their own libraries and watch progress.
 - **A row for each library** with a "View All" tile: films as portrait
   posters, then shows as posters (one per show), then music as square covers.
 - **Movie Collections** straight under the films row, as small tiles.
-- **Networks** under the shows row: Netflix, CBS, BBC One… with how many of
-  your shows each has, ordered by count. Each tile opens a browse screen of
-  just that network's shows. Which studios count as networks is the
-  `networks` list in `CONFIG`.
+- **Networks** under the shows row: Netflix, Apple TV, HBO, FOX, Paramount+,
+  Prime Video, Hulu, CBS and Disney+, with how many of your shows each has.
+  Each tile opens a browse screen of just that network's shows. Change the
+  list, its order, or the names each network goes by in `networks` in
+  `CONFIG`.
 - **Clock** at the right of the top bar.
 - **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
   the left (square covers for music) with "Recently Added / A–Z / Top Rated"
@@ -135,7 +136,7 @@ it, and restart Jellyfin:
 | `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `showNetworks`        | `true`          | Networks row under Shows                      |
-| `networks`            | (list)          | Studio names that count as networks           |
+| `networks`            | (9 networks)    | Which networks, in what order, and their names |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so

@@ -27,16 +27,20 @@
     hideFavourites: true,      // remove the Favourites link from the top bar
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     showNetworks: true,        // "Networks" row under Shows
-    /* which studios count as networks (shows also list production companies);
-       matched without caring about upper/lower case */
-    networks: ['Netflix', 'Prime Video', 'Amazon', 'Disney+', 'Apple TV+', 'Apple TV', 'HBO', 'Max', 'HBO Max',
-      'Hulu', 'Paramount+', 'Peacock', 'BBC One', 'BBC Two', 'BBC Three', 'BBC Four', 'BBC iPlayer', 'BBC',
-      'ITV', 'ITV1', 'ITV2', 'ITVX', 'Channel 4', 'E4', 'Channel 5', 'Sky Atlantic', 'Sky One', 'Sky Max',
-      'Sky Showcase', 'NOW', 'Dave', 'CBS', 'NBC', 'ABC', 'FOX', 'The CW', 'AMC', 'AMC+', 'FX', 'FXX',
-      'Showtime', 'Starz', 'USA Network', 'Syfy', 'TNT', 'Comedy Central', 'Adult Swim', 'Cartoon Network',
-      'Nickelodeon', 'Disney Channel', 'Disney XD', 'BBC America', 'Bravo', 'Freeform', 'MTV', 'Crunchyroll',
-      'Discovery', 'National Geographic', 'History', 'A&E', 'Lifetime', 'Hallmark Channel', 'CBC', 'Global',
-      'Tokyo MX', 'AT-X', 'Fuji TV', 'NHK', 'TV Tokyo', 'MBS', 'tvN', 'KBS2', 'SBS', 'MBC', 'JTBC'],
+    /* the networks shown, in this order. "match" lists the names TMDB uses for
+       each one (shows also list production companies, so only these count).
+       Networks with none of your shows are left out. */
+    networks: [
+      { name: 'Netflix',     match: ['Netflix'] },
+      { name: 'Apple TV',    match: ['Apple TV', 'Apple TV+'] },
+      { name: 'HBO',         match: ['HBO', 'Max', 'HBO Max'] },
+      { name: 'FOX',         match: ['FOX'] },
+      { name: 'Paramount+',  match: ['Paramount+', 'Paramount Network'] },
+      { name: 'Prime Video', match: ['Prime Video', 'Amazon Prime Video', 'Amazon'] },
+      { name: 'Hulu',        match: ['Hulu'] },
+      { name: 'CBS',         match: ['CBS'] },
+      { name: 'Disney+',     match: ['Disney+'] }
+    ],
     replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
   };
 
@@ -421,20 +425,28 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       var res = { hero: items(r[0]), latest: r[1] || [], resumeMovies: items(r[2]), resumeTv: items(r[3]),
                   nextUp: items(r[4]), views: items(r[7]) };
 
-      /* networks: count shows per known network; the newest show gives the picture */
-      var wanted = {};
-      (CONFIG.networks || []).forEach(function (n) { wanted[n.toLowerCase()] = 1; });
-      var nets = {};
+      /* networks: count each show once per network; the newest show gives the picture */
+      var groupOf = {};
+      var groups = (CONFIG.networks || []).map(function (g, i) {
+        (g.match || [g.name]).forEach(function (m) { groupOf[m.toLowerCase()] = i; });
+        return { Type: 'Network', Name: g.name, ChildCount: 0, show: null, ids: {} };
+      });
       items(r[8]).forEach(function (show) {
+        var hit = {};
         (show.Studios || []).forEach(function (st) {
-          if (!st || !st.Name || !wanted[st.Name.toLowerCase()]) return;
-          var n = nets[st.Name] || (nets[st.Name] = { Type: 'Network', Id: st.Id, Name: st.Name, ChildCount: 0, show: show });
-          n.ChildCount++;
+          var i = st && st.Name ? groupOf[st.Name.toLowerCase()] : undefined;
+          if (i === undefined) return;
+          groups[i].ids[st.Id] = 1;
+          if (hit[i]) return;
+          hit[i] = 1;
+          groups[i].ChildCount++;
+          if (!groups[i].show) groups[i].show = show;
         });
       });
-      res.networks = Object.keys(nets).map(function (k) { return nets[k]; })
-        .sort(function (a, b) { return b.ChildCount - a.ChildCount || a.Name.localeCompare(b.Name); })
-        .slice(0, CONFIG.rowSize);
+      res.networks = groups.filter(function (g) { return g.ChildCount; }).map(function (g) {
+        g.Id = Object.keys(g.ids).join('|');      // several studio ids, pipe-separated for the API
+        return g;
+      });
 
       /* one tile per album, in the order you last played them */
       var seen = {};
@@ -832,7 +844,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     head.appendChild(el('span', 'nb-count', ''));
     var classic = el('a', 'nb-classic', 'Classic view');
     classic.href = target.studioId
-      ? '#/list?studioId=' + encodeURIComponent(target.studioId) + '&serverId=' + encodeURIComponent(api().serverId())
+      ? '#/list?studioId=' + encodeURIComponent(target.studioId.split('|')[0]) + '&serverId=' + encodeURIComponent(api().serverId())
       : location.hash + '&jn=0';
     head.appendChild(classic);
     left.appendChild(head);
