@@ -1751,6 +1751,36 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     return root;
   }
 
+  /* film/show details, fetched early when a tile is pointed at or selected,
+     so the page is usually ready by the time it opens */
+  var PREFETCH = {};
+  function fullItem(id) {
+    var c = PREFETCH[id];
+    delete PREFETCH[id];
+    if (c && Date.now() - c.at < 60000) return c.p.catch(function () { return get('Users/' + uid() + '/Items/' + id); });
+    return get('Users/' + uid() + '/Items/' + id);
+  }
+  function prefetchFrom(e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="#/details?id="]');
+    if (!a || !CONFIG.replaceDetails || !uid()) return;
+    var id = new URLSearchParams(a.getAttribute('href').split('?')[1]).get('id');
+    if (!id || !TAKE[TYPES[id]] || PREFETCH[id] || D.id === id) return;
+    var keys = Object.keys(PREFETCH);
+    if (keys.length > 12) delete PREFETCH[keys[0]];
+    PREFETCH[id] = { at: Date.now(), p: get('Users/' + uid() + '/Items/' + id) };
+    PREFETCH[id].p.then(function (item) {         // warm the browser's cache with the big picture too
+      var bt = (item.BackdropImageTags || [])[0];
+      if (bt) new Image().src = img(item.Id, 'Backdrop', bt, screenWidth());
+    }).catch(function () { delete PREFETCH[id]; });
+  }
+  var prefetchT = null;
+  function prefetchSoon(e) {                         // only once a tile has been settled on for a moment
+    clearTimeout(prefetchT);
+    prefetchT = setTimeout(function () { prefetchFrom(e); }, 180);
+  }
+  document.addEventListener('pointerover', prefetchSoon, { passive: true });
+  document.addEventListener('focusin', prefetchSoon);
+
   function detailsHide() {
     if (D.el && D.el.isConnected) D.el.remove();
     document.documentElement.classList.remove('nd-on', 'nd-wait', 'nd-scrolled');
@@ -1788,7 +1818,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
         TYPES[id] = t;
         if (!TAKE[t]) { clearTimeout(giveUp); D.skip = id; D.id = null; D.seq++; h.remove('nd-wait'); }
       }).catch(function () {});
-    get('Users/' + uid() + '/Items/' + id).then(function (item) {
+    fullItem(id).then(function (item) {
       clearTimeout(giveUp);
       if (D.seq !== seq || detailsTarget() !== id) return;
       TYPES[id] = item.Type;
