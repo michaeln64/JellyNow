@@ -414,10 +414,13 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     if (pct) { var p = el('div', 'nh-fprog'); p.style.width = Math.min(100, pct) + '%'; pic.appendChild(p); }
     a.appendChild(pic);
     var panel = el('div', 'nh-fpanel');
-    panel.appendChild(el('small', null, item.Type === 'Episode' ? 'Continue Watching TV' : 'Continue Watching'));
+    var started = item.UserData && item.UserData.PlaybackPositionTicks > 0;
+    panel.appendChild(el('small', null, !started ? 'Up Next' : item.Type === 'Episode' ? 'Continue Watching TV' : 'Continue Watching'));
     panel.appendChild(el('strong', null, item.Type === 'Episode' ? (item.SeriesName || item.Name) : item.Name));
     var ud = item.UserData || {};
-    if (item.RunTimeTicks && ud.PlaybackPositionTicks) {
+    if (!started && item.Type === 'Episode') {
+      panel.appendChild(el('span', null, ('S' + (item.ParentIndexNumber || 1) + ':E' + (item.IndexNumber || 1) + ' ' + (item.Name || '')).trim()));
+    } else if (item.RunTimeTicks && ud.PlaybackPositionTicks) {
       var left = Math.max(1, Math.round((item.RunTimeTicks - ud.PlaybackPositionTicks) / 600000000));
       panel.appendChild(el('span', null, left >= 60
         ? Math.floor(left / 60) + 'h ' + (left % 60) + 'm left'
@@ -593,7 +596,8 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       var la = (a.UserData && a.UserData.LastPlayedDate) || '', lb = (b.UserData && b.UserData.LastPlayedDate) || '';
       return la < lb ? 1 : la > lb ? -1 : 0;
     };
-    var onTheGo = data.resumeTv.concat(data.resumeMovies).sort(byLastPlayed)[0];
+    /* nothing part-watched: the next episode to watch takes its place */
+    var onTheGo = data.resumeTv.concat(data.resumeMovies).sort(byLastPlayed)[0] || (data.nextUp || [])[0];
     /* one Continue Watching row: part-watched films and episodes, plus albums
        you've played, most recent first */
     var onTheGoAll = data.resumeTv.concat(data.resumeMovies, data.listening)
@@ -974,11 +978,6 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     });
     head.appendChild(sorts);
     head.appendChild(el('span', 'nb-count', ''));
-    var classic = el('a', 'nb-classic', 'Classic view');
-    classic.href = target.studios
-      ? '#/tv?topParentId=' + encodeURIComponent(target.id) + '&collectionType=tvshows&jn=0'
-      : location.hash + '&jn=0';
-    head.appendChild(classic);
     left.appendChild(head);
 
     var grid = el('div', 'nb-grid' + (target.type === 'music' ? ' is-sq' : ''));
@@ -1360,7 +1359,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   var DID = 'now-details';
   var D = { el: null, id: null, item: null, seq: 0, skip: null, lastFocus: null };
   var TYPES = {};                                   // id -> type, from tiles already shown
-  var TAKE = { Movie: 1, Series: 1 };
+  var TAKE = { Movie: 1, Series: 1, MusicAlbum: 1 };
   var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>';
   var ICON_FILM = '<svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4z"/></svg>';
@@ -1410,6 +1409,8 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 #${DID} .nd-btn.is-busy{opacity:.6;pointer-events:none;}
 #${DID} .nd-btn svg{width:1.15em;height:1.15em;fill:currentColor;flex:0 0 auto;}
 #${DID} .nd-btn small{font-weight:400;opacity:.7;}
+#${DID} .nd-btn.nd-round{width:2.8em;padding:0;justify-content:center;border-radius:50%;}
+#${DID} .nd-btn.nd-round svg{width:1.3em;height:1.3em;}
 #${DID} .nd-classic{font-size:.8rem;color:rgba(255,255,255,.45);text-decoration:none;margin-left:.5em;}
 #${DID} .nd-classic:hover,#${DID} .nd-classic:focus-visible{color:#fff;}
 #${DID} .nd-rows{position:relative;z-index:2;padding:0 0 4em 3.3%;}
@@ -1446,6 +1447,36 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 #${DID} .nh-person .nh-t{position:static;margin-top:.45em;text-align:center;}
 #${DID} .nh-person .nh-t b{font-size:.8rem;white-space:normal;}
 #${DID} .nh-person .nh-t i{text-align:center;}
+/* albums: blurred cover behind, cover and details side by side, track list */
+#${DID}.is-album .nd-bg.is-blur{position:fixed;inset:-80px;width:auto;height:auto;filter:blur(48px) brightness(.38) saturate(1.25);}
+#${DID}.is-album .nd-bg.is-blur::after{background:linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.25) 70%);}
+#${DID} .nd-album{position:relative;z-index:2;display:flex;align-items:flex-end;gap:clamp(1.4em,3vw,2.8em);
+  padding:110px 3.3% 2.2em;}
+#${DID} .nd-cover{flex:0 0 auto;width:clamp(200px,24vw,340px);aspect-ratio:1/1;object-fit:cover;border-radius:2px;
+  box-shadow:0 18px 50px rgba(0,0,0,.6);background:#1b282c;}
+#${DID} .nd-cover.is-empty{display:flex;align-items:center;justify-content:center;font-size:4rem;color:rgba(255,255,255,.3);}
+#${DID} .nd-album .nd-info{width:auto;flex:1;min-width:0;}
+#${DID} .nd-kicker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--now-focus,#19a7a3);padding:.15em .45em;border-radius:2px;margin-bottom:.7em;}
+#${DID} .nd-album .nd-title{font-size:clamp(2rem,4vw,3.4rem);margin-bottom:.15em;}
+#${DID} .nd-artist{display:inline-block;font-size:1.3rem;font-weight:500;color:#fff;text-decoration:none;margin-bottom:.45em;outline:none;}
+#${DID} a.nd-artist:hover,#${DID} a.nd-artist:focus-visible{text-decoration:underline;text-decoration-color:var(--now-focus,#19a7a3);}
+#${DID} .nd-tracks{position:relative;z-index:2;max-width:1000px;margin:0 3.3% 2.4em 0;}
+#${DID} .nd-track{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;align-items:center;gap:1em;width:100%;
+  padding:.8em 1em;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;font:inherit;
+  text-align:left;cursor:pointer;outline:none;border-radius:2px;scroll-margin:96px 0 48px 0;}
+#${DID} .nd-track:hover{background:rgba(255,255,255,.08);}
+#${DID} .nd-track:focus-visible{background:rgba(255,255,255,.1);box-shadow:inset 3px 0 0 var(--now-focus,#19a7a3);}
+#${DID} .nd-track.is-busy{opacity:.6;}
+#${DID} .nd-track .n{color:rgba(255,255,255,.5);text-align:right;font-variant-numeric:tabular-nums;}
+#${DID} .nd-track .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#${DID} .nd-track .t i{display:block;font-style:normal;font-size:.8rem;color:rgba(255,255,255,.55);}
+#${DID} .nd-track .d{color:rgba(255,255,255,.6);font-size:.88rem;font-variant-numeric:tabular-nums;}
+#${DID} .nd-disc{font-size:.74rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.5);
+  margin:1.4em 0 .3em 1em;}
+@media (max-width:800px){
+  #${DID} .nd-album{flex-direction:column;align-items:flex-start;}
+}
 /* "Starting..." while a show's next episode opens */
 .nd-starting{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
   background:rgba(11,19,21,.92);color:#fff;font-size:1.1rem;letter-spacing:.04em;}
@@ -1644,9 +1675,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
         .catch(function () { busy(seen, false); });
     });
     acts.appendChild(seen);
-    var classic = el('a', 'nd-classic', 'Classic view');
-    classic.href = detailsHash(item) + '&jn=0';
-    acts.appendChild(classic);
+    shareButtons(acts, 'nd-btn nd-round');
   }
 
   function episodeCard(ep) {
@@ -1697,12 +1726,123 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       }).catch(function () {});
   }
 
+  /* ---- NOW-style album page ---- */
+  var ICON_SHUFFLE = '<svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>';
+  var ICON_MIX = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>';
+
+  function albumTrack(t, albumArtist, albumId) {
+    var b = el('button', 'nd-track');
+    b.type = 'button';
+    b.appendChild(el('span', 'n', t.IndexNumber != null ? String(t.IndexNumber) : ''));
+    var mid = el('span', 't');
+    mid.appendChild(el('b', null, t.Name || ''));
+    var artists = (t.Artists || []).join(', ');
+    if (artists && artists !== albumArtist) mid.appendChild(el('i', null, artists));
+    b.appendChild(mid);
+    b.appendChild(el('span', 'd', t.RunTimeTicks ? clock(t.RunTimeTicks) : ''));
+    b.addEventListener('click', function () {
+      busy(b, true);
+      /* Jellyfin's own track list (hidden underneath) plays from that track */
+      pressJellyfin('.listItem[data-id="' + t.Id + '"] .itemAction', albumId, function () { busy(b, false); });
+    });
+    return b;
+  }
+
+  function clock(ticks) {
+    var sec = Math.round(ticks / 1e7), m = Math.floor(sec / 60), h = Math.floor(m / 60);
+    var ss = ('0' + (sec % 60)).slice(-2);
+    return h ? h + ':' + ('0' + (m % 60)).slice(-2) + ':' + ss : m + ':' + ss;
+  }
+
+  function albumBuild(item, root) {
+    root.classList.add('is-album');
+    var cover = (item.ImageTags || {}).Primary;
+    var bg = el('div', 'nd-bg is-blur');
+    if (cover) bg.style.backgroundImage = 'url("' + img(item.Id, 'Primary', cover, 300) + '")';
+    root.appendChild(bg);
+
+    var top = el('div', 'nd-album');
+    if (cover) {
+      var im = el('img', 'nd-cover');
+      im.src = img(item.Id, 'Primary', cover, 600);
+      im.alt = '';
+      top.appendChild(im);
+    } else top.appendChild(el('div', 'nd-cover is-empty', '♪'));
+
+    var info = el('div', 'nd-info');
+    info.appendChild(el('span', 'nd-kicker', 'Album'));
+    info.appendChild(el('h1', 'nd-title', item.Name));
+    var artist = (item.AlbumArtists || [])[0];
+    var artistName = item.AlbumArtist || (artist && artist.Name) || '';
+    if (artist && artist.Id) {
+      var al = el('a', 'nd-artist', artistName);
+      al.href = detailsHash(artist);
+      info.appendChild(al);
+    } else if (artistName) info.appendChild(el('div', 'nd-artist', artistName));
+    var meta = el('div', 'nd-meta'), bits = [];
+    if (item.ProductionYear) bits.push(String(item.ProductionYear));
+    if (item.ChildCount) bits.push(item.ChildCount + (item.ChildCount === 1 ? ' track' : ' tracks'));
+    if (item.RunTimeTicks) bits.push(runtime(item.RunTimeTicks));
+    if ((item.Genres || []).length) bits.push(item.Genres.slice(0, 3).join(', '));
+    bits.forEach(function (b, i) { if (i) meta.appendChild(el('span', 'nd-sep', '|')); meta.appendChild(el('span', null, b)); });
+    info.appendChild(meta);
+
+    var acts = el('div', 'nd-actions');
+    var play = detailsButton('Play', ICON_PLAY, 'is-main', function () {
+      busy(play, true); pressJellyfin('.btnPlay', item.Id, function () { busy(play, false); });
+    });
+    acts.appendChild(play);
+    acts.appendChild(detailsButton('Shuffle', ICON_SHUFFLE, null, function () { pressJellyfin('.btnShuffle', item.Id); }));
+    acts.appendChild(detailsButton('Instant Mix', ICON_MIX, null, function () { pressJellyfin('.btnInstantMix', item.Id); }));
+    shareButtons(acts, 'nd-btn nd-round');
+    info.appendChild(acts);
+    top.appendChild(info);
+    root.appendChild(top);
+
+    var rows = el('div', 'nd-rows');
+    var list = el('div', 'nd-tracks');
+    rows.appendChild(list);
+    var more = el('div');
+    rows.appendChild(more);
+    root.appendChild(rows);
+
+    get('Users/' + uid() + '/Items', { ParentId: item.Id, SortBy: 'ParentIndexNumber,IndexNumber,SortName',
+      Fields: 'ParentIndexNumber', EnableImages: false })
+      .then(function (r) {
+        var tracks = r.Items || [];
+        var discs = {};
+        tracks.forEach(function (t) { discs[t.ParentIndexNumber || 1] = 1; });
+        var multi = Object.keys(discs).length > 1, disc = null;
+        tracks.forEach(function (t) {
+          if (multi && (t.ParentIndexNumber || 1) !== disc) {
+            disc = t.ParentIndexNumber || 1;
+            list.appendChild(el('div', 'nd-disc', 'Disc ' + disc));
+          }
+          list.appendChild(albumTrack(t, artistName, item.Id));
+        });
+        if (!tracks.length) list.appendChild(el('div', 'nd-note', 'No tracks found.'));
+      }).catch(function () {});
+
+    if (artist && artist.Id) {
+      get('Users/' + uid() + '/Items', { AlbumArtistIds: artist.Id, IncludeItemTypes: 'MusicAlbum', Recursive: true,
+        SortBy: 'ProductionYear,SortName', SortOrder: 'Descending', Limit: CONFIG.rowSize + 1, Fields: FIELDS,
+        EnableImageTypes: 'Primary', ImageTypeLimit: 1 })
+        .then(function (r) {
+          var others = (r.Items || []).filter(function (a) { return a.Id !== item.Id; }).slice(0, CONFIG.rowSize);
+          var sec = row(['More by ' + artistName], others, null, {});
+          if (sec) more.replaceWith(sec);
+        }).catch(function () {});
+    }
+    return root;
+  }
+
   function detailsBuild(item) {
     var root = el('div');
     root.id = DID;
     root.addEventListener('scroll', function () {
       document.documentElement.classList.toggle('nd-scrolled', root.scrollTop > 40);
     }, { passive: true });
+    if (item.Type === 'MusicAlbum') return albumBuild(item, root);
     var bg = el('div', 'nd-bg');
     var bt = (item.BackdropImageTags || [])[0];
     if (bt) bg.style.backgroundImage = 'url("' + img(item.Id, 'Backdrop', bt, screenWidth()) + '")';
@@ -1893,7 +2033,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       D.item = item;
       var acts = D.el.querySelector('.nd-actions');
       var had = acts && acts.contains(document.activeElement);
-      if (acts) detailsActions(item, acts);
+      if (acts && item.Type !== 'MusicAlbum') detailsActions(item, acts);
       if (had && (REMOTE.used || isTv())) { var b = acts.querySelector('.nd-btn'); if (b) b.focus(); }
       if (item.Type === 'Series' && D.season) showSeason(item, D.season, true);
     }).catch(function () {});
@@ -2623,6 +2763,14 @@ html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:none !important;}
 html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !important;
   top:var(--nn-cog-y,16px);left:var(--nn-cog-x,90%);width:var(--nn-cog-w,24px);height:var(--nn-cog-h,24px);
   min-width:0 !important;padding:0 !important;margin:0 !important;opacity:0 !important;pointer-events:none !important;}
+/* SyncPlay and Cast leave the top bar: they're on film, show and album
+   pages instead. Jellyfin's buttons stay (invisible) so their menus still
+   work, moved under our button when it's pressed. */
+@media (min-width:801px){
+  html.nn-on header.MuiAppBar-root button:is([aria-label="SyncPlay"],[aria-label="Cast to Device"]){position:fixed !important;
+    top:var(--jn-anchor-y,-200px) !important;left:var(--jn-anchor-x,-200px) !important;width:var(--jn-anchor-w,40px) !important;
+    height:var(--jn-anchor-h,40px) !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;}
+}
 /* logo on the left, the rest of the menu centred across the bar, like NOW */
 #now-nav{position:fixed;top:0;left:0;right:0;height:64px;z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 #now-nav a,#now-nav button{pointer-events:auto;color:rgba(255,255,255,.8);text-decoration:none;}
@@ -2684,6 +2832,36 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     st.setProperty('--nn-cog-w', r.width + 'px');
     st.setProperty('--nn-cog-h', r.height + 'px');
   }
+  /* Jellyfin's own SyncPlay / Cast button, opened from one of ours */
+  function headerButton(label) {
+    return document.querySelector('header.MuiAppBar-root button[aria-label="' + label + '"]');
+  }
+  function openHeaderMenu(label, from) {
+    var b = headerButton(label);
+    if (!b) return;
+    var r = from.getBoundingClientRect(), st = document.documentElement.style;
+    st.setProperty('--jn-anchor-x', r.left + 'px');
+    st.setProperty('--jn-anchor-y', r.top + 'px');
+    st.setProperty('--jn-anchor-w', r.width + 'px');
+    st.setProperty('--jn-anchor-h', r.height + 'px');
+    requestAnimationFrame(function () { b.click(); });
+  }
+  /* round Cast / Watch Together buttons for a page's button row */
+  function shareButtons(row, cls) {
+    [['Cast to Device', 'Cast'], ['SyncPlay', 'Watch together']].forEach(function (x) {
+      var hb = headerButton(x[0]);
+      if (!hb) return;
+      var b = el('button', cls);
+      b.type = 'button';
+      b.title = x[1];
+      b.setAttribute('aria-label', x[1]);
+      var svg = hb.querySelector('svg');
+      if (svg) b.appendChild(svg.cloneNode(true));
+      b.addEventListener('click', function () { openHeaderMenu(x[0], b); });
+      row.appendChild(b);
+    });
+  }
+
   function openUserMenu() {
     if (CONFIG.replaceSettings) { location.hash = '#/mypreferencesmenu'; return; }
     parkUserButton();
