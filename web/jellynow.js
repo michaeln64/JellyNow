@@ -21,6 +21,7 @@
     heroTypes: 'Movie,Series',
     rowSize: 16,               // tiles per row
     showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
+    showClock: true,           // clock at the right of the top bar, like NOW
     replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
   };
 
@@ -80,6 +81,30 @@
 #${ID} .nh-label small{font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:.25em;}
 #${ID} .nh-label strong{font-size:1rem;font-weight:500;line-height:1.2;}
 #${ID} .nh-label:hover,#${ID} .nh-label:focus-visible{outline:3px solid var(--now-focus,#19a7a3);outline-offset:-3px;}
+/* first row: big wide tiles */
+#${ID} .nh-row--big .nh-tile{width:clamp(300px,31vw,560px);}
+#${ID} .nh-row--big .nh-tile .nh-t b{font-size:1.02rem;}
+#${ID} .nh-row--big .nh-tile .nh-t i{font-size:.8rem;}
+/* "what you're watching" card: picture on top, details panel below */
+#${ID} .nh-feature{display:flex;flex-direction:column;aspect-ratio:auto;background:#122226;
+  width:calc(clamp(300px,31vw,560px) * .6);height:calc(clamp(300px,31vw,560px) * 9 / 16);}
+#${ID} .nh-feature::after{display:none;}
+#${ID} .nh-feature .nh-fimg{position:relative;flex:0 0 58%;background:#1b282c center/cover no-repeat;}
+#${ID} .nh-feature .nh-fprog{position:absolute;left:0;bottom:0;height:3px;background:#fff;}
+#${ID} .nh-feature .nh-fpanel{display:flex;flex-direction:column;gap:.2em;padding:.65em .85em;min-width:0;}
+#${ID} .nh-feature .nh-fpanel small{font-size:.8rem;color:rgba(255,255,255,.65);}
+#${ID} .nh-feature .nh-fpanel strong{font-size:1rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#${ID} .nh-feature .nh-fpanel span{font-size:.8rem;color:rgba(255,255,255,.65);}
+/* film rows: portrait posters, no text on top (the poster has the title) */
+#${ID} .nh-row--poster .nh-tile{aspect-ratio:2/3;width:clamp(130px,12.5vw,220px);}
+#${ID} .nh-row--poster .nh-tile:not(.nh-sq) .nh-t,
+#${ID} .nh-row--poster .nh-tile:not(.nh-sq)::after{display:none;}
+/* label tiles: text at the top like NOW, with a faint "..." at the bottom */
+#${ID} .nh-label{justify-content:flex-start;padding:1em;position:relative;}
+#${ID} .nh-label::after{content:"\\2026";position:absolute;right:.8em;bottom:.3em;color:rgba(255,255,255,.35);letter-spacing:.1em;}
+/* clock in the top bar */
+.nh-clock{margin-left:1.1em;font-size:1.05rem;font-weight:500;color:#fff;white-space:nowrap;align-self:center;}
+@media (max-width:700px){.nh-clock{display:none;}}
 /* music: square album tiles, same height as the wide ones */
 #${ID} .nh-tile.nh-sq{aspect-ratio:1/1;width:calc(clamp(180px,17.5vw,300px) * 9 / 16);}
 #${ID} .nh-tile.nh-sq .nh-t b{font-size:.8rem;}
@@ -212,11 +237,19 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     return null;
   }
 
-  function tile(item) {
+  function posterImage(item) {
+    var t = item.ImageTags || {};
+    if (t.Primary) return img(item.Id, 'Primary', t.Primary, 360);
+    if (item.SeriesId && item.SeriesPrimaryImageTag) return img(item.SeriesId, 'Primary', item.SeriesPrimaryImageTag, 360);
+    return null;
+  }
+
+  function tile(item, size) {
     var square = !!SQUARE[item.Type];
+    var poster = size === 'poster' && !square;
     var a = el('a', square ? 'nh-tile nh-sq' : 'nh-tile');
     a.href = detailsHash(item);
-    var pic = square ? squareImage(item) : wideImage(item);
+    var pic = square ? squareImage(item) : poster ? (posterImage(item) || wideImage(item)) : wideImage(item);
     if (pic) a.style.backgroundImage = 'url("' + pic + '")';
     var t = el('div', 'nh-t');
     if (item.Type === 'MusicAlbum' || item.Type === 'Audio') {
@@ -251,10 +284,38 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     return d;
   }
 
-  function row(headParts, items, labelTile) {
+  /* NOW-style "what you're watching" card: picture on top, details below */
+  function featureTile(item) {
+    var a = el('a', 'nh-tile nh-feature');
+    a.href = detailsHash(item);
+    var pic = el('div', 'nh-fimg');
+    var src = wideImage(item);
+    if (src) pic.style.backgroundImage = 'url("' + src + '")';
+    var pct = item.UserData && item.UserData.PlayedPercentage;
+    if (pct) { var p = el('div', 'nh-fprog'); p.style.width = Math.min(100, pct) + '%'; pic.appendChild(p); }
+    a.appendChild(pic);
+    var panel = el('div', 'nh-fpanel');
+    panel.appendChild(el('small', null, item.Type === 'Episode' ? 'Continue Watching TV' : 'Continue Watching'));
+    panel.appendChild(el('strong', null, item.Type === 'Episode' ? (item.SeriesName || item.Name) : item.Name));
+    var ud = item.UserData || {};
+    if (item.RunTimeTicks && ud.PlaybackPositionTicks) {
+      var left = Math.max(1, Math.round((item.RunTimeTicks - ud.PlaybackPositionTicks) / 600000000));
+      panel.appendChild(el('span', null, left >= 60
+        ? Math.floor(left / 60) + 'h ' + (left % 60) + 'm left'
+        : left + (left === 1 ? ' min left' : ' mins left')));
+    }
+    a.appendChild(panel);
+    a.title = item.Name;
+    return a;
+  }
+
+  /* opts.size: 'big' (large wide tiles), 'poster' (portrait posters), or none
+     opts.feature: an item shown first as a "Continue Watching" card */
+  function row(headParts, items, labelTile, opts) {
+    opts = opts || {};
     var empty = !items || !items.length;
-    if (empty && !(labelTile && labelTile.emptyText && CONFIG.showEmptyRows)) return null;
-    var r = el('section', 'nh-row');
+    if (empty && !opts.feature && !(labelTile && labelTile.emptyText && CONFIG.showEmptyRows)) return null;
+    var r = el('section', 'nh-row' + (opts.size ? ' nh-row--' + opts.size : ''));
     if (headParts) {
       var h = el('div', 'nh-rowhead');
       headParts.forEach(function (p, i) { h.appendChild(el('span', i === 0 ? 'is-on' : null, p)); });
@@ -268,8 +329,9 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       l.appendChild(el('strong', null, labelTile.text));
       track.appendChild(l);
     }
-    if (empty) track.appendChild(emptyTile(labelTile.emptyText));
-    else items.forEach(function (it) { track.appendChild(tile(it)); });
+    if (opts.feature) track.appendChild(featureTile(opts.feature));
+    if (empty) { if (labelTile && labelTile.emptyText) track.appendChild(emptyTile(labelTile.emptyText)); }
+    else items.forEach(function (it) { track.appendChild(tile(it, opts.size)); });
     r.appendChild(track);
     return r;
   }
@@ -377,8 +439,13 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     var serverId = api().serverId();
     var v = data.views;
     var hasLib = function (type) { return v.some(function (x) { return x.CollectionType === type; }); };
+    /* the most recently watched part-finished film or episode leads the first row */
+    var onTheGo = data.resumeTv.concat(data.resumeMovies).sort(function (a, b) {
+      var la = (a.UserData && a.UserData.LastPlayedDate) || '', lb = (b.UserData && b.UserData.LastPlayedDate) || '';
+      return la < lb ? 1 : la > lb ? -1 : 0;
+    })[0];
     var list = [
-      row(['Home', 'New and Trending'], data.latest),
+      row(['Home', 'New and Trending'], data.latest, null, { size: 'big', feature: onTheGo }),
       hasLib('tvshows') && row(null, data.resumeTv, { text: 'Continue Watching TV', href: libraryHash(v, 'tvshows'),
         emptyText: 'No episodes on the go. Start one and it will appear here.' }),
       hasLib('tvshows') && row(null, data.nextUp, { text: 'Next Up',
@@ -395,9 +462,12 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
         emptyText: 'No TV collections yet. In a show’s ⋮ menu choose "Add to collection".' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
+    /* one row per library, NOW-style: "View All / Movies" tile, then the newest
+       titles. Films use portrait posters, shows wide tiles, music square covers. */
     (data.libRows || []).forEach(function (lr) {
-      var r = row(['Recently added in ' + lr.view.Name], lr.items,
-        null);
+      var type = lr.view.CollectionType;
+      var r = row(null, lr.items, { text: lr.view.Name, href: libraryHash(v, type) },
+        { size: type === 'movies' ? 'poster' : null });
       if (r) rows.appendChild(r);
     });
     root.appendChild(rows);
@@ -434,13 +504,31 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     }).then(function () { S.building = false; });
   }
 
+  /* clock at the right-hand end of the top bar, e.g. "8:16pm" */
+  function clockText() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? 'am' : 'pm');
+  }
+  function placeClock() {
+    if (!CONFIG.showClock) return;
+    var bar = document.querySelector('header.MuiAppBar-root .MuiToolbar-root') ||
+              document.querySelector('.skinHeader .headerRight');
+    if (!bar) return;
+    var c = bar.querySelector(':scope > .nh-clock');
+    if (!c) { c = el('span', 'nh-clock'); bar.appendChild(c); }
+    var t = clockText();
+    if (c.textContent !== t) c.textContent = t;
+  }
+  setInterval(placeClock, 15000);
+
   addStyles();
   var pending = false;
   new MutationObserver(function () {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(function () { pending = false; check(); });
+    requestAnimationFrame(function () { pending = false; check(); placeClock(); });
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('hashchange', check);
+  window.addEventListener("hashchange", check);
+  placeClock();
   check();
 })();
