@@ -21,6 +21,8 @@
   "checkUpdates": true,
   "searchKeyboard": true,
   "showMusicRow": false,
+  "showBingeRow": true,
+  "bingeMinRating": 7.5,
   "showContinueRow": false,
   "continueInNextUp": true,
   "nextUpMidway": 3,
