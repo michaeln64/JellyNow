@@ -80,6 +80,10 @@
 #${ID} .nh-label small{font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:.25em;}
 #${ID} .nh-label strong{font-size:1rem;font-weight:500;line-height:1.2;}
 #${ID} .nh-label:hover,#${ID} .nh-label:focus-visible{outline:3px solid var(--now-focus,#19a7a3);outline-offset:-3px;}
+/* music: square album tiles, same height as the wide ones */
+#${ID} .nh-tile.nh-sq{aspect-ratio:1/1;width:calc(clamp(180px,17.5vw,300px) * 9 / 16);}
+#${ID} .nh-tile.nh-sq .nh-t b{font-size:.8rem;}
+#${ID} .nh-tile.nh-sq .nh-t i{font-size:.7rem;}
 #${ID} .nh-empty{display:flex;align-items:center;padding:0 1.2em;width:clamp(260px,30vw,460px);
   aspect-ratio:auto;height:calc(clamp(180px,17.5vw,300px) * 9 / 16);
   background:rgba(27,40,44,.45);border:1px dashed rgba(255,255,255,.18);color:rgba(255,255,255,.6);font-size:.85rem;line-height:1.35;}
@@ -100,6 +104,8 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
   #${ID} .nh-info{width:88%;top:auto;bottom:24vh;}
   #${ID} .nh-rows{margin-top:-16vh;}
   #${ID} .nh-tile{width:62vw;}
+  #${ID} .nh-tile.nh-sq{width:calc(62vw * 9 / 16);}
+  #${ID} .nh-empty{height:calc(62vw * 9 / 16);}
 }`;
     var s = document.createElement('style');
     s.id = ID + '-style';
@@ -196,13 +202,31 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
   /* ------------------------------------------------------------------ */
   /* rows                                                               */
   /* ------------------------------------------------------------------ */
+  var SQUARE = { MusicAlbum: 1, Audio: 1, MusicArtist: 1, Playlist: 1 };
+
+  /* square picture for music: the album cover */
+  function squareImage(item) {
+    var t = item.ImageTags || {};
+    if (t.Primary) return img(item.Id, 'Primary', t.Primary, 400);
+    if (item.AlbumId && item.AlbumPrimaryImageTag) return img(item.AlbumId, 'Primary', item.AlbumPrimaryImageTag, 400);
+    return null;
+  }
+
   function tile(item) {
-    var a = el('a', 'nh-tile');
+    var square = !!SQUARE[item.Type];
+    var a = el('a', square ? 'nh-tile nh-sq' : 'nh-tile');
     a.href = detailsHash(item);
-    var pic = wideImage(item);
+    var pic = square ? squareImage(item) : wideImage(item);
     if (pic) a.style.backgroundImage = 'url("' + pic + '")';
     var t = el('div', 'nh-t');
-    if (item.Type === 'Episode') {
+    if (item.Type === 'MusicAlbum' || item.Type === 'Audio') {
+      t.appendChild(el('b', null, item.Type === 'Audio' ? (item.Album || item.Name) : item.Name));
+      var artist = item.AlbumArtist || (item.Artists || [])[0];
+      if (artist) t.appendChild(el('i', null, artist));
+    } else if (item.Type === 'BoxSet') {
+      t.appendChild(el('b', null, item.Name));
+      if (item.ChildCount) t.appendChild(el('i', null, item.ChildCount + (item.ChildCount === 1 ? ' title' : ' titles')));
+    } else if (item.Type === 'Episode') {
       t.appendChild(el('b', null, item.SeriesName || item.Name));
       var ep = (item.ParentIndexNumber != null ? 'S' + item.ParentIndexNumber + ':' : '') +
                (item.IndexNumber != null ? 'E' + item.IndexNumber + ' ' : '') + (item.Name || '');
@@ -262,26 +286,72 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     var latest = get('Users/' + userId + '/Items/Latest', Object.assign({
       IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true
     }, common));
-    var resume = get('Users/' + userId + '/Items/Resume', Object.assign({
-      Limit: CONFIG.rowSize, MediaTypes: 'Video'
+    var resumeMovies = get('Users/' + userId + '/Items/Resume', Object.assign({
+      Limit: CONFIG.rowSize, MediaTypes: 'Video', IncludeItemTypes: 'Movie'
+    }, common));
+    var resumeTv = get('Users/' + userId + '/Items/Resume', Object.assign({
+      Limit: CONFIG.rowSize, MediaTypes: 'Video', IncludeItemTypes: 'Episode'
     }, common));
     var nextUp = get('Shows/NextUp', Object.assign({
       UserId: userId, Limit: CONFIG.rowSize, EnableResumable: false
     }, common));
+    /* music: most recently played songs, turned into their albums below */
+    var played = get('Users/' + userId + '/Items', {
+      IncludeItemTypes: 'Audio', Recursive: true, SortBy: 'DatePlayed', SortOrder: 'Descending',
+      Filters: 'IsPlayed', Limit: CONFIG.rowSize * 4, Fields: 'PrimaryImageAspectRatio', EnableImageTypes: 'Primary'
+    });
+    var boxsets = get('Users/' + userId + '/Items', Object.assign({
+      IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: 'SortName', Limit: CONFIG.rowSize * 3
+    }, common, { Fields: FIELDS + ',ChildCount' }));
     var views = get('Users/' + userId + '/Views');
 
-    return Promise.all([hero, latest, resume, nextUp, views].map(function (p) {
+    return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views].map(function (p) {
       return p.catch(function (e) { console.warn('[now-home]', e); return null; });
     })).then(function (r) {
-      var res = { hero: (r[0] && r[0].Items) || [], latest: r[1] || [], resume: (r[2] && r[2].Items) || [],
-                  nextUp: (r[3] && r[3].Items) || [], views: (r[4] && r[4].Items) || [] };
-      var libs = res.views.filter(function (v) { return v.CollectionType === 'movies' || v.CollectionType === 'tvshows'; });
-      return Promise.all(libs.map(function (v) {
+      var items = function (x) { return (x && x.Items) || []; };
+      var res = { hero: items(r[0]), latest: r[1] || [], resumeMovies: items(r[2]), resumeTv: items(r[3]),
+                  nextUp: items(r[4]), views: items(r[7]) };
+
+      /* one tile per album, in the order you last played them */
+      var seen = {};
+      res.listening = items(r[5]).filter(function (s) {
+        var k = s.AlbumId || s.Id;
+        if (seen[k]) return false;
+        seen[k] = 1;
+        return true;
+      }).slice(0, CONFIG.rowSize);
+
+      /* sort collections into TV and movie ones: a collection with any
+         series in it counts as a TV collection */
+      var sets = items(r[6]);
+      var classify = Promise.all(sets.map(function (bs) {
+        return get('Users/' + userId + '/Items', { ParentId: bs.Id, IncludeItemTypes: 'Series', Limit: 1, Recursive: false })
+          .then(function (x) { return (x && x.TotalRecordCount) > 0; })
+          .catch(function () { return false; });
+      })).then(function (isTv) {
+        res.tvCollections = sets.filter(function (_, i) { return isTv[i]; }).slice(0, CONFIG.rowSize);
+        res.movieCollections = sets.filter(function (_, i) { return !isTv[i]; }).slice(0, CONFIG.rowSize);
+      });
+
+      var libs = res.views.filter(function (v) {
+        return v.CollectionType === 'movies' || v.CollectionType === 'tvshows' || v.CollectionType === 'music';
+      });
+      var latestPerLib = Promise.all(libs.map(function (v) {
         return get('Users/' + userId + '/Items/Latest', Object.assign({ ParentId: v.Id, Limit: CONFIG.rowSize }, common))
-          .then(function (items) { return { view: v, items: items || [] }; })
+          .then(function (list) { return { view: v, items: list || [] }; })
           .catch(function () { return { view: v, items: [] }; });
-      })).then(function (libRows) { res.libRows = libRows; return res; });
+      })).then(function (libRows) { res.libRows = libRows; });
+
+      return Promise.all([classify, latestPerLib]).then(function () { return res; });
     });
+  }
+
+  /* link to a library of a given type ("movies", "tvshows", "music") */
+  function libraryHash(views, type) {
+    var v = views.filter(function (x) { return x.CollectionType === type; })[0];
+    if (!v) return '#/home';
+    var route = type === 'tvshows' ? 'tv' : type;
+    return '#/' + route + '?topParentId=' + encodeURIComponent(v.Id) + '&collectionType=' + type;
   }
 
   /* ------------------------------------------------------------------ */
@@ -305,12 +375,26 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     /* rows */
     var rows = el('div', 'nh-rows');
     var serverId = api().serverId();
-    var r1 = row(['Home', 'New and Trending'], data.latest);
-    var r2 = row(null, data.resume, { text: 'Continue Watching',
-      emptyText: 'Nothing on the go. Start a film or episode and it will appear here.' });
-    var r3 = row(null, data.nextUp, { text: 'Next Up', href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
-      emptyText: 'Watch an episode of a show and the next one will wait here.' });
-    [r1, r2, r3].forEach(function (r) { if (r) rows.appendChild(r); });
+    var v = data.views;
+    var hasLib = function (type) { return v.some(function (x) { return x.CollectionType === type; }); };
+    var list = [
+      row(['Home', 'New and Trending'], data.latest),
+      hasLib('tvshows') && row(null, data.resumeTv, { text: 'Continue Watching TV', href: libraryHash(v, 'tvshows'),
+        emptyText: 'No episodes on the go. Start one and it will appear here.' }),
+      hasLib('tvshows') && row(null, data.nextUp, { text: 'Next Up',
+        href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
+        emptyText: 'Watch an episode of a show and the next one will wait here.' }),
+      hasLib('movies') && row(null, data.resumeMovies, { text: 'Continue Watching Movies', href: libraryHash(v, 'movies'),
+        emptyText: 'No films on the go. Start one and it will appear here.' }),
+      hasLib('music') && row(null, data.listening, { text: 'Continue Listening', href: libraryHash(v, 'music'),
+        emptyText: 'Albums you play will appear here.' }),
+      hasLib('movies') && row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies'),
+        emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
+                   '"Automatically add to collection" in the Movies library settings.' }),
+      hasLib('tvshows') && row(null, data.tvCollections, { text: 'TV Collections', href: libraryHash(v, 'tvshows'),
+        emptyText: 'No TV collections yet. In a show’s ⋮ menu choose "Add to collection".' })
+    ];
+    list.forEach(function (r) { if (r) rows.appendChild(r); });
     (data.libRows || []).forEach(function (lr) {
       var r = row(['Recently added in ' + lr.view.Name], lr.items,
         null);
