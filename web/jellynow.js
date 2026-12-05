@@ -34,6 +34,7 @@
     replaceSearch: true,       // NOW-style search page
     replaceDetails: true,      // NOW-style film and show pages (Play uses Jellyfin's own player)
     replaceSettings: true,     // the cog opens a NOW-style Settings page instead of a drop-down
+    settingsBackdrop: false,   // Settings page: plain teal background (false) or the blurred banner picture (true)
     themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
@@ -2243,6 +2244,12 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
 #${STID} .nst-bg{position:absolute;inset:-60px;background:#0b1315 center/cover no-repeat;
   filter:blur(40px) brightness(.32) saturate(1.2);opacity:0;transition:opacity .6s ease;}
 #${STID} .nst-bg.is-on{opacity:1;}
+/* plain: NOW's background with a soft teal glow, no picture, no fades (quicker on TVs) */
+html.nst-plain #${STID}{background:radial-gradient(ellipse 65% 70% at 80% 40%,rgba(25,167,163,.17),rgba(25,167,163,0) 70%),
+  var(--now-bg,#0b1315);}
+html.nst-plain #${STID} .nst-bg{display:none;}
+html.nst-plain #${STID} .nst-item{transition:none;}
+html.nst-plain .nst-peek{transition:none;background:rgba(11,19,21,.96);}
 #${STID} .nst-left{position:relative;z-index:2;width:min(42%,560px);padding:.6em 0 3em 3.3%;box-sizing:border-box;
   overflow-y:auto;scrollbar-width:none;}
 #${STID} .nst-left::-webkit-scrollbar{display:none;}
@@ -2562,7 +2569,8 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     var bg = el('div', 'nst-bg');
     var h = S.data && S.data.hero && S.data.hero[S.heroIndex || 0];
     var bt = h && (h.BackdropImageTags || [])[0];
-    if (bt) {
+    document.documentElement.classList.toggle('nst-plain', !CONFIG.settingsBackdrop);
+    if (bt && CONFIG.settingsBackdrop) {
       var im = new Image();
       im.onload = function () { bg.style.backgroundImage = 'url("' + im.src + '")'; bg.classList.add('is-on'); };
       im.src = img(h.Id, 'Backdrop', bt, 960);
