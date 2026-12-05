@@ -1917,6 +1917,10 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     metadata: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
     signout: 'M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'
   };
+  /* settings shown on the right of the list (the rest open full screen) */
+  var EMBED = /^#\/(userprofile|quickconnect|mypreferences(display|home|playback|subtitles|controls))(\?|$)/;
+  function routeOf(h) { return (h || '').split('?')[0]; }
+
   function svgIcon(k, cls) {
     return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '><path d="' + SICON[k] + '"/></svg>';
   }
@@ -1985,7 +1989,49 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
   line-height:1.05;margin:0 0 .35em;}
 #${STID} .nst-panel p{font-size:1.05rem;line-height:1.5;color:rgba(255,255,255,.85);margin:0;}
 #${STID} .nst-foot{position:absolute;right:6%;bottom:3.5vh;font-size:.8rem;color:rgba(255,255,255,.4);}
+/* a setting chosen: the list stays on the left, Jellyfin's own form for it
+   sits on the right, restyled to match */
+html.nst-side body{overflow:auto !important;}
+html.nst-side #${STID}{pointer-events:none;}
+html.nst-side #${STID} .nst-left{pointer-events:auto;}
+html.nst-side #${STID} .nst-right,html.nst-side #${STID} .nst-foot{display:none;}
+html.nst-side .skinBody .mainAnimatedPage:not(.hide){visibility:visible !important;z-index:6;
+  left:min(42%,560px) !important;right:0 !important;width:auto !important;background:none !important;}
+html.nst-side .mainAnimatedPage:not(.hide) .settingsContainer,
+html.nst-side .mainAnimatedPage:not(.hide) > .padded-left{max-width:760px;padding:1.1em 4% 5em 2.2em !important;margin:0 !important;
+  box-sizing:border-box;color:#fff;}
+html.nst-side .mainAnimatedPage:not(.hide) .readOnlyContent{max-width:none !important;}
+html.nst-side .nst-pagehead{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
+  margin:.3em 0 .4em;color:#fff;}
+html.nst-side .mainAnimatedPage:not(.hide) .sectionTitle{font-size:.74rem !important;font-weight:700 !important;
+  letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.5) !important;margin:1.8em 0 .9em !important;}
+html.nst-side .mainAnimatedPage:not(.hide) .verticalSection:first-of-type .sectionTitle{margin-top:.6em !important;}
+html.nst-side .mainAnimatedPage:not(.hide) label.selectLabel,
+html.nst-side .mainAnimatedPage:not(.hide) label.inputLabel,
+html.nst-side .mainAnimatedPage:not(.hide) .inputLabel{color:rgba(255,255,255,.85) !important;font-size:.92rem;}
+html.nst-side .mainAnimatedPage:not(.hide) .fieldDescription{color:rgba(255,255,255,.5) !important;font-size:.82rem;}
+html.nst-side .mainAnimatedPage:not(.hide) select,
+html.nst-side .mainAnimatedPage:not(.hide) input[type=text],html.nst-side .mainAnimatedPage:not(.hide) input[type=password],
+html.nst-side .mainAnimatedPage:not(.hide) input[type=number],html.nst-side .mainAnimatedPage:not(.hide) input[type=email],
+html.nst-side .mainAnimatedPage:not(.hide) textarea{background:rgba(27,40,44,.8) !important;color:#fff !important;
+  border:1px solid rgba(255,255,255,.12) !important;border-radius:2px !important;}
+html.nst-side .mainAnimatedPage:not(.hide) select:focus,html.nst-side .mainAnimatedPage:not(.hide) input:focus,
+html.nst-side .mainAnimatedPage:not(.hide) textarea:focus{border-color:var(--now-focus,#19a7a3) !important;
+  box-shadow:0 0 0 2px var(--now-focus,#19a7a3) !important;outline:none !important;}
+html.nst-side .mainAnimatedPage:not(.hide) .emby-checkbox:checked + span + .checkboxOutline{
+  background-color:var(--now-focus,#19a7a3) !important;border-color:var(--now-focus,#19a7a3) !important;}
+html.nst-side .mainAnimatedPage:not(.hide) .emby-checkbox-label:focus-within .checkboxOutline{
+  box-shadow:0 0 0 2px var(--now-focus,#19a7a3);}
+html.nst-side .mainAnimatedPage:not(.hide) .button-submit,
+html.nst-side .mainAnimatedPage:not(.hide) .raised.button-submit{background:#fff !important;color:#0b1315 !important;
+  border-radius:2px !important;font-weight:600;max-width:320px;}
+html.nst-side .mainAnimatedPage:not(.hide) .button-submit:focus{box-shadow:0 0 0 3px var(--now-focus,#19a7a3) !important;}
+html.nst-side .mainAnimatedPage:not(.hide) .raised:not(.button-submit){background:rgba(255,255,255,.14) !important;color:#fff !important;border-radius:2px !important;}
+html.nst-side .mainAnimatedPage:not(.hide) .listItem,html.nst-side .mainAnimatedPage:not(.hide) .paperList{background:rgba(27,40,44,.6) !important;}
+html.nst-side .mainAnimatedPage:not(.hide) :is(select,input,textarea,button,label,a){scroll-margin:96px 0 48px 0;}
 @media (max-width:800px){
+  html.nst-side #${STID}{display:none;}
+  html.nst-side .skinBody .mainAnimatedPage:not(.hide){left:0 !important;}
   #${STID} .nst-left{width:100%;padding-right:3.3%;}
   #${STID} .nst-item{margin-right:0;width:100%;}
   #${STID} .nst-right{display:none;}
@@ -2061,10 +2107,18 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
       if (it.sec) { left.appendChild(el('div', 'nst-sec', it.sec.trim())); return; }
       var n = it.href ? el('a', 'nst-item') : el('button', 'nst-item' + (it.out ? ' is-out' : ''));
       if (it.href) n.href = it.href; else n.type = 'button';
+      n.dataset.route = it.href ? routeOf(it.href) : '';
+      n._item = it;
+      if (it.href && EMBED.test(it.href)) n.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (routeOf(location.hash) === routeOf(it.href)) return;
+        if (EMBED.test(location.hash)) location.replace(it.href); else location.hash = it.href.slice(1);
+        window.scrollTo(0, 0);
+      });
       n.innerHTML = svgIcon(it.k);
       n.appendChild(el('span', null, it.name));
-      n.addEventListener('mouseenter', function () { settingsSelect(it, n); });
-      n.addEventListener('focus', function () { settingsSelect(it, n); });
+      n.addEventListener('mouseenter', function () { if (!EMBED.test(location.hash)) settingsSelect(it, n); });
+      n.addEventListener('focus', function () { if (!EMBED.test(location.hash)) settingsSelect(it, n); });
       if (it.out) n.addEventListener('click', function () { signOut(n); });
       left.appendChild(n);
       if (!first) first = [it, n];
@@ -2083,18 +2137,45 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
     return root;
   }
 
+  /* side mode: highlight the open setting and title Jellyfin's form */
+  function settingsSide(side) {
+    if (!ST.el) return;
+    if (!side) {
+      var sel = ST.el.querySelector('.nst-item.is-sel');
+      if (sel && sel._item) settingsSelect(sel._item, sel);
+      return;
+    }
+    var route = routeOf(location.hash), cur = null;
+    ST.el.querySelectorAll('.nst-item').forEach(function (n) {
+      var on = n.dataset.route === route;
+      n.classList.toggle('is-sel', on);
+      if (on) cur = n;
+    });
+    var page = document.querySelector('.mainAnimatedPage:not(.hide)');
+    var box = page && (page.querySelector('.settingsContainer') || page.querySelector('.padded-left') || page.firstElementChild);
+    if (box && cur && !(box.firstElementChild && box.firstElementChild.classList.contains('nst-pagehead') &&
+        box.firstElementChild.textContent === cur._item.name)) {
+      var old = box.querySelector('.nst-pagehead');
+      if (old) old.remove();
+      box.insertBefore(el('h1', 'nst-pagehead', cur._item.name), box.firstChild);
+    }
+  }
+
   function settingsCheck() {
-    var on = CONFIG.replaceSettings && /^#\/mypreferencesmenu/.test(location.hash) && uid();
+    var side = EMBED.test(location.hash);
+    var on = CONFIG.replaceSettings && (side || /^#\/mypreferencesmenu/.test(location.hash)) && uid();
     var h = document.documentElement.classList;
     if (!on) {
       if (ST.el && ST.el.isConnected) ST.el.remove();
-      h.remove('nst-on');
+      h.remove('nst-on', 'nst-side');
       return;
     }
     addSettingsStyles();
     h.add('nst-on');                                // Jellyfin's list stays hidden underneath
+    h.toggle('nst-side', side);
     if (ST.el && ST.user && ST.user.Id === uid()) {
       if (!ST.el.isConnected) { document.body.appendChild(ST.el); restoreFocus(ST.lastFocus, ST.el); }
+      settingsSide(side);
       return;
     }
     if (ST.loading) return;
@@ -2108,9 +2189,10 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
       ST.user = r[0];
       ST.lastFocus = null;
       settingsBuild(r[0], r[1]);
-      if (/^#\/mypreferencesmenu/.test(location.hash)) {
+      if (/^#\/mypreferencesmenu/.test(location.hash) || EMBED.test(location.hash)) {
         document.body.appendChild(ST.el);
         restoreFocus(null, ST.el);
+        settingsSide(EMBED.test(location.hash));
       }
     }).catch(function (e) {
       ST.loading = false;
@@ -2123,7 +2205,7 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
   /* remote control / arrow keys on every NOW page                      */
   /* ------------------------------------------------------------------ */
   var REMOTE = { used: false };
-  var FOCUSABLE = 'button, a[href], input, [tabindex="0"]';
+  var FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex="0"]';
 
   function usable(c) {
     if (!c.offsetParent && getComputedStyle(c).position !== 'fixed') return false;
@@ -2135,6 +2217,7 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
   /* nearest control in the given direction, across the given areas */
   /* the banner sits behind the rows, so measure it by its text block */
   function rectOf(c) {
+    if (c.type === 'checkbox' && c.closest('label')) return c.closest('label').getBoundingClientRect();
     var info = c.classList.contains('nh-slide') && c.querySelector('.nh-info');
     return (info || c).getBoundingClientRect();
   }
@@ -2209,6 +2292,12 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
     return c || [].slice.call(area.querySelectorAll(FOCUSABLE)).filter(usable)[0] || null;
   }
 
+  function firstIn(root) {
+    return [].slice.call(root.querySelectorAll(FOCUSABLE)).filter(function (c) {
+      var r = rectOf(c); return usable(c) && r.width && r.height && r.bottom > 64;
+    })[0] || null;
+  }
+
   function spatialKey(e) {
     var dir = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
     if (!dir || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
@@ -2216,19 +2305,31 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
     if (!area) return;
     REMOTE.used = true;
     var cur = document.activeElement;
-    var inArea = cur && (area.contains(cur) || (NAV.el && NAV.el.contains(cur)));
+    /* settings with a form on the right: the form counts as part of the page */
+    var form = (typeof ST !== 'undefined' && area === ST.el && document.documentElement.classList.contains('nst-side'))
+      ? document.querySelector('.mainAnimatedPage:not(.hide)') : null;
+    var inArea = cur && (area.contains(cur) || (form && form.contains(cur)) || (NAV.el && NAV.el.contains(cur)));
     if (!inArea) {                                   // nothing selected yet: start on the first tile
       var f = firstFocus(area);
       if (f) { e.preventDefault(); e.stopPropagation(); focusEl(f); }
       return;
     }
-    if (cur.tagName === 'INPUT' && (dir === 'left' || dir === 'right')) return;   // move the text cursor
+    if ((cur.tagName === 'TEXTAREA' || (cur.tagName === 'INPUT' && !/checkbox|radio|button|submit|range/.test(cur.type))) &&
+        (dir === 'left' || dir === 'right')) return;   // move the text cursor
     var onNav = NAV.el && NAV.el.contains(cur), best;
     if (onNav) {
       /* the menu is fixed at the top, so treat it as its own strip:
          left/right along it, down back into the page */
       if (dir === 'down') best = (area.contains(lastIn(area)) && usable(lastIn(area)) && lastIn(area)) || firstFocus(area);
       else if (dir !== 'up') best = spatialMove([NAV.el], cur, dir);
+    } else if (form) {
+      if (area.contains(cur)) {                       // in the list: up/down along it, right into the form
+        best = dir === 'right' ? spatialMove([form], cur, dir) || firstIn(form) : spatialMove([area], cur, dir);
+      } else {                                         // in the form: left back to the list
+        best = dir === 'left' ? (spatialMove([form], cur, dir) || area.querySelector('.nst-item.is-sel'))
+                              : spatialMove([form], cur, dir);
+      }
+      if (!best && dir === 'up' && NAV.el) best = NAV.el.querySelector('.is-on') || NAV.el.querySelector(FOCUSABLE);
     } else {
       best = spatialMove([area], cur, dir);
       if (!best && dir === 'up' && NAV.el) best = NAV.el.querySelector('.is-on') || NAV.el.querySelector(FOCUSABLE);
@@ -2243,6 +2344,7 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
   function enterKey(e) {
     if (e.key !== 'Enter' || e.defaultPrevented) return;
     var t = document.activeElement;
+    if (t && t.tagName === 'INPUT' && t.type === 'checkbox') { e.preventDefault(); t.click(); return; }
     if (t && t.getAttribute && t.getAttribute('tabindex') === '0' && t.tagName !== 'A' && t.tagName !== 'BUTTON') {
       e.preventDefault();
       t.click();
