@@ -65,8 +65,9 @@ each user only sees their own libraries and watch progress.
   saves as before). Dashboard, Metadata Manager and Remote Control open full
   screen. Sign Out asks you to press it twice.
   On Display, the options that would undo JellyNow (Display mode, Theme,
-  Disable server-provided custom CSS, Server Dashboard theme) are hidden,
-  along with two that no longer do anything (Details Banner, Library page size).
+  Disable server-provided custom CSS, Custom CSS, Server Dashboard theme) are
+  hidden, along with ones that no longer do anything (Details Banner,
+  Library page size, Backdrops).
   **Updates** shows the installed version and checks GitHub for a newer one
   (at most once an hour), lists what's changed, and gives the one-line
   command to update with a Copy button. A teal dot on the cog means an
