@@ -26,6 +26,17 @@
     replaceLibraryPages: true, // NOW-style browse screen for Movies, Shows and Music
     hideFavourites: true,      // remove the Favourites link from the top bar
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
+    showNetworks: true,        // "Networks" row under Shows
+    /* which studios count as networks (shows also list production companies);
+       matched without caring about upper/lower case */
+    networks: ['Netflix', 'Prime Video', 'Amazon', 'Disney+', 'Apple TV+', 'Apple TV', 'HBO', 'Max', 'HBO Max',
+      'Hulu', 'Paramount+', 'Peacock', 'BBC One', 'BBC Two', 'BBC Three', 'BBC Four', 'BBC iPlayer', 'BBC',
+      'ITV', 'ITV1', 'ITV2', 'ITVX', 'Channel 4', 'E4', 'Channel 5', 'Sky Atlantic', 'Sky One', 'Sky Max',
+      'Sky Showcase', 'NOW', 'Dave', 'CBS', 'NBC', 'ABC', 'FOX', 'The CW', 'AMC', 'AMC+', 'FX', 'FXX',
+      'Showtime', 'Starz', 'USA Network', 'Syfy', 'TNT', 'Comedy Central', 'Adult Swim', 'Cartoon Network',
+      'Nickelodeon', 'Disney Channel', 'Disney XD', 'BBC America', 'Bravo', 'Freeform', 'MTV', 'Crunchyroll',
+      'Discovery', 'National Geographic', 'History', 'A&E', 'Lifetime', 'Hallmark Channel', 'CBC', 'Global',
+      'Tokyo MX', 'AT-X', 'Fuji TV', 'NHK', 'TV Tokyo', 'MBS', 'tvN', 'KBS2', 'SBS', 'MBC', 'JTBC'],
     replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
   };
 
@@ -118,6 +129,9 @@ html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault{background:
 /* clock in the top bar */
 .nh-clock{margin-left:1.1em;font-size:1.05rem;font-weight:500;color:#fff;white-space:nowrap;align-self:center;}
 @media (max-width:700px){.nh-clock{display:none;}}
+/* network tiles: darker picture so the name reads like a channel card */
+#${ID} .nh-net::after{height:100%;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.35));}
+#${ID} .nh-net .nh-t b{font-size:1.15rem;font-weight:800;letter-spacing:-.01em;}
 /* music: square album tiles, same height as the wide ones */
 #${ID} .nh-tile.nh-sq{aspect-ratio:1/1;width:calc(clamp(180px,17.5vw,300px) * 9 / 16);}
 #${ID} .nh-tile.nh-sq .nh-t b{font-size:.8rem;}
@@ -257,7 +271,22 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     return null;
   }
 
+  /* network tile: newest show's picture, network name on top */
+  function networkTile(net) {
+    var a = el('a', 'nh-tile nh-net');
+    a.href = net.href;
+    var pic = wideImage(net.show);
+    if (pic) a.style.backgroundImage = 'url("' + pic + '")';
+    var t = el('div', 'nh-t');
+    t.appendChild(el('b', null, net.Name));
+    t.appendChild(el('i', null, net.ChildCount + (net.ChildCount === 1 ? ' show' : ' shows')));
+    a.appendChild(t);
+    a.title = net.Name;
+    return a;
+  }
+
   function tile(item, size) {
+    if (item.Type === 'Network') return networkTile(item);
     var square = !!SQUARE[item.Type];
     var poster = size === 'poster' && !square;
     var a = el('a', square ? 'nh-tile nh-sq' : 'nh-tile');
@@ -379,13 +408,33 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: 'SortName', Limit: CONFIG.rowSize * 3
     }, common, { Fields: FIELDS + ',ChildCount' }));
     var views = get('Users/' + userId + '/Views');
+    /* every show with its studios/networks, newest content first */
+    var series = CONFIG.showNetworks ? get('Users/' + userId + '/Items', {
+      IncludeItemTypes: 'Series', Recursive: true, SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending',
+      Fields: 'Studios', EnableImageTypes: 'Backdrop,Thumb', ImageTypeLimit: 1, Limit: 2000
+    }) : Promise.resolve(null);
 
-    return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views].map(function (p) {
+    return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views, series].map(function (p) {
       return p.catch(function (e) { console.warn('[now-home]', e); return null; });
     })).then(function (r) {
       var items = function (x) { return (x && x.Items) || []; };
       var res = { hero: items(r[0]), latest: r[1] || [], resumeMovies: items(r[2]), resumeTv: items(r[3]),
                   nextUp: items(r[4]), views: items(r[7]) };
+
+      /* networks: count shows per known network; the newest show gives the picture */
+      var wanted = {};
+      (CONFIG.networks || []).forEach(function (n) { wanted[n.toLowerCase()] = 1; });
+      var nets = {};
+      items(r[8]).forEach(function (show) {
+        (show.Studios || []).forEach(function (st) {
+          if (!st || !st.Name || !wanted[st.Name.toLowerCase()]) return;
+          var n = nets[st.Name] || (nets[st.Name] = { Type: 'Network', Id: st.Id, Name: st.Name, ChildCount: 0, show: show });
+          n.ChildCount++;
+        });
+      });
+      res.networks = Object.keys(nets).map(function (k) { return nets[k]; })
+        .sort(function (a, b) { return b.ChildCount - a.ChildCount || a.Name.localeCompare(b.Name); })
+        .slice(0, CONFIG.rowSize);
 
       /* one tile per album, in the order you last played them */
       var seen = {};
@@ -489,6 +538,14 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       var r = row(null, lr.items, { text: lr.view.Name, href: libraryHash(v, type) },
         { size: type === 'movies' || type === 'tvshows' ? 'poster' : null });
       if (r) rows.appendChild(r);
+      if (type === 'tvshows' && CONFIG.showNetworks && (data.networks || []).length) {
+        data.networks.forEach(function (n) {
+          n.href = '#/tv?topParentId=' + encodeURIComponent(lr.view.Id) + '&collectionType=tvshows' +
+                   '&studioId=' + encodeURIComponent(n.Id) + '&nhname=' + encodeURIComponent(n.Name);
+        });
+        var nr = row(null, data.networks, { text: 'Networks', href: libraryHash(v, 'tvshows') });
+        if (nr) rows.appendChild(nr);
+      }
       if (type === 'movies' && CONFIG.showMovieCollections) {
         var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies'),
           emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
@@ -623,7 +680,8 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var id = q.get('topParentId');
     if (!id || q.get('jn') === '0') return null;
     if (q.get('tab') && q.get('tab') !== '0') return null;   // Jellyfin's own tabs stay as they are
-    return { id: id, type: m[1] === 'tv' ? 'tvshows' : m[1] };
+    return { id: id, type: m[1] === 'tv' ? 'tvshows' : m[1],
+             studioId: q.get('studioId') || null, studioName: q.get('nhname') || null };
   }
 
   function stars(r) {
@@ -726,7 +784,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     B.loading = true;
     var t = B.target, sort = SORTS[B.sort], key = B.key;
     get('Users/' + uid() + '/Items', {
-      ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true,
+      ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, StudioIds: t.studioId || undefined,
       SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
       Fields: 'Overview,Genres,OfficialRating,CommunityRating,ProductionYear,RunTimeTicks,ChildCount,Studios,EndDate,Status,PrimaryImageAspectRatio',
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1
@@ -773,7 +831,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     head.appendChild(sorts);
     head.appendChild(el('span', 'nb-count', ''));
     var classic = el('a', 'nb-classic', 'Classic view');
-    classic.href = location.hash + '&jn=0';
+    classic.href = target.studioId
+      ? '#/list?studioId=' + encodeURIComponent(target.studioId) + '&serverId=' + encodeURIComponent(api().serverId())
+      : location.hash + '&jn=0';
     head.appendChild(classic);
     left.appendChild(head);
 
@@ -788,7 +848,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   }
 
   function browseOpen(target, fresh) {
-    var key = target.id + '|' + B.sort;
+    var key = target.id + '|' + (target.studioId || '') + '|' + B.sort;
     if (!fresh && B.key === key && B.el) {             // coming back: keep place
       if (!B.el.isConnected) document.body.appendChild(B.el);
       document.documentElement.classList.add('nb-on');
@@ -797,7 +857,8 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     if (B.el) B.el.remove();
     B.key = key; B.target = target; B.items = []; B.total = 0; B.done = false; B.sel = -1; B.loading = false;
     var name = '';
-    get('Users/' + uid() + '/Items/' + target.id).then(function (v) { name = v && v.Name; })
+    (target.studioName ? Promise.resolve({ Name: target.studioName }) : get('Users/' + uid() + '/Items/' + target.id))
+      .then(function (v) { name = v && v.Name; })
       .catch(function () {}).then(function () {
         if (B.key !== key) return;
         var h = B.el && B.el.querySelector('.nb-lib');
