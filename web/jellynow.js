@@ -25,6 +25,7 @@
     showMovieCollections: true,// "Movie Collections" row under the films row
     replaceLibraryPages: true, // NOW-style browse screen for Movies, Shows and Music
     hideFavourites: true,      // remove the Favourites link from the top bar
+    showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
   };
 
@@ -468,7 +469,7 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       .sort(byLastPlayed).slice(0, CONFIG.rowSize);
     var list = [
       row(['Home', 'New and Trending'], data.latest, null, { size: 'big', feature: onTheGo }),
-      row(null, onTheGoAll, { text: 'Continue Watching', href: libraryHash(v, hasLib('movies') ? 'movies' : 'tvshows'),
+      CONFIG.showContinueRow && row(null, onTheGoAll, { text: 'Continue Watching', href: libraryHash(v, hasLib('movies') ? 'movies' : 'tvshows'),
         emptyText: 'Nothing on the go. Start a film, an episode or an album and it will appear here.' }),
       hasLib('tvshows') && row(null, data.nextUp, { text: 'Next Up',
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),

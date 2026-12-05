@@ -16,9 +16,8 @@ each user only sees their own libraries and watch progress.
 - **Home / New and Trending:** big tiles of your newest films and shows,
   overlapping the bottom of the banner, led by a NOW-style card for whatever
   you watched last ("Continue Watching … 26 mins left").
-- **Continue Watching:** part-watched films and episodes and recently played
-  albums in one row, most recent first, then **Next Up**. Both start with a
-  "View All" tile.
+- **Next Up**, starting with a "View All" tile. (A separate Continue Watching
+  row is available with `showContinueRow: true`.)
 - Square album tiles for music.
 - **A row for each library** with a "View All" tile: films as portrait
   posters, then shows as posters (one per show), then music as square covers.
@@ -130,6 +129,7 @@ it, and restart Jellyfin:
 | `showMovieCollections`| `true`          | Movie Collections row under the films row     |
 | `replaceLibraryPages` | `true`          | NOW-style Movies / Shows / Music pages        |
 | `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
+| `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
