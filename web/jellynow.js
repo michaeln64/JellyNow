@@ -994,6 +994,8 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     if (!fresh && B.key === key && B.el) {             // coming back: keep place
       if (!B.el.isConnected) {
         document.body.appendChild(B.el);
+        var g = B.el.querySelector('.nb-grid');
+        if (g) g.scrollTop = B.scrollY || 0;           // a removed element forgets how far it was scrolled
         restoreFocus(B.lastFocus, B.el);
       }
       document.documentElement.classList.add('nb-on');
@@ -1018,7 +1020,11 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   function browseCheck() {
     var target = browseTarget();
     if (!target || !uid()) {
-      if (B.el && B.el.isConnected) B.el.remove();     // kept in memory to restore the place
+      if (B.el && B.el.isConnected) {                   // kept in memory to restore the place
+        var g = B.el.querySelector('.nb-grid');
+        B.scrollY = g ? g.scrollTop : 0;
+        B.el.remove();
+      }
       document.documentElement.classList.remove('nb-on');
       return;
     }
@@ -1506,6 +1512,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     var check2 = function () { if (location.hash.indexOf('#/details') !== 0) gone(); };
     window.addEventListener('hashchange', check2);
     D.skip = ep.Id;                                 // an episode keeps Jellyfin's own page
+    D.autoEp = ep.Id; D.autoEpSeen = false;
     TYPES[ep.Id] = 'Episode';
     location.hash = detailsHash(ep).slice(1);
     pressJellyfin('.btnPlay', ep.Id, function (ok) {
@@ -1596,6 +1603,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
           return ep;
         })
         .then(function (ep) {
+          if (D.item !== item) return;                // a different page by now
           D.next = ep || null;
           if (!ep || !play.isConnected) return;
           var resume = ep.UserData && ep.UserData.PlaybackPositionTicks;
@@ -1782,27 +1790,68 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   document.addEventListener('focusin', prefetchSoon);
 
   function detailsHide() {
-    if (D.el && D.el.isConnected) D.el.remove();
+    if (D.el && D.el.isConnected) { D.scrollY = D.el.scrollTop; D.el.remove(); }
     document.documentElement.classList.remove('nd-on', 'nd-wait', 'nd-scrolled');
+  }
+
+  /* the last few film/show pages, kept so Back to one is instant and
+     returns to the same tile */
+  var DCACHE = {};
+  function stashPage() {
+    if (!D.el || !D.id) return;
+    DCACHE[D.id] = { el: D.el, item: D.item, lastFocus: D.lastFocus, next: D.next, season: D.season,
+                     wantSeason: D.wantSeason, user: D.user, scrollY: D.scrollY || 0, at: Date.now() };
+    var keys = Object.keys(DCACHE);
+    if (keys.length > 4) delete DCACHE[keys[0]];
+  }
+  function unstashPage(id) {
+    var c = DCACHE[id];
+    delete DCACHE[id];
+    if (!c || c.user !== uid() || Date.now() - c.at > 600000) return false;
+    D.el = c.el; D.item = c.item; D.lastFocus = c.lastFocus; D.next = c.next; D.season = c.season;
+    D.wantSeason = c.wantSeason; D.user = c.user; D.scrollY = c.scrollY; D.id = id; D.epSeq = (D.epSeq || 0) + 1;
+    return true;
   }
 
   function detailsCheck() {
     var id = detailsTarget(), h = document.documentElement.classList;
+    /* an episode opened only to play it: Back from the video goes straight
+       past its Jellyfin page to the show */
+    if (D.autoEp) {
+      if (/^#\/video/.test(location.hash)) D.autoEpSeen = true;
+      else if (id === D.autoEp) {
+        if (D.autoEpSeen) { D.autoEp = null; history.back(); return; }
+      } else D.autoEp = null;
+    }
     if (!id || !uid()) { detailsHide(); if (!id) D.skip = null; return; }
     if (D.skip === id) { detailsHide(); return; }
-    if (D.id === id) {                              // ours already (or still loading)
+    if (D.id === id && D.user === uid()) {          // ours already (or still loading)
       if (D.el && !D.el.isConnected) {               // back from playback or another page
         document.body.appendChild(D.el);
+        D.el.scrollTop = D.scrollY || 0;
         h.add('nd-on');
         restoreFocus(D.lastFocus, D.el);
         detailsRefresh(id);
+        /* Jellyfin saves where you stopped a moment after the player closes */
+        setTimeout(function () { if (D.id === id && D.el && D.el.isConnected) detailsRefresh(id); }, 2500);
       }
       return;
     }
     var known = TYPES[id];
     if (known && !TAKE[known]) { D.skip = id; detailsHide(); return; }
     addStyles(); addDetailsStyles();
-    if (D.el) D.el.remove();
+    if (D.el) { if (D.el.isConnected) D.scrollY = D.el.scrollTop; D.el.remove(); stashPage(); }
+    if (unstashPage(id)) {                          // seen a moment ago: show it again at once
+      D.seq++;
+      document.body.appendChild(D.el);
+      D.el.scrollTop = D.scrollY;                     // back where you were on it
+      h.remove('nd-wait');
+      h.add('nd-on');
+      restoreFocus(D.lastFocus, D.el);
+      detailsRefresh(id);
+      return;
+    }
+    D.user = uid(); D.scrollY = 0;
     D.el = null; D.id = id; D.item = null; D.lastFocus = null; D.next = undefined;
     D.season = null; D.wantSeason = null; D.epSeq = 0;
     var seq = ++D.seq;
