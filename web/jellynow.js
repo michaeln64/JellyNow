@@ -3021,7 +3021,8 @@ html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{vi
   document.addEventListener('keydown', loginKeys);
 
   function loginCheck() {
-    var on = CONFIG.replaceLogin && /^#\/login(\?|$)/.test(location.hash) && jfLoginPage();
+    /* #/login?jn=0 always gives Jellyfin's own sign-in page, just in case */
+    var on = CONFIG.replaceLogin && /^#\/login(\?|$)/.test(location.hash) && !/[?&]jn=0/.test(location.hash) && jfLoginPage();
     var h = document.documentElement.classList;
     if (!on) {
       if (L.el && L.el.isConnected) L.el.remove();
