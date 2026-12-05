@@ -22,6 +22,10 @@ each user only sees their own libraries and watch progress.
 - **A row for each library** with a "View All" tile: films as portrait
   posters, then shows as posters (one per show), then music as square covers.
 - **Movie Collections** straight under the films row, as small tiles.
+- **Networks** under the shows row: Netflix, CBS, BBC One… with how many of
+  your shows each has, ordered by count. Each tile opens a browse screen of
+  just that network's shows. Which studios count as networks is the
+  `networks` list in `CONFIG`.
 - **Clock** at the right of the top bar.
 - **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
   the left (square covers for music) with "Recently Added / A–Z / Top Rated"
@@ -130,6 +134,8 @@ it, and restart Jellyfin:
 | `replaceLibraryPages` | `true`          | NOW-style Movies / Shows / Music pages        |
 | `hideFavourites`      | `true`          | Remove the Favourites link from the top bar   |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
+| `showNetworks`        | `true`          | Networks row under Shows                      |
+| `networks`            | (list)          | Studio names that count as networks           |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
@@ -137,6 +143,18 @@ on).
 
 To use only the theme, delete `jellynow.js`. To use only the home screen,
 delete `jellynow.css`. Restart Jellyfin after either.
+
+## Filling the Movie Collections row
+
+Jellyfin can group films into their official collections (*Jurassic World*,
+*Toy Story*…) by itself, no plugin needed:
+
+1. **Dashboard → Libraries → Movies → Manage library**, tick **Automatically
+   add to collection**, and save.
+2. On the Movies library, **⋮ → Refresh metadata → Replace all metadata**
+   (leave "Replace existing images" unticked) so existing films are checked.
+
+You can also make your own: on any film, **⋮ → Add to collection**.
 
 ## Updating
 
