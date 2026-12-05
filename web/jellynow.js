@@ -22,6 +22,7 @@
     rowSize: 16,               // tiles per row
     showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
     showClock: true,           // clock at the right of the top bar, like NOW
+    showMovieCollections: true,// "Movie Collections" row under the films row
     replaceJellyfinRows: true  // hide Jellyfin's own home rows (My Media etc.)
   };
 
@@ -386,15 +387,13 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
         return true;
       }).slice(0, CONFIG.rowSize);
 
-      /* sort collections into TV and movie ones: a collection with any
-         series in it counts as a TV collection */
+      /* Movie Collections only: leave out any collection with a show in it */
       var sets = items(r[6]);
       var classify = Promise.all(sets.map(function (bs) {
         return get('Users/' + userId + '/Items', { ParentId: bs.Id, IncludeItemTypes: 'Series', Limit: 1, Recursive: false })
           .then(function (x) { return (x && x.TotalRecordCount) > 0; })
           .catch(function () { return false; });
       })).then(function (isTv) {
-        res.tvCollections = sets.filter(function (_, i) { return isTv[i]; }).slice(0, CONFIG.rowSize);
         res.movieCollections = sets.filter(function (_, i) { return !isTv[i]; }).slice(0, CONFIG.rowSize);
       });
 
@@ -464,17 +463,14 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       hasLib('movies') && row(null, data.resumeMovies, { text: 'Continue Watching Movies', href: libraryHash(v, 'movies'),
         emptyText: 'No films on the go. Start one and it will appear here.' }),
       hasLib('music') && row(null, data.listening, { text: 'Continue Listening', href: libraryHash(v, 'music'),
-        emptyText: 'Albums you play will appear here.' }),
-      hasLib('movies') && row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies'),
-        emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
-                   '"Automatically add to collection" in the Movies library settings.' }),
-      hasLib('tvshows') && row(null, data.tvCollections, { text: 'TV Collections', href: libraryHash(v, 'tvshows'),
-        emptyText: 'No TV collections yet. In a show’s ⋮ menu choose "Add to collection".' })
+        emptyText: 'Albums you play will appear here.' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
+
     /* one row per library, NOW-style: "View All / Movies" tile, then the newest
-       titles. Films use portrait posters, shows wide tiles, music square covers. */
-    /* order: films, then shows, then music; films and shows as posters */
+       titles. Order: films, then shows, then music. Films and shows use
+       portrait posters, music square covers. Movie Collections sits straight
+       under the films row. */
     var ORDER = { movies: 0, tvshows: 1, music: 2 };
     (data.libRows || []).slice().sort(function (a, b) {
       return ORDER[a.view.CollectionType] - ORDER[b.view.CollectionType];
@@ -483,6 +479,13 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       var r = row(null, lr.items, { text: lr.view.Name, href: libraryHash(v, type) },
         { size: type === 'movies' || type === 'tvshows' ? 'poster' : null });
       if (r) rows.appendChild(r);
+      if (type === 'movies' && CONFIG.showMovieCollections) {
+        var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies'),
+          emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
+                     '"Automatically add to collection" in the Movies library settings.' },
+          { size: 'poster' });
+        if (c) rows.appendChild(c);
+      }
     });
     root.appendChild(rows);
 

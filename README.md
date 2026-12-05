@@ -18,11 +18,10 @@ each user only sees their own libraries and watch progress.
   you watched last ("Continue Watching … 26 mins left").
 - **Continue Watching TV**, **Next Up**, **Continue Watching Movies** and
   **Continue Listening** (music), each starting with a "View All" tile.
-- **Movie Collections** and **TV Collections** rows (any collection with a
-  show in it counts as TV).
 - Square album tiles for music.
 - **A row for each library** with a "View All" tile: films as portrait
   posters, then shows as posters (one per show), then music as square covers.
+- **Movie Collections** straight under the films row.
 - **Clock** at the right of the top bar.
 - **Theme:** teal-black background, text-only top bar with a bold wordmark,
   near-square tiles with a teal outline, white Play buttons, quieter row titles.
@@ -122,6 +121,7 @@ it, and restart Jellyfin:
 | `rowSize`             | `16`            | Tiles per row                                 |
 | `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
 | `showClock`           | `true`          | Clock at the right of the top bar             |
+| `showMovieCollections`| `true`          | Movie Collections row under the films row     |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
