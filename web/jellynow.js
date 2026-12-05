@@ -77,6 +77,7 @@
 #${ID} .nh-title{font-weight:300;font-size:clamp(2.2rem,4.6vw,4rem);line-height:1.02;letter-spacing:.02em;
   text-transform:uppercase;margin:0 0 .3em 0;color:#fff;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#${ID} .nh-title.is-long{font-size:clamp(1.7rem,3.1vw,2.7rem);}
 #${ID} .nh-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5em;font-size:.88rem;color:rgba(255,255,255,.8);margin-bottom:.55em;}
 #${ID} .nh-badge{border:1px solid rgba(255,255,255,.6);border-radius:2px;padding:0 .3em;font-size:.72rem;line-height:1.35;}
 #${ID} .nh-overview{font-size:.92rem;line-height:1.4;color:rgba(255,255,255,.85);margin:0;
@@ -240,7 +241,8 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     var studio = (item.Studios || [])[0];
     if (studio && studio.Name) info.appendChild(el('span', 'nh-kicker', studio.Name));
     else info.appendChild(el('div'));
-    info.appendChild(el('h2', 'nh-title', item.Name));
+    /* long titles a size smaller, so they fit in two lines rather than being cut */
+    info.appendChild(el('h2', 'nh-title' + ((item.Name || '').length > 26 ? ' is-long' : ''), item.Name));
 
     var meta = el('div', 'nh-meta');
     var bits = [];
