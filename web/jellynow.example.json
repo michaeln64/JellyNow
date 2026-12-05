@@ -1,0 +1,84 @@
+{
+  "_readme": "JellyNow settings. Change any value, save, and restart Jellyfin. Remove a line to use the default. Updates never overwrite this file. Full list: https://github.com/michaeln64/JellyNow#settings",
+  "heroItems": 8,
+  "heroIntervalMs": 9000,
+  "heroTypes": "Movie,Series",
+  "rowSize": 16,
+  "showEmptyRows": true,
+  "showClock": false,
+  "showMovieCollections": true,
+  "replaceLibraryPages": true,
+  "hideFavourites": true,
+  "nowMenu": true,
+  "replaceSearch": true,
+  "replaceDetails": true,
+  "replaceSettings": true,
+  "checkUpdates": true,
+  "searchKeyboard": true,
+  "showContinueRow": false,
+  "showNetworks": true,
+  "networks": [
+    {
+      "name": "Netflix",
+      "match": [
+        "Netflix"
+      ]
+    },
+    {
+      "name": "Apple TV",
+      "match": [
+        "Apple TV",
+        "Apple TV+"
+      ]
+    },
+    {
+      "name": "HBO",
+      "match": [
+        "HBO",
+        "Max",
+        "HBO Max"
+      ]
+    },
+    {
+      "name": "FOX",
+      "match": [
+        "FOX"
+      ]
+    },
+    {
+      "name": "Paramount+",
+      "match": [
+        "Paramount+",
+        "Paramount Network"
+      ]
+    },
+    {
+      "name": "Prime Video",
+      "match": [
+        "Prime Video",
+        "Amazon Prime Video",
+        "Amazon"
+      ]
+    },
+    {
+      "name": "Hulu",
+      "match": [
+        "Hulu"
+      ]
+    },
+    {
+      "name": "CBS",
+      "match": [
+        "CBS"
+      ]
+    },
+    {
+      "name": "Disney+",
+      "match": [
+        "Disney+"
+      ]
+    }
+  ],
+  "replaceJellyfinRows": true,
+  "refreshAfterMs": 60000
+}
