@@ -3788,6 +3788,22 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
       pending = setTimeout(function () { pending = null; runAll(); }, 120);
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('hashchange', runAll);
+    /* react the moment the address changes. A link click fires popstate
+       straight away, but hashchange only after Jellyfin has spent ~0.25 s
+       drawing (and showing) its own page, which is what flashed through.
+       Jellyfin's own code navigates with pushState, which fires neither. */
+    var soon = false;
+    function runSoon() {
+      if (soon) return;
+      soon = true;
+      Promise.resolve().then(function () { soon = false; runAll(); });   // still before the next paint
+    }
+    window.addEventListener('popstate', runSoon);
+    ['pushState', 'replaceState'].forEach(function (k) {
+      var orig = history[k];
+      if (typeof orig !== 'function') return;
+      history[k] = function () { var r = orig.apply(this, arguments); runSoon(); return r; };
+    });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) runAll(); });
     runAll();
   }
