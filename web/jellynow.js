@@ -317,12 +317,19 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       if (!e.isIntersecting) return;
       var t = e.target;
       lazyIO.unobserve(t);
-      if (t.dataset.bg) { t.style.backgroundImage = 'url("' + t.dataset.bg + '")'; delete t.dataset.bg; }
+      if (!t.dataset.bg) return;
+      var url = t.dataset.bg;
+      delete t.dataset.bg;
+      if (t.classList.contains('is-pic')) {            // fade in once the picture is here
+        var im = new Image();
+        im.onload = im.onerror = function () { t.style.backgroundImage = 'url("' + url + '")'; t.classList.add('is-in'); };
+        im.src = url;
+      } else t.style.backgroundImage = 'url("' + url + '")';
     });
   }, { rootMargin: '400px 0px' }) : null;
   function setBg(node, url) {
     if (!url) return;
-    if (!lazyIO) { node.style.backgroundImage = 'url("' + url + '")'; return; }
+    if (!lazyIO) { node.style.backgroundImage = 'url("' + url + '")'; node.classList.add('is-in'); return; }
     node.dataset.bg = url;
     lazyIO.observe(node);
   }
@@ -773,6 +780,12 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-bg{position:absolute;top:0;right:0;width:70%;height:100%;background:#0b1315 center 20%/cover no-repeat;
   transition:opacity .35s ease;}
 #${BID} .nb-bg.is-blur{filter:blur(28px) brightness(.55);transform:scale(1.15);}
+#${BID} .nb-bg.is-new{opacity:0;}
+#${BID}{transition:opacity .22s ease-out;}
+#${BID}.jn-wait{opacity:0;}
+#${BID} .nb-card.is-pic{transition:opacity .25s ease-out;}
+#${BID} .nb-card.is-pic:not(.is-in){opacity:0;}
+@media (prefers-reduced-motion:reduce){#${BID},#${BID} .nb-bg,#${BID} .nb-card.is-pic{transition:none;}}
 #${BID} .nb-bg::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.55) 30%,rgba(11,19,21,0) 60%),
   linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,0) 45%),
@@ -940,6 +953,32 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     return p;
   }
 
+  /* the big picture: the new one fades in over the old once it has downloaded */
+  function browseBackdrop(root, src, blur) {
+    var cur = root.querySelector('.nb-bg:not(.is-old)');
+    if (cur && cur.dataset.src === (src || '')) { browseReveal(root); return; }
+    var tok = B.bgTok = (B.bgTok || 0) + 1;
+    var put = function () {
+      if (tok !== B.bgTok || !root.isConnected) return;
+      var layer = el('div', 'nb-bg is-new' + (blur ? ' is-blur' : ''));
+      layer.dataset.src = src || '';
+      if (src) layer.style.backgroundImage = 'url("' + src + '")';
+      if (cur) cur.parentNode.insertBefore(layer, cur.nextSibling); else root.insertBefore(layer, root.firstChild);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { layer.classList.remove('is-new'); }); });
+      root.querySelectorAll('.nb-bg.is-old').forEach(function (o) { o.remove(); });
+      if (cur) { cur.classList.add('is-old'); setTimeout(function () { cur.remove(); }, 400); }
+      browseReveal(root);
+    };
+    if (!src) { put(); return; }
+    var im = new Image();
+    im.onload = im.onerror = put;
+    im.src = src;
+  }
+  /* the page itself fades in once its first posters and picture are there */
+  function browseReveal(root) {
+    if (root.classList.contains('jn-wait')) requestAnimationFrame(function () { root.classList.remove('jn-wait'); });
+  }
+
   function browseSelect(i) {
     var root = B.el;
     if (!root || !B.items[i]) return;
@@ -952,7 +991,6 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 
     clearTimeout(B.t);
     B.t = setTimeout(function () {
-      var bg = root.querySelector('.nb-bg');
       var src = null, blur = false;
       var show = item.Type === 'Network' ? item.show : null;
       if (show && (show.BackdropImageTags || []).length) {
@@ -970,8 +1008,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       } else {
         src = wideImage(item);
       }
-      bg.style.backgroundImage = src ? 'url("' + src + '")' : 'none';
-      bg.classList.toggle('is-blur', blur);
+      browseBackdrop(root, src, blur);
       var right = root.querySelector('.nb-right');
       var paint = function () {
         if (B.items[B.sel] !== item) return;      // moved on meanwhile
@@ -1000,7 +1037,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   }
 
   function browseCard(item, i, mode) {
-    var a = el('a', 'nb-card');
+    var a = el('a', 'nb-card is-pic');
     a.href = item.Type === 'Network' ? item.href : detailsHash(item);
     a.setAttribute('data-i', i);
     if (item.Type !== 'Network') TYPES[item.Id] = item.Type;
@@ -1027,6 +1064,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     else a.appendChild(el('span', 'nb-name', item.Name));
     var pct = item.UserData && item.UserData.PlayedPercentage;
     if (pct) { var p = el('div', 'nb-prog'); p.style.width = Math.min(100, pct) + '%'; a.appendChild(p); }
+    if (!a.dataset.bg && !a.style.backgroundImage) a.classList.remove('is-pic');   // nothing to wait for
     a.addEventListener('mouseenter', function () { browseSelect(i); });
     a.addEventListener('focus', function () { browseSelect(i); });
     return a;
@@ -1150,6 +1188,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
         if (h) h.textContent = name;
       });
     B.el = browseBuild(target, '');
+    B.el.classList.add('jn-wait');
+    var waiting = B.el;
+    setTimeout(function () { browseReveal(waiting); }, 700);
     document.body.appendChild(B.el);
     document.documentElement.classList.add('nb-on');
     browseLoadMore();
@@ -3699,9 +3740,9 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   transition:opacity .45s ease;}
 #jn-splash.is-done{opacity:0;}
 /* each JellyNow page eases in when it opens (opacity only: the cheapest kind) */
-#now-browse,#now-details,#now-settings,#now-search,#now-login{animation:jn-in .2s ease-out;}
+#now-details,#now-settings,#now-search,#now-login{animation:jn-in .2s ease-out;}
 @keyframes jn-in{from{opacity:0;}to{opacity:1;}}
-@media (prefers-reduced-motion:reduce){#jn-splash{transition:none;}#now-browse,#now-details,#now-settings,#now-search,#now-login{animation:none;}}`;
+@media (prefers-reduced-motion:reduce){#jn-splash{transition:none;}#now-details,#now-settings,#now-search,#now-login{animation:none;}}`;
     document.head.appendChild(st);
     var d = document.createElement('div');
     d.id = 'jn-splash';
