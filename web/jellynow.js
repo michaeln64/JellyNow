@@ -2635,6 +2635,18 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     return root;
   }
 
+  /* Display options that would undo JellyNow (or no longer do anything) */
+  var HIDE_DISPLAY = ['layout', 'theme', 'disableCustomCss', 'dashboardTheme', 'enableItemDetailsBanner', 'libraryPageSize'];
+  function hideDisplayOptions(page) {
+    if (!page || page.id !== 'displayPreferencesPage') return;
+    HIDE_DISPLAY.forEach(function (name) {
+      var input = page.querySelector('input[name="' + name + '"], #' + name + ', #mui-component-select-' + name);
+      var box = input && (input.closest('.MuiFormControl-root') || input.closest('.MuiFormControlLabel-root') ||
+                          input.closest('.selectContainer, .checkboxContainer, .inputContainer'));
+      if (box && box.style.display !== 'none') box.style.display = 'none';
+    });
+  }
+
   /* side mode: highlight the open setting and title Jellyfin's form */
   function settingsSide(side) {
     if (!ST.el) return;
@@ -2652,6 +2664,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       if (on) cur = n;
     });
     var page = document.querySelector('.skinBody .page:not(.hide)');
+    hideDisplayOptions(page);
     var box = page && (page.querySelector('.settingsContainer') || page.querySelector('.padded-left') || page.firstElementChild);
     if (box && cur && !(box.firstElementChild && box.firstElementChild.classList.contains('nst-pagehead') &&
         box.firstElementChild.textContent === cur._item.name)) {
