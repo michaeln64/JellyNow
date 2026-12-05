@@ -38,6 +38,9 @@ each user only sees their own libraries and watch progress.
   the artists themselves, with their picture and name)
   and a "1 of 558" counter, and the selected title's backdrop and details on
   the right (stars, year, running time or seasons, age rating, description).
+- **View All** on Next Up, Movie Collections and Networks opens NOW-style
+  pages too: Next Up and Networks as big wide pictures, Collections as
+  posters with Recently Added / A–Z / Top Rated.
 - **Film and show pages** like NOW: full-screen backdrop, the title's logo,
   stars, year, running time or seasons, genres, age rating and picture/sound
   badges (4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles), description, who's
