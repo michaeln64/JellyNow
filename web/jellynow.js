@@ -452,19 +452,22 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
     var v = data.views;
     var hasLib = function (type) { return v.some(function (x) { return x.CollectionType === type; }); };
     /* the most recently watched part-finished film or episode leads the first row */
-    var onTheGo = data.resumeTv.concat(data.resumeMovies).sort(function (a, b) {
+    var byLastPlayed = function (a, b) {
       var la = (a.UserData && a.UserData.LastPlayedDate) || '', lb = (b.UserData && b.UserData.LastPlayedDate) || '';
       return la < lb ? 1 : la > lb ? -1 : 0;
-    })[0];
+    };
+    var onTheGo = data.resumeTv.concat(data.resumeMovies).sort(byLastPlayed)[0];
+    /* one Continue Watching row: part-watched films and episodes, plus albums
+       you've played, most recent first */
+    var onTheGoAll = data.resumeTv.concat(data.resumeMovies, data.listening)
+      .sort(byLastPlayed).slice(0, CONFIG.rowSize);
     var list = [
       row(['Home', 'New and Trending'], data.latest, null, { size: 'big', feature: onTheGo }),
-      hasLib('tvshows') && row(null, data.resumeTv, { text: 'Continue Watching TV', href: libraryHash(v, 'tvshows'),
-        emptyText: 'No episodes on the go. Start one and it will appear here.' }),
+      row(null, onTheGoAll, { text: 'Continue Watching', href: libraryHash(v, hasLib('movies') ? 'movies' : 'tvshows'),
+        emptyText: 'Nothing on the go. Start a film, an episode or an album and it will appear here.' }),
       hasLib('tvshows') && row(null, data.nextUp, { text: 'Next Up',
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
-        emptyText: 'Watch an episode of a show and the next one will wait here.' }),
-      hasLib('movies') && row(null, data.resumeMovies, { text: 'Continue Watching Movies', href: libraryHash(v, 'movies'),
-        emptyText: 'No films on the go. Start one and it will appear here.' })
+        emptyText: 'Watch an episode of a show and the next one will wait here.' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
 
@@ -477,12 +480,6 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       return ORDER[a.view.CollectionType] - ORDER[b.view.CollectionType];
     }).forEach(function (lr) {
       var type = lr.view.CollectionType;
-      /* Continue Listening sits straight above the music row */
-      if (type === 'music') {
-        var cl = row(null, data.listening, { text: 'Continue Listening', href: libraryHash(v, 'music'),
-          emptyText: 'Albums you play will appear here.' });
-        if (cl) rows.appendChild(cl);
-      }
       var r = row(null, lr.items, { text: lr.view.Name, href: libraryHash(v, type) },
         { size: type === 'movies' || type === 'tvshows' ? 'poster' : null });
       if (r) rows.appendChild(r);
