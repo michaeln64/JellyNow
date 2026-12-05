@@ -2649,6 +2649,13 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
         var help = box.nextElementSibling;               // a description that sits just under it
         if (help && /MuiFormHelperText|fieldDescription|MuiTypography-body2/.test(help.className)) help.style.display = 'none';
       }
+      /* a wrapper left with nothing showing would still leave a gap */
+      var up = box && box.parentElement;
+      while (up && up !== page && up.classList.contains('MuiFormControl-root') &&
+             [].every.call(up.children, function (c) { return c.style.display === 'none' || !c.getClientRects().length; })) {
+        up.style.display = 'none';
+        up = up.parentElement;
+      }
     });
   }
 
