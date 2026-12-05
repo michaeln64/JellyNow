@@ -61,6 +61,8 @@ if [ -f "$SRC/jellynow.js" ]; then
   echo "[jellynow] home screen installed"
 fi
 
+[ -f "$SRC/jellynow-version.json" ] && cp "$SRC/jellynow-version.json" "$WEB/jellynow/jellynow-version.json"
+
 if [ -f "$SRC/jellynow.json" ]; then
   cp "$SRC/jellynow.json" "$WEB/jellynow/jellynow.json"
   echo "[jellynow] your settings (jellynow.json) loaded"

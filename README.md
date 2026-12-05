@@ -54,6 +54,10 @@ each user only sees their own libraries and watch progress.
   the list, restyled to match (they're Jellyfin's own forms, so everything
   saves as before). Dashboard, Metadata Manager and Remote Control open full
   screen. Sign Out asks you to press it twice.
+  **Updates** shows the installed version and checks GitHub for a newer one
+  (at most every 6 hours), lists what's changed, and gives the one-line
+  command to update with a Copy button. A teal dot on the cog means an
+  update is out.
 - **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
   search and film/show pages. Up and down move row by row, left and right
   along a row, Up from the top reaches the menu, OK opens. Back returns to the
@@ -178,6 +182,7 @@ beside it always has the full, current list.
 | `replaceSearch`       | `true`          | NOW-style search page                         |
 | `replaceDetails`      | `true`          | NOW-style film and show pages                 |
 | `replaceSettings`     | `true`          | The cog opens a NOW-style Settings page       |
+| `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `showNetworks`        | `true`          | Networks row under Shows                      |

@@ -13,6 +13,7 @@
   "replaceSearch": true,
   "replaceDetails": true,
   "replaceSettings": true,
+  "checkUpdates": true,
   "searchKeyboard": true,
   "showContinueRow": false,
   "showNetworks": true,

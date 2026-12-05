@@ -34,6 +34,7 @@
     replaceSearch: true,       // NOW-style search page
     replaceDetails: true,      // NOW-style film and show pages (Play uses Jellyfin's own player)
     replaceSettings: true,     // the cog opens a NOW-style Settings page instead of a drop-down
+    checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     showNetworks: true,        // "Networks" row under Shows
@@ -1915,6 +1916,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     controls: 'M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
     dashboard: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
     metadata: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
+    update: 'M21 10.12h-6.78l2.74-2.82c-2.73-2.7-7.15-2.8-9.88-.1a6.875 6.875 0 0 0 0 9.79 7.02 7.02 0 0 0 9.88 0C18.32 15.65 19 14.08 19 12.1h2c0 1.98-.88 4.55-2.64 6.29-3.51 3.48-9.21 3.48-12.72 0-3.5-3.47-3.53-9.11-.02-12.58a8.987 8.987 0 0 1 12.65 0L21 3v7.12zM12.5 8v4.25l3.5 2.08-.72 1.21L11 13V8h1.5z',
     signout: 'M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'
   };
   /* settings shown on the right of the list (the rest open full screen) */
@@ -1944,6 +1946,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       { k: 'dashboard', name: 'Dashboard', href: '#/dashboard', text: 'Users, libraries, transcoding, plugins and scheduled tasks.' },
       { k: 'metadata', name: 'Metadata Manager', href: '#/metadata', text: 'Fix titles, artwork and details for anything in your libraries.' }
     );
+    list.push({ sec: 'JellyNow' }, { k: 'jellynow', name: 'Updates', text: '' });
     list.push({ sec: ' ' }, { k: 'signout', name: 'Sign Out', text: 'Sign out of Jellyfin on this device.', out: true });
     return list;
   }
@@ -1988,6 +1991,33 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
 #${STID} .nst-panel h2{font-size:clamp(1.9rem,3.2vw,2.8rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
   line-height:1.05;margin:0 0 .35em;}
 #${STID} .nst-panel p{font-size:1.05rem;line-height:1.5;color:rgba(255,255,255,.85);margin:0;}
+#${STID} .nst-pill{font-size:.72rem;color:rgba(255,255,255,.5);margin-left:.4em;}
+#${STID} .nst-pill.is-new{color:#fff;background:var(--now-focus,#19a7a3);border-radius:2px;padding:.15em .5em;font-weight:700;}
+#${STID} .nst-status{font-size:1.15rem !important;color:#fff !important;margin:0 0 .6em !important;}
+#${STID} .nst-news{margin:.2em 0 1em;padding-left:1.1em;color:rgba(255,255,255,.8);font-size:.92rem;line-height:1.45;}
+#${STID} .nst-news .nst-more{list-style:none;margin-left:-1.1em;color:rgba(255,255,255,.5);}
+#${STID} .nst-small{font-size:.82rem !important;color:rgba(255,255,255,.55) !important;margin:.8em 0 .4em !important;}
+#${STID} .nst-cmd{display:block;font:.8rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.12);border-radius:2px;padding:.7em .9em;word-break:break-all;user-select:all;color:#e8f6f5;}
+#${STID} .nst-acts{display:flex;gap:.7em;margin-top:1em;}
+#${STID} .nst-btn{height:2.6em;padding:0 1.2em;border:0;border-radius:2px;background:rgba(255,255,255,.14);color:#fff;
+  font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;outline:none;}
+#${STID} .nst-btn:hover{background:rgba(255,255,255,.24);}
+#${STID} .nst-btn.is-main{background:#fff;color:#0b1315;}
+#${STID} .nst-btn:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);}
+/* with a setting open: pointing at another one shows what it is over the form */
+.nst-peek{position:fixed;top:64px;bottom:0;right:0;left:min(42%,560px);z-index:7;pointer-events:none;
+  display:flex;align-items:flex-end;padding:0 6% 14vh 2.2em;box-sizing:border-box;
+  background:linear-gradient(90deg,rgba(11,19,21,.94),rgba(11,19,21,.86));opacity:0;transition:opacity .15s ease;}
+.nst-peek.is-on{opacity:1;}
+.nst-peek .nst-panel{max-width:560px;color:#fff;}
+.nst-peek .nst-big{display:block;width:88px;height:88px;fill:var(--now-focus,#19a7a3);margin-bottom:.7em;}
+.nst-peek .nst-avatar{width:120px;height:120px;border-radius:50%;background:#1b282c center/cover no-repeat;display:flex;
+  align-items:center;justify-content:center;font-size:2.8rem;font-weight:300;color:rgba(255,255,255,.7);margin-bottom:.8em;}
+.nst-peek h2{font-size:clamp(1.9rem,3.2vw,2.8rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;margin:0 0 .35em;}
+.nst-peek p{font-size:1.05rem;line-height:1.5;color:rgba(255,255,255,.85);margin:0 0 .8em;}
+.nst-peek .nst-hint{font-size:.8rem;color:rgba(255,255,255,.5);letter-spacing:.04em;}
+@media (max-width:800px){.nst-peek{display:none;}}
 #${STID} .nst-foot{position:absolute;right:6%;bottom:3.5vh;font-size:.8rem;color:rgba(255,255,255,.4);}
 /* a setting chosen: the list stays on the left, Jellyfin's own form for it
    sits on the right, restyled to match */
@@ -2070,10 +2100,146 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     node.classList.add('is-sel');
     var panel = ST.el.querySelector('.nst-panel');
     panel.innerHTML = '';
+    if (item.k === 'jellynow') { updatePanel(panel); return; }
     if (item.k === 'profile') panel.appendChild(avatar(ST.user));
     else panel.insertAdjacentHTML('beforeend', svgIcon(item.k, 'nst-big'));
     panel.appendChild(el('h2', null, item.name));
     panel.appendChild(el('p', null, item.text));
+  }
+
+  /* pointing at / moving to a choice: on the menu, the right side shows it;
+     with a setting open, its name and what it does show over the form */
+  function preview(it, n) {
+    if (EMBED.test(location.hash)) peek(n.classList.contains('is-sel') ? null : it);
+    else settingsSelect(it, n);
+  }
+  function peek(it) {
+    var p = ST.peek;
+    if (!it) { if (p) p.classList.remove('is-on'); return; }
+    if (!p) { p = ST.peek = el('div', 'nst-peek'); p.appendChild(el('div', 'nst-panel')); }
+    if (!p.isConnected) document.body.appendChild(p);
+    var panel = p.firstChild;
+    panel.innerHTML = '';
+    if (it.k === 'profile') panel.appendChild(avatar(ST.user));
+    else panel.insertAdjacentHTML('beforeend', svgIcon(it.k, 'nst-big'));
+    panel.appendChild(el('h2', null, it.name));
+    var text = it.k === 'jellynow' ? 'See which version you have and whether there’s an update.' : it.text;
+    if (text) panel.appendChild(el('p', null, text));
+    panel.appendChild(el('small', 'nst-hint', it.out ? 'Press twice to sign out' : 'Select to open'));
+    requestAnimationFrame(function () { p.classList.add('is-on'); });
+  }
+
+  /* ---- JellyNow updates: the installed version (written by the installer)
+     against the latest on GitHub; checked at most every 6 hours ---- */
+  var UPD = { p: null };
+  var REPO = 'michaeln64/JellyNow';
+  function updateStatus(force) {
+    if (!CONFIG.checkUpdates) return Promise.resolve({ state: 'off' });
+    if (UPD.p && !force) return UPD.p;
+    UPD.p = fetch(SCRIPT_BASE + 'jellynow-version.json?v=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (mine) {
+        if (!mine || !mine.sha) return { state: 'unknown', mine: mine };
+        var cached = null;
+        try { cached = JSON.parse(localStorage.getItem('jellynow-update') || 'null'); } catch (e) {}
+        if (!force && cached && cached.sha === mine.sha && Date.now() - cached.at < 6 * 3600e3) return cached.res;
+        return fetch('https://api.github.com/repos/' + REPO + '/compare/' + mine.sha + '...main',
+                     { headers: { Accept: 'application/vnd.github+json' } })
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (c) {
+            var files = (c.files || []).map(function (f) { return f.filename; });
+            var matters = files.some(function (f) { return /^(web|init)\/|^install\.sh$/.test(f); });
+            var commits = (c.commits || []).map(function (x) {
+              return { msg: x.commit.message.split('\n')[0], date: x.commit.committer.date };
+            }).filter(function (x) { return !/^README/i.test(x.msg); }).reverse();
+            var last = (c.commits || []).slice(-1)[0];
+            var res = { state: (c.status === 'ahead' || c.status === 'diverged') && matters ? 'update' : 'current',
+                        mine: mine, count: commits.length, commits: commits,
+                        latest: last ? { sha: last.sha, date: last.commit.committer.date } : { sha: mine.sha, date: mine.date } };
+            try { localStorage.setItem('jellynow-update', JSON.stringify({ sha: mine.sha, at: Date.now(), res: res })); } catch (e) {}
+            return res;
+          })
+          .catch(function () { return { state: 'offline', mine: mine }; });
+      });
+    UPD.p.then(updateBadges);
+    return UPD.p;
+  }
+  function updateBadges(u) {
+    var on = u && u.state === 'update';
+    var cog = NAV.el && NAV.el.querySelector('.nn-cog');
+    if (cog) cog.classList.toggle('has-update', !!on);
+    var pill = ST.el && ST.el.querySelector('.nst-item[data-k="jellynow"] .nst-pill');
+    if (pill) {
+      pill.textContent = on ? 'Update' : u && u.state === 'current' ? 'Up to date' : '';
+      pill.classList.toggle('is-new', !!on);
+    }
+  }
+  function shortDate(d) {
+    try { return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; }
+  }
+  function updateCommand(u) {
+    var css = u && u.mine && u.mine.css === false;
+    return 'curl -fsSL https://raw.githubusercontent.com/' + REPO + '/main/install.sh | ' + (css ? 'JELLYNOW_NO_CSS=1 ' : '') + 'bash';
+  }
+  function updatePanel(panel, force) {
+    panel.innerHTML = '';
+    panel.insertAdjacentHTML('beforeend', svgIcon('update', 'nst-big'));
+    panel.appendChild(el('h2', null, 'JellyNow'));
+    var status = el('p', 'nst-status', 'Checking for updates…');
+    panel.appendChild(status);
+    updateStatus(force).then(function (u) {
+      if (!panel.isConnected) return;
+      var mine = u.mine || {};
+      var ver = mine.sha ? 'Installed: ' + mine.sha.slice(0, 7) + (mine.date ? ' · ' + shortDate(mine.date) : '') : '';
+      status.textContent = u.state === 'update' ? 'An update is ready' + (u.count ? ' (' + u.count + (u.count === 1 ? ' change' : ' changes') + ')' : '') + '.'
+        : u.state === 'current' ? 'You’re up to date.'
+        : u.state === 'offline' ? 'Couldn’t reach GitHub to check just now.'
+        : u.state === 'off' ? 'Update checks are off (checkUpdates in jellynow.json).'
+        : 'Can’t tell which version is installed. Run the installer once more and this page will show whether you’re up to date.';
+      if (u.state === 'update' && u.commits && u.commits.length) {
+        var ul = el('ul', 'nst-news');
+        u.commits.slice(0, 6).forEach(function (c) { ul.appendChild(el('li', null, c.msg)); });
+        if (u.commits.length > 6) ul.appendChild(el('li', 'nst-more', 'and ' + (u.commits.length - 6) + ' more'));
+        panel.appendChild(ul);
+      }
+      if (u.state === 'update' || u.state === 'unknown') {
+        panel.appendChild(el('p', 'nst-small', 'To update, run this in your Unraid terminal. Your jellynow.json settings are kept.'));
+        var cmd = el('code', 'nst-cmd', updateCommand(u));
+        panel.appendChild(cmd);
+      }
+      var acts = el('div', 'nst-acts');
+      if (u.state === 'update' || u.state === 'unknown') {
+        var copy = el('button', 'nst-btn is-main', 'Copy command');
+        copy.type = 'button';
+        copy.addEventListener('click', function () {
+          var t = updateCommand(u);
+          (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject())
+            .then(function () { copy.textContent = 'Copied'; })
+            .catch(function () {
+              var r = document.createRange(); r.selectNodeContents(cmd);
+              var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+              copy.textContent = 'Selected: press Ctrl+C';
+            });
+          setTimeout(function () { copy.textContent = 'Copy command'; }, 2500);
+        });
+        acts.appendChild(copy);
+      }
+      var again = el('button', 'nst-btn', 'Check again');
+      again.type = 'button';
+      again.addEventListener('click', function () {
+        try { localStorage.removeItem('jellynow-update'); } catch (e) {}
+        UPD.p = null;
+        updatePanel(panel, true);
+        var b = panel.querySelector('.nst-btn');
+        if (b && (REMOTE.used || isTv())) setTimeout(function () { var x = panel.querySelector('.nst-btn:last-child'); if (x) x.focus(); }, 900);
+      });
+      acts.appendChild(again);
+      panel.appendChild(acts);
+      var foot = [];
+      if (ver) foot.push(ver);
+      if (u.state === 'update' && u.latest) foot.push('Latest: ' + u.latest.sha.slice(0, 7) + ' · ' + shortDate(u.latest.date));
+      if (foot.length) panel.appendChild(el('p', 'nst-small', foot.join('   ·   ')));
+    });
   }
 
   function signOut(node) {
@@ -2130,8 +2296,21 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       });
       n.innerHTML = svgIcon(it.k);
       n.appendChild(el('span', null, it.name));
-      n.addEventListener('mouseenter', function () { if (!EMBED.test(location.hash)) settingsSelect(it, n); });
-      n.addEventListener('focus', function () { if (!EMBED.test(location.hash)) settingsSelect(it, n); });
+      n.dataset.k = it.k;
+      n.addEventListener('mouseenter', function () {
+        clearTimeout(ST.hoverT);
+        ST.hoverT = setTimeout(function () { preview(it, n); }, 110);
+      });
+      n.addEventListener('mouseleave', function () { clearTimeout(ST.hoverT); if (EMBED.test(location.hash)) peek(null); });
+      n.addEventListener('focus', function () { preview(it, n); });
+      n.addEventListener('blur', function () { if (EMBED.test(location.hash)) peek(null); });
+      if (it.k === 'jellynow') {
+        n.appendChild(el('small', 'nst-pill', ''));
+        n.addEventListener('click', function () {
+          if (EMBED.test(location.hash)) { ST.want = 'jellynow'; location.replace('#/mypreferencesmenu'); }
+          else settingsSelect(it, n);
+        });
+      }
       if (it.out) n.addEventListener('click', function () { signOut(n); });
       left.appendChild(n);
       if (!first) first = [it, n];
@@ -2153,8 +2332,10 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
   /* side mode: highlight the open setting and title Jellyfin's form */
   function settingsSide(side) {
     if (!ST.el) return;
+    if (ST.peek) peek(null);
     if (!side) {
-      var sel = ST.el.querySelector('.nst-item.is-sel');
+      var sel = (ST.want && ST.el.querySelector('.nst-item[data-k="' + ST.want + '"]')) || ST.el.querySelector('.nst-item.is-sel');
+      ST.want = null;
       if (sel && sel._item) settingsSelect(sel._item, sel);
       return;
     }
@@ -2180,6 +2361,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     var h = document.documentElement.classList;
     if (!on) {
       if (ST.el && ST.el.isConnected) ST.el.remove();
+      if (ST.peek) ST.peek.remove();
       h.remove('nst-on', 'nst-side');
       return;
     }
@@ -2202,6 +2384,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       ST.user = r[0];
       ST.lastFocus = null;
       settingsBuild(r[0], r[1]);
+      updateStatus(false);
       if (/^#\/mypreferencesmenu/.test(location.hash) || EMBED.test(location.hash)) {
         document.body.appendChild(ST.el);
         restoreFocus(null, ST.el);
@@ -2449,6 +2632,8 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
 #now-nav .nn-links .is-on{color:#fff;}
 #now-nav .nn-links .is-on::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:#fff;}
 #now-nav .nn-links .nn-icon{display:flex;align-items:center;padding:.45em .1em;}
+#now-nav .nn-cog.has-update::before{content:"";position:absolute;top:.2em;right:-.3em;width:8px;height:8px;border-radius:50%;
+  background:var(--now-focus,#19a7a3);box-shadow:0 0 0 2px rgba(11,19,21,.9);}
 #now-nav .nn-links a:focus-visible,#now-nav .nn-links button:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
 @media (max-width:800px){
   #now-nav{display:none;}
@@ -2560,6 +2745,8 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     document.documentElement.classList.add('nn-on');
     navActive();
     parkUserButton();
+    if (CONFIG.checkUpdates && !NAV.checked) { NAV.checked = true; setTimeout(function () { updateStatus(false); }, 4000); }
+    else if (UPD.p && !NAV.el.dataset.badged) { NAV.el.dataset.badged = '1'; UPD.p.then(updateBadges); }
   }
 
   /* clock at the right-hand end of the top bar, e.g. "8:16pm" */
