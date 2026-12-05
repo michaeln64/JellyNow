@@ -1358,7 +1358,8 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   var DID = 'now-details';
   var D = { el: null, id: null, item: null, seq: 0, skip: null, lastFocus: null };
   var TYPES = {};                                   // id -> type, from tiles already shown
-  var TAKE = { Movie: 1, Series: 1, MusicAlbum: 1 };
+  var TAKE = { Movie: 1, Series: 1, Episode: 1, MusicAlbum: 1 };
+  function seriesIdOf(item) { return item.Type === 'Series' ? item.Id : item.SeriesId; }
   var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>';
   var ICON_FILM = '<svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4z"/></svg>';
@@ -1388,6 +1389,10 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   margin:0 0 1.1em;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5));}
 #${DID} .nd-title{font-weight:300;font-size:clamp(2.2rem,4.4vw,3.8rem);line-height:1.02;letter-spacing:.02em;
   text-transform:uppercase;margin:0 0 .3em;}
+#${DID} .nd-eptitle{font-size:clamp(1.2rem,2vw,1.6rem);font-weight:500;margin:-.3em 0 .55em;}
+#${DID} .nd-ep.is-current .nd-epimg{border-color:rgba(255,255,255,.75);}
+#${DID} .nd-ep.is-current .nd-ept b::after{content:"  ·  This episode";font-weight:400;color:rgba(255,255,255,.55);font-size:.8rem;}
+#${DID} a.nd-btn{line-height:2.8em;}
 #${DID} .nd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.55em;font-size:.95rem;color:rgba(255,255,255,.82);margin:0 0 .8em;}
 #${DID} .nd-stars{letter-spacing:.1em;color:#fff;}
 #${DID} .nd-sep{opacity:.45;}
@@ -1571,14 +1576,18 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 
   function detailsInfo(item) {
     var info = el('div', 'nd-info');
-    var logo = (item.ImageTags || {}).Logo;
+    var ep = item.Type === 'Episode';
+    var bigName = ep ? (item.SeriesName || item.Name) : item.Name;
+    var logo = (item.ImageTags || {}).Logo, logoId = item.Id;
+    if (!logo && item.ParentLogoItemId && item.ParentLogoImageTag) { logo = item.ParentLogoImageTag; logoId = item.ParentLogoItemId; }
     if (logo) {
       var lg = el('img', 'nd-logo');
-      lg.src = img(item.Id, 'Logo', logo, 600);
-      lg.alt = item.Name;
-      lg.onerror = function () { lg.replaceWith(el('h1', 'nd-title', item.Name)); };
+      lg.src = img(logoId, 'Logo', logo, 600);
+      lg.alt = bigName;
+      lg.onerror = function () { lg.replaceWith(el('h1', 'nd-title', bigName)); };
       info.appendChild(lg);
-    } else info.appendChild(el('h1', 'nd-title', item.Name));
+    } else info.appendChild(el('h1', 'nd-title', bigName));
+    if (ep) info.appendChild(el('h2', 'nd-eptitle', (epCode(item) ? epCode(item) + '  ·  ' : '') + (item.Name || '')));
 
     var meta = el('div', 'nd-meta'), bits = [];
     var st = stars(item.CommunityRating);
@@ -1675,6 +1684,11 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
         .catch(function () { busy(seen, false); });
     });
     acts.appendChild(seen);
+    if (item.Type === 'Episode' && item.SeriesId) {
+      var show = el('a', 'nd-btn', 'Go to show');
+      show.href = detailsHash({ Id: item.SeriesId });
+      acts.appendChild(show);
+    }
     shareButtons(acts, 'nd-btn nd-round');
   }
 
@@ -1709,7 +1723,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     var track = root.querySelector('.nd-eps');
     if (!track) return;
     var seq = ++D.epSeq;
-    get('Shows/' + item.Id + '/Episodes', { UserId: uid(), SeasonId: seasonId,
+    get('Shows/' + seriesIdOf(item) + '/Episodes', { UserId: uid(), SeasonId: seasonId,
       Fields: 'Overview,PremiereDate', EnableImageTypes: 'Primary', ImageTypeLimit: 1 })
       .then(function (r) {
         if (seq !== D.epSeq) return;
@@ -1718,6 +1732,10 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
         var eps = r.Items || [];
         if (!eps.length) track.appendChild(el('div', 'nd-note', 'No episodes in this season yet.'));
         eps.forEach(function (ep) { track.appendChild(episodeCard(ep)); });
+        if (item.Type === 'Episode') {
+          var me = track.querySelector('.nd-ep[href*="' + item.Id + '"]');
+          if (me) me.classList.add('is-current');
+        }
         if (keepPlace) track.scrollLeft = x;
         else {
           var n = D.next && track.querySelector('.nd-ep[href*="' + D.next.Id + '"]');
@@ -1844,15 +1862,20 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     }, { passive: true });
     if (item.Type === 'MusicAlbum') return albumBuild(item, root);
     var bg = el('div', 'nd-bg');
-    var bt = (item.BackdropImageTags || [])[0];
-    if (bt) bg.style.backgroundImage = 'url("' + img(item.Id, 'Backdrop', bt, screenWidth()) + '")';
+    var bt = (item.BackdropImageTags || [])[0], bid = item.Id, btype = 'Backdrop';
+    if (item.Type === 'Episode') {                  // the show's big picture; the episode still if there isn't one
+      if (item.ParentBackdropItemId && (item.ParentBackdropImageTags || []).length) { bid = item.ParentBackdropItemId; bt = item.ParentBackdropImageTags[0]; }
+      else if (!bt && (item.ImageTags || {}).Primary) { bt = item.ImageTags.Primary; btype = 'Primary'; }
+      D.next = item; D.wantSeason = item.SeasonId || null;
+    }
+    if (bt) bg.style.backgroundImage = 'url("' + img(bid, btype, bt, screenWidth()) + '")';
     root.appendChild(bg);
     var top = el('div', 'nd-top');
     top.appendChild(detailsInfo(item));
     root.appendChild(top);
 
     var rows = el('div', 'nd-rows');
-    if (item.Type === 'Series') {
+    if (item.Type === 'Series' || (item.Type === 'Episode' && item.SeriesId)) {
       var sec = el('section', 'nh-row');
       var head = el('div', 'nh-rowhead');
       head.appendChild(el('span', 'is-on', 'Episodes'));
@@ -1861,7 +1884,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
       sec.appendChild(tabs);
       sec.appendChild(el('div', 'nd-eps'));
       rows.appendChild(sec);
-      get('Shows/' + item.Id + '/Seasons', { UserId: uid(), EnableImages: false }).then(function (r) {
+      get('Shows/' + seriesIdOf(item) + '/Seasons', { UserId: uid(), EnableImages: false }).then(function (r) {
         var seasons = r.Items || [];
         seasons.forEach(function (s) {
           var b = el('button', null, s.Name);
@@ -1892,7 +1915,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     }
     var simSlot = el('div');
     rows.appendChild(simSlot);
-    get('Items/' + item.Id + '/Similar', { UserId: uid(), Limit: CONFIG.rowSize, Fields: FIELDS, EnableImageTypes: IMAGES, ImageTypeLimit: 1 })
+    get('Items/' + (item.Type === 'Episode' && item.SeriesId ? item.SeriesId : item.Id) + '/Similar', { UserId: uid(), Limit: CONFIG.rowSize, Fields: FIELDS, EnableImageTypes: IMAGES, ImageTypeLimit: 1 })
       .then(function (r) {
         var sim = row(['More Like This'], r.Items || [], null, { size: 'poster' });
         if (sim) simSlot.replaceWith(sim);
