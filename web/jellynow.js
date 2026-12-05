@@ -34,6 +34,7 @@
     replaceSearch: true,       // NOW-style search page
     replaceDetails: true,      // NOW-style film and show pages (Play uses Jellyfin's own player)
     replaceSettings: true,     // the cog opens a NOW-style Settings page instead of a drop-down
+    themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
@@ -2959,6 +2960,53 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     document.head.appendChild(s);
   }
 
+  /* admin pages keep Jellyfin's layout; only the colours change: NOW's
+     teal-black instead of grey, teal instead of Jellyfin's blue, square corners */
+  function addAdminStyles() {
+    if (document.getElementById('jn-admin-style')) return;
+    var T = 'var(--now-focus,#19a7a3)', A = 'html.jn-admin ';
+    var css = `
+${A}body,${A}.backgroundContainer,${A}.skinBody,${A}main{background-color:var(--now-bg,#0b1315) !important;}
+${A}header.MuiAppBar-root{background:rgba(11,19,21,.97) !important;box-shadow:none !important;
+  border-bottom:1px solid rgba(255,255,255,.06);}
+${A}.MuiDrawer-paper{background:#0e1a1d !important;background-image:none !important;border-color:rgba(255,255,255,.06) !important;}
+${A}.MuiPaper-root:not(.MuiAppBar-root):not(.MuiDrawer-paper):not(.MuiAlert-root):not(.MuiSnackbarContent-root){
+  background-color:#14242a !important;background-image:none !important;}
+${A}.MuiPaper-rounded,${A}.MuiButton-root,${A}.MuiOutlinedInput-root,${A}.MuiCard-root,${A}.MuiChip-root,
+${A}.MuiAlert-root,${A}.MuiToggleButton-root,${A}.MuiListItemButton-root{border-radius:2px !important;}
+/* teal instead of blue */
+${A}.MuiButton-containedPrimary{background-color:${T} !important;color:#fff !important;}
+${A}.MuiButton-containedPrimary:hover{background-color:#148f8b !important;}
+${A}.MuiButton-outlinedPrimary,${A}.MuiButton-textPrimary,${A}.MuiIconButton-colorPrimary{color:${T} !important;}
+${A}.MuiButton-outlinedPrimary{border-color:rgba(25,167,163,.55) !important;}
+${A}.MuiLink-root,${A}.button-link,${A}a.lnkMediaFolder{color:${T} !important;text-decoration-color:rgba(25,167,163,.4) !important;}
+${A}.MuiListItemButton-root.Mui-selected{background-color:rgba(25,167,163,.2) !important;}
+${A}.MuiListItemButton-root.Mui-selected .MuiListItemIcon-root,${A}.MuiListItemButton-root.Mui-selected .MuiTypography-root{color:#fff !important;}
+${A}.MuiCheckbox-root.Mui-checked,${A}.MuiRadio-root.Mui-checked,${A}.MuiSwitch-switchBase.Mui-checked,
+${A}.MuiSvgIcon-colorPrimary,${A}.MuiCircularProgress-colorPrimary{color:${T} !important;}
+${A}.Mui-checked + .MuiSwitch-track{background-color:${T} !important;opacity:.6 !important;}
+${A}.MuiTabs-indicator,${A}.MuiLinearProgress-barColorPrimary,${A}.MuiChip-colorPrimary,${A}.MuiChip-filledPrimary,
+${A}.MuiAvatar-colorDefault,${A}.MuiSlider-thumb,${A}.MuiSlider-track,${A}.MuiBadge-colorPrimary{background-color:${T} !important;}
+${A}.MuiSlider-track,${A}.MuiSlider-thumb{border-color:${T} !important;}
+${A}.MuiLinearProgress-colorPrimary{background-color:rgba(25,167,163,.25) !important;}
+${A}.MuiTab-root.Mui-selected{color:#fff !important;}
+${A}.Mui-focused .MuiOutlinedInput-notchedOutline{border-color:${T} !important;}
+${A}.MuiInputLabel-root.Mui-focused,${A}.MuiFormLabel-root.Mui-focused{color:${T} !important;}
+${A}.defaultCardBackground{background-color:#1f3236 !important;}
+/* older screens (Metadata Manager, plugin pages) */
+${A}.metadataSidebarIcon.folder,${A}.metadataSidebarIcon{color:${T} !important;}
+${A}.jstree-clicked,${A}.jstree-wholerow-clicked{background:rgba(25,167,163,.25) !important;}
+${A}.jstree-hovered,${A}.jstree-wholerow-hovered{background:rgba(255,255,255,.06) !important;}
+${A}.button-submit,${A}.raised.button-submit{background-color:${T} !important;color:#fff !important;border-radius:2px !important;}
+${A}.emby-checkbox:checked + span + .checkboxOutline{background-color:${T} !important;border-color:${T} !important;}
+${A}.emby-select-withcolor:focus,${A}.emby-input:focus,${A}.emby-textarea:focus{border-color:${T} !important;}
+${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSection .paper{background-color:#14242a !important;}`;
+    var s = document.createElement('style');
+    s.id = 'jn-admin-style';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
   function navLink(href, label, cls, html) {
     var a = el('a', cls || null);
     a.href = href;
@@ -3065,6 +3113,8 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     /* the Dashboard, Metadata Manager and plugin pages have Jellyfin's own
        admin top bar (back arrow, side menu): leave those as they are */
     var admin = /^#\/(dashboard|metadata|configurationpage)(\/|\?|$)/.test(location.hash);
+    document.documentElement.classList.toggle('jn-admin', !!(admin && CONFIG.themeAdmin));
+    if (admin && CONFIG.themeAdmin) addAdminStyles();
     if (!header || !userId || player || admin) {    // signed out, the legacy layout, watching something, or admin
       if (NAV.el) NAV.el.remove();
       document.documentElement.classList.remove('nn-on');
