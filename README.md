@@ -192,6 +192,7 @@ beside it always has the full, current list.
 | `replaceSearch`       | `true`          | NOW-style search page                         |
 | `replaceDetails`      | `true`          | NOW-style film and show pages                 |
 | `replaceSettings`     | `true`          | The cog opens a NOW-style Settings page       |
+| `themeAdmin`          | `true`          | NOW colours (not layout) on the Dashboard and Metadata Manager |
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
