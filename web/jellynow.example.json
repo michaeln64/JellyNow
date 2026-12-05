@@ -13,6 +13,7 @@
   "replaceSearch": true,
   "replaceDetails": true,
   "replaceSettings": true,
+  "settingsBackdrop": false,
   "themeAdmin": true,
   "checkUpdates": true,
   "searchKeyboard": true,
