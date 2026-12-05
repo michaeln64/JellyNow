@@ -464,29 +464,32 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
         emptyText: 'Watch an episode of a show and the next one will wait here.' }),
       hasLib('movies') && row(null, data.resumeMovies, { text: 'Continue Watching Movies', href: libraryHash(v, 'movies'),
-        emptyText: 'No films on the go. Start one and it will appear here.' }),
-      hasLib('music') && row(null, data.listening, { text: 'Continue Listening', href: libraryHash(v, 'music'),
-        emptyText: 'Albums you play will appear here.' })
+        emptyText: 'No films on the go. Start one and it will appear here.' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
 
     /* one row per library, NOW-style: "View All / Movies" tile, then the newest
        titles. Order: films, then shows, then music. Films and shows use
-       portrait posters, music square covers. Movie Collections sits straight
-       under the films row. */
+       portrait posters, music square covers. Movie Collections (small tiles,
+       the same height as the music row) sits straight under the films row. */
     var ORDER = { movies: 0, tvshows: 1, music: 2 };
     (data.libRows || []).slice().sort(function (a, b) {
       return ORDER[a.view.CollectionType] - ORDER[b.view.CollectionType];
     }).forEach(function (lr) {
       var type = lr.view.CollectionType;
+      /* Continue Listening sits straight above the music row */
+      if (type === 'music') {
+        var cl = row(null, data.listening, { text: 'Continue Listening', href: libraryHash(v, 'music'),
+          emptyText: 'Albums you play will appear here.' });
+        if (cl) rows.appendChild(cl);
+      }
       var r = row(null, lr.items, { text: lr.view.Name, href: libraryHash(v, type) },
         { size: type === 'movies' || type === 'tvshows' ? 'poster' : null });
       if (r) rows.appendChild(r);
       if (type === 'movies' && CONFIG.showMovieCollections) {
         var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies'),
           emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
-                     '"Automatically add to collection" in the Movies library settings.' },
-          { size: 'poster' });
+                     '"Automatically add to collection" in the Movies library settings.' });
         if (c) rows.appendChild(c);
       }
     });
