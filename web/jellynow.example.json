@@ -20,6 +20,7 @@
   "themeAdmin": true,
   "checkUpdates": true,
   "searchKeyboard": true,
+  "showMusicRow": false,
   "showContinueRow": false,
   "continueInNextUp": true,
   "nextUpMidway": 3,

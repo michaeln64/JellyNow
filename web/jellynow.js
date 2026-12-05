@@ -41,6 +41,7 @@
     themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
+    showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     continueInNextUp: true,    // Next Up row and page start with part-watched films and episodes (the row skips the one in the first row's card)
     nextUpMidway: 3,           // home Next Up row: at most this many part-watched titles...
@@ -596,7 +597,8 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       var classify = Promise.resolve();
 
       var libs = res.views.filter(function (v) {
-        return v.CollectionType === 'movies' || v.CollectionType === 'tvshows' || v.CollectionType === 'music';
+        return v.CollectionType === 'movies' || v.CollectionType === 'tvshows' ||
+               (v.CollectionType === 'music' && CONFIG.showMusicRow);
       });
       var latestPerLib = Promise.all(libs.map(function (v) {
         /* TV: one tile per show, newest content first (not single episodes or seasons) */

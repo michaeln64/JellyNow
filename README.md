@@ -233,6 +233,7 @@ beside it always has the full, current list.
 | `themeAdmin`          | `true`          | NOW colours (not layout) on the Dashboard and Metadata Manager |
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
+| `showMusicRow`        | `false`         | Music row on the home screen (Music stays in the top menu) |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `continueInNextUp`    | `true`          | Next Up row and page start with what you're part-way through (with time left), then the next episodes |
 | `nextUpMidway`        | `3`             | Home Next Up row: most part-watched titles shown |
