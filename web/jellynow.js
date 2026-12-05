@@ -3000,6 +3000,7 @@ ${A}.jstree-hovered,${A}.jstree-wholerow-hovered{background:rgba(255,255,255,.06
 ${A}.button-submit,${A}.raised.button-submit{background-color:${T} !important;color:#fff !important;border-radius:2px !important;}
 ${A}.emby-checkbox:checked + span + .checkboxOutline{background-color:${T} !important;border-color:${T} !important;}
 ${A}.emby-select-withcolor:focus,${A}.emby-input:focus,${A}.emby-textarea:focus{border-color:${T} !important;}
+${A}main .MuiList-root{background-color:#14242a !important;}
 ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSection .paper{background-color:#14242a !important;}`;
     var s = document.createElement('style');
     s.id = 'jn-admin-style';
