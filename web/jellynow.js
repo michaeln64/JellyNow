@@ -1924,6 +1924,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   function routeOf(h) { return (h || '').split('?')[0]; }
 
   function svgIcon(k, cls) {
+    if (k === 'jellynow') k = 'update';
     return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '><path d="' + SICON[k] + '"/></svg>';
   }
 
@@ -1974,7 +1975,7 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
   color:rgba(255,255,255,.45);margin:1.3em 0 .45em;min-height:.5em;}
 #${STID} .nst-item{display:flex;align-items:center;gap:.95em;padding:.85em 1.1em;margin:0 1.6em 3px 0;border-radius:2px;
   color:#fff;text-decoration:none;background:rgba(27,40,44,.6);outline:none;cursor:pointer;
-  border:0;width:calc(100% - 1.6em);font:inherit;text-align:left;scroll-margin:24px 0;transition:background .12s;}
+  border:0;width:calc(100% - 1.6em);box-sizing:border-box;font:inherit;text-align:left;scroll-margin:24px 0;transition:background .12s;}
 #${STID} .nst-item svg{flex:0 0 auto;width:1.35em;height:1.35em;fill:currentColor;opacity:.8;}
 #${STID} .nst-item span{flex:1;font-size:1rem;}
 #${STID} .nst-item::after{content:"\\203A";font-size:1.4rem;line-height:1;opacity:.35;}
@@ -1984,13 +1985,16 @@ html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;
 #${STID} .nst-item.is-sel:focus-visible{box-shadow:inset 0 0 0 3px var(--now-focus,#19a7a3);}
 #${STID} .nst-item.is-out::after{content:none;}
 #${STID} .nst-item.is-confirm{background:#8c2a2a;}
-#${STID} .nst-right{position:relative;z-index:2;flex:1;display:flex;align-items:flex-end;padding:0 6% 14vh 5%;min-width:0;}
+#${STID} .nst-right{position:relative;z-index:2;flex:1;display:flex;align-items:safe flex-end;padding:1.5em 6% 12vh 5%;min-width:0;
+  overflow-y:auto;scrollbar-width:none;}
+#${STID} .nst-right::-webkit-scrollbar{display:none;}
 #${STID} .nst-panel{max-width:560px;}
 #${STID} .nst-panel .nst-big{display:block;width:88px;height:88px;fill:var(--now-focus,#19a7a3);margin-bottom:.7em;}
 #${STID} .nst-panel .nst-avatar{width:120px;height:120px;font-size:2.8rem;margin-bottom:.8em;}
 #${STID} .nst-panel h2{font-size:clamp(1.9rem,3.2vw,2.8rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
   line-height:1.05;margin:0 0 .35em;}
 #${STID} .nst-panel p{font-size:1.05rem;line-height:1.5;color:rgba(255,255,255,.85);margin:0;}
+#${STID} .nst-panel .nst-big.is-small{width:56px;height:56px;}
 #${STID} .nst-pill{font-size:.72rem;color:rgba(255,255,255,.5);margin-left:.4em;}
 #${STID} .nst-pill.is-new{color:#fff;background:var(--now-focus,#19a7a3);border-radius:2px;padding:.15em .5em;font-weight:700;}
 #${STID} .nst-status{font-size:1.15rem !important;color:#fff !important;margin:0 0 .6em !important;}
@@ -2183,7 +2187,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
   }
   function updatePanel(panel, force) {
     panel.innerHTML = '';
-    panel.insertAdjacentHTML('beforeend', svgIcon('update', 'nst-big'));
+    panel.insertAdjacentHTML('beforeend', svgIcon('update', 'nst-big is-small'));
     panel.appendChild(el('h2', null, 'JellyNow'));
     var status = el('p', 'nst-status', 'Checking for updates…');
     panel.appendChild(status);
@@ -2384,7 +2388,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       ST.user = r[0];
       ST.lastFocus = null;
       settingsBuild(r[0], r[1]);
-      updateStatus(false);
+      updateStatus(false).then(updateBadges);
       if (/^#\/mypreferencesmenu/.test(location.hash) || EMBED.test(location.hash)) {
         document.body.appendChild(ST.el);
         restoreFocus(null, ST.el);
