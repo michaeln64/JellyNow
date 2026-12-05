@@ -1364,6 +1364,8 @@ html.nd-on body,html.nd-wait body{overflow:hidden !important;}
 html.nd-on .skinBody .mainAnimatedPage:not(.hide),html.nd-wait .skinBody .mainAnimatedPage:not(.hide),
 html.nd-on .backdropContainer,html.nd-wait .backdropContainer,
 html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hidden !important;}
+/* top bar turns solid once the page scrolls under it */
+html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !important;}
 #${DID}{position:fixed;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;background:var(--now-bg,#0b1315);color:#fff;
   scrollbar-width:thin;scrollbar-color:#333 transparent;}
 #${DID} .nd-bg{position:absolute;top:0;right:0;width:78%;height:92vh;background:#0b1315 center 20%/cover no-repeat;}
@@ -1373,7 +1375,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 18%);}
 #${DID} .nd-top{position:relative;z-index:2;min-height:80vh;display:flex;align-items:flex-end;
   padding:96px 3.3% 2.4em;box-sizing:border-box;}
-#${DID} .nd-info{width:min(46%,680px);}
+#${DID} .nd-info{width:min(54%,720px);}
 #${DID} .nd-logo{display:block;max-width:min(440px,85%);max-height:160px;object-fit:contain;object-position:left bottom;
   margin:0 0 1.1em;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5));}
 #${DID} .nd-title{font-weight:300;font-size:clamp(2.2rem,4.4vw,3.8rem);line-height:1.02;letter-spacing:.02em;
@@ -1383,12 +1385,12 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
 #${DID} .nd-sep{opacity:.45;}
 #${DID} .nd-badge{border:1px solid rgba(255,255,255,.6);border-radius:2px;padding:0 .3em;font-size:.75rem;line-height:1.35;}
 #${DID} .nd-badge.is-q{background:rgba(255,255,255,.14);border-color:transparent;font-weight:700;}
-#${DID} .nd-overview{font-size:1.02rem;line-height:1.5;color:rgba(255,255,255,.9);margin:0 0 .7em;
+#${DID} .nd-overview{max-width:620px;font-size:1.02rem;line-height:1.5;color:rgba(255,255,255,.9);margin:0 0 .7em;
   display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
 #${DID} .nd-credits{font-size:.88rem;color:rgba(255,255,255,.55);margin:.15em 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${DID} .nd-credits b{font-weight:500;color:rgba(255,255,255,.85);}
 #${DID} .nd-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7em;margin-top:1.4em;}
-#${DID} .nd-btn{display:inline-flex;align-items:center;gap:.55em;height:2.9em;padding:0 1.4em;border:0;border-radius:2px;
+#${DID} .nd-btn{display:inline-flex;align-items:center;gap:.5em;height:2.8em;padding:0 1.15em;white-space:nowrap;border:0;border-radius:2px;
   background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;
   text-decoration:none;outline:none;scroll-margin:96px 0 48px 0;}
 #${DID} .nd-btn:hover{background:rgba(255,255,255,.24);}
@@ -1687,6 +1689,9 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   function detailsBuild(item) {
     var root = el('div');
     root.id = DID;
+    root.addEventListener('scroll', function () {
+      document.documentElement.classList.toggle('nd-scrolled', root.scrollTop > 40);
+    }, { passive: true });
     var bg = el('div', 'nd-bg');
     var bt = (item.BackdropImageTags || [])[0];
     if (bt) bg.style.backgroundImage = 'url("' + img(item.Id, 'Backdrop', bt, screenWidth()) + '")';
@@ -1747,7 +1752,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
 
   function detailsHide() {
     if (D.el && D.el.isConnected) D.el.remove();
-    document.documentElement.classList.remove('nd-on', 'nd-wait');
+    document.documentElement.classList.remove('nd-on', 'nd-wait', 'nd-scrolled');
   }
 
   function detailsCheck() {
@@ -1826,7 +1831,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   function spatialMove(roots, cur, dir) {
     var r = rectOf(cur);
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var best = null, bestScore = Infinity;
+    var best = null, bestScore = Infinity, list = [];
     roots.forEach(function (root) {
       if (!root) return;
       root.querySelectorAll(FOCUSABLE).forEach(function (c) {
@@ -1840,10 +1845,18 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
         if (dir === 'left')  { if (b.right > r.left + 4) return; main = r.left - b.right; side = gapY; }
         if (dir === 'down')  { if (b.top < r.bottom - 4) return; main = b.top - r.bottom; side = gapX; }
         if (dir === 'up')    { if (b.bottom > r.top + 4) return; main = r.top - b.bottom; side = gapX; }
-        var score = main + side * (dir === 'left' || dir === 'right' ? 4 : 1.2);
-        if (score < bestScore) { bestScore = score; best = c; }
+        list.push({ c: c, main: main, side: side });
       });
     });
+    if (!list.length) return null;
+    if (dir === 'up' || dir === 'down') {
+      /* up/down: go to the nearest row, then the closest thing in it */
+      var near = Math.min.apply(null, list.map(function (x) { return x.main; }));
+      list = list.filter(function (x) { return x.main <= near + 48; });
+      list.forEach(function (x) { var sc = x.side * 4 + x.main; if (sc < bestScore) { bestScore = sc; best = x.c; } });
+    } else {
+      list.forEach(function (x) { var sc = x.main + x.side * 4; if (sc < bestScore) { bestScore = sc; best = x.c; } });
+    }
     return best;
   }
 
@@ -1876,6 +1889,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
     if (!area) return null;
     var pick = area === SR.el ? '.ns-key, .ns-input'
              : area === B.el ? '.nb-card'
+             : (typeof D !== 'undefined' && area === D.el) ? '.nd-btn'
              : '.nh-row .nh-tile:not(.nh-empty), .nh-slide.is-active';
     var c = [].slice.call(area.querySelectorAll(pick)).filter(usable)[0];
     return c || [].slice.call(area.querySelectorAll(FOCUSABLE)).filter(usable)[0] || null;
