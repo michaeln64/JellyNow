@@ -429,22 +429,24 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       var groupOf = {};
       var groups = (CONFIG.networks || []).map(function (g, i) {
         (g.match || [g.name]).forEach(function (m) { groupOf[m.toLowerCase()] = i; });
-        return { Type: 'Network', Name: g.name, ChildCount: 0, show: null, ids: {} };
+        return { Type: 'Network', Name: g.name, ChildCount: 0, show: null, names: {} };
       });
       items(r[8]).forEach(function (show) {
         var hit = {};
         (show.Studios || []).forEach(function (st) {
           var i = st && st.Name ? groupOf[st.Name.toLowerCase()] : undefined;
           if (i === undefined) return;
-          groups[i].ids[st.Id] = 1;
+          groups[i].names[st.Name] = 1;
           if (hit[i]) return;
           hit[i] = 1;
           groups[i].ChildCount++;
           if (!groups[i].show) groups[i].show = show;
         });
       });
+      /* filter by studio name: on some servers the same network has several
+         studio ids, and filtering by id misses shows */
       res.networks = groups.filter(function (g) { return g.ChildCount; }).map(function (g) {
-        g.Id = Object.keys(g.ids).join('|');      // several studio ids, pipe-separated for the API
+        g.studios = Object.keys(g.names).join('|');   // pipe-separated names for the API
         return g;
       });
 
@@ -553,7 +555,7 @@ header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-
       if (type === 'tvshows' && CONFIG.showNetworks && (data.networks || []).length) {
         data.networks.forEach(function (n) {
           n.href = '#/tv?topParentId=' + encodeURIComponent(lr.view.Id) + '&collectionType=tvshows' +
-                   '&studioId=' + encodeURIComponent(n.Id) + '&nhname=' + encodeURIComponent(n.Name);
+                   '&studios=' + encodeURIComponent(n.studios) + '&nhname=' + encodeURIComponent(n.Name);
         });
         var nr = row(null, data.networks, { text: 'Networks', href: libraryHash(v, 'tvshows') });
         if (nr) rows.appendChild(nr);
@@ -693,7 +695,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     if (!id || q.get('jn') === '0') return null;
     if (q.get('tab') && q.get('tab') !== '0') return null;   // Jellyfin's own tabs stay as they are
     return { id: id, type: m[1] === 'tv' ? 'tvshows' : m[1],
-             studioId: q.get('studioId') || null, studioName: q.get('nhname') || null };
+             studios: q.get('studios') || null, studioName: q.get('nhname') || null };
   }
 
   function stars(r) {
@@ -796,7 +798,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     B.loading = true;
     var t = B.target, sort = SORTS[B.sort], key = B.key;
     get('Users/' + uid() + '/Items', {
-      ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, StudioIds: t.studioId || undefined,
+      ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, Studios: t.studios || undefined,
       SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
       Fields: 'Overview,Genres,OfficialRating,CommunityRating,ProductionYear,RunTimeTicks,ChildCount,Studios,EndDate,Status,PrimaryImageAspectRatio',
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1
@@ -843,8 +845,8 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     head.appendChild(sorts);
     head.appendChild(el('span', 'nb-count', ''));
     var classic = el('a', 'nb-classic', 'Classic view');
-    classic.href = target.studioId
-      ? '#/list?studioId=' + encodeURIComponent(target.studioId.split('|')[0]) + '&serverId=' + encodeURIComponent(api().serverId())
+    classic.href = target.studios
+      ? '#/tv?topParentId=' + encodeURIComponent(target.id) + '&collectionType=tvshows&jn=0'
       : location.hash + '&jn=0';
     head.appendChild(classic);
     left.appendChild(head);
@@ -860,7 +862,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   }
 
   function browseOpen(target, fresh) {
-    var key = target.id + '|' + (target.studioId || '') + '|' + B.sort;
+    var key = target.id + '|' + (target.studios || '') + '|' + B.sort;
     if (!fresh && B.key === key && B.el) {             // coming back: keep place
       if (!B.el.isConnected) document.body.appendChild(B.el);
       document.documentElement.classList.add('nb-on');
