@@ -13,14 +13,17 @@ each user only sees their own libraries and watch progress.
 - **Banner:** random films and shows from your libraries, with a studio label,
   the title in thin capitals, genre, seasons or running time, year, age rating
   and a two-line description. Changes every 9 seconds; click to open the title.
-- **Home / New and Trending:** your newest films and shows, overlapping the
-  bottom of the banner like NOW.
+- **Home / New and Trending:** big tiles of your newest films and shows,
+  overlapping the bottom of the banner, led by a NOW-style card for whatever
+  you watched last ("Continue Watching … 26 mins left").
 - **Continue Watching TV**, **Next Up**, **Continue Watching Movies** and
   **Continue Listening** (music), each starting with a "View All" tile.
 - **Movie Collections** and **TV Collections** rows (any collection with a
   show in it counts as TV).
 - Square album tiles for music.
-- **Recently added in …** a row for each film, TV and music library.
+- **A row for each library** with a "View All" tile: films as portrait
+  posters, shows as wide tiles (one per show), music as square covers.
+- **Clock** at the right of the top bar.
 - **Theme:** teal-black background, text-only top bar with a bold wordmark,
   near-square tiles with a teal outline, white Play buttons, quieter row titles.
 - Removes the Abyss Spotlight banner if it's installed.
@@ -118,6 +121,7 @@ it, and restart Jellyfin:
 | `heroTypes`           | `Movie,Series`  | What the banner features                      |
 | `rowSize`             | `16`            | Tiles per row                                 |
 | `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
+| `showClock`           | `true`          | Clock at the right of the top bar             |
 | `replaceJellyfinRows` | `true`          | Hide Jellyfin's own home rows (My Media etc.) |
 
 Colours are at the top of `jellynow.css` (`--now-bg`, `--now-focus` and so
