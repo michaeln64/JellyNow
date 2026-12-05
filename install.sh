@@ -97,7 +97,8 @@ if [[ " $MOUNTS " != *" /custom-cont-init.d "* || " $MOUNTS " != *" /custom-web 
   echo "      Container Path /custom-cont-init.d  ->  Host Path $APPDATA/custom-cont-init.d"
   echo "      Container Path /custom-web          ->  Host Path $APPDATA/custom-web"
   echo
-  warn "Then run this installer again, or just restart Jellyfin."
+  warn "Then recreate Jellyfin so it picks up the folders: 'Compose Up' for Compose,"
+  warn "or 'Apply' in the Unraid template. A plain restart isn't enough."
   exit 0
 fi
 
