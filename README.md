@@ -211,6 +211,7 @@ beside it always has the full, current list.
 | `replaceSearch`       | `true`          | NOW-style search page                         |
 | `replaceDetails`      | `true`          | NOW-style film and show pages                 |
 | `replaceSettings`     | `true`          | The cog opens a NOW-style Settings page       |
+| `splash`              | `true`          | Loading screen: big teal JellyNow until the first page is ready |
 | `replaceLogin`        | `true`          | NOW-style sign-in: pick a profile, then a PIN pad |
 | `pinLength`           | `4`             | PIN digits (signs in as soon as they're all typed) |
 | `settingsBackdrop`    | `false`         | Settings page background: plain teal (`false`) or the blurred banner picture (`true`) |
