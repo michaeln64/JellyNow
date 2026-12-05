@@ -34,7 +34,7 @@
     replaceSearch: true,       // NOW-style search page
     replaceDetails: true,      // NOW-style film and show pages (Play uses Jellyfin's own player)
     replaceSettings: true,     // the cog opens a NOW-style Settings page instead of a drop-down
-    splash: true,              // loading screen: big teal JellyNow until the first page is ready, then it fades
+    splash: true,              // loading screen: plain teal until the first page is ready, then it fades
     replaceLogin: true,        // NOW-style sign-in: pick a profile, then type a PIN (the account's password, in digits)
     pinLength: 4,              // PIN digits; signs in as soon as they're all typed
     settingsBackdrop: false,   // Settings page: plain teal background (false) or the blurred banner picture (true)
@@ -3685,9 +3685,9 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     try { return JSON.parse(localStorage.getItem('jellynow-settings') || 'null'); } catch (e) { return null; }
   }
 
-  /* ---- loading screen: a big teal "JellyNow" over everything while the
+  /* ---- loading screen: NOW's teal background over everything while the
      page gets going, so Jellyfin's own look never shows; fades out as soon
-     as the first JellyNow page is ready (one bit of text: no download) ---- */
+     as the first JellyNow page is ready (no picture, no text: costs nothing) ---- */
   var SPLASH = { at: 0 };
   function splashShow() {
     if (!CONFIG.splash || document.getElementById('jn-splash')) return;
@@ -3696,15 +3696,15 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     st.textContent = `
 #jn-splash{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;pointer-events:none;
   background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(25,167,163,.16),rgba(25,167,163,0) 70%),#0b1315;
-  transition:opacity .55s ease;}
-#jn-splash b{font-family:inherit;font-weight:800;font-size:clamp(3.2rem,14vw,12rem);line-height:1;letter-spacing:-.045em;
-  color:#19a7a3;text-shadow:0 0 70px rgba(25,167,163,.35);animation:jn-splash-in .7s ease-out both;}
+  transition:opacity .45s ease;}
 #jn-splash.is-done{opacity:0;}
-@keyframes jn-splash-in{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:scale(1);}}`;
+/* each JellyNow page eases in when it opens (opacity only: the cheapest kind) */
+#now-browse,#now-details,#now-settings,#now-search,#now-login{animation:jn-in .2s ease-out;}
+@keyframes jn-in{from{opacity:0;}to{opacity:1;}}
+@media (prefers-reduced-motion:reduce){#jn-splash{transition:none;}#now-browse,#now-details,#now-settings,#now-search,#now-login{animation:none;}}`;
     document.head.appendChild(st);
     var d = document.createElement('div');
     d.id = 'jn-splash';
-    d.innerHTML = '<b>JellyNow</b>';
     document.body.appendChild(d);
     SPLASH.at = Date.now();
     setTimeout(splashDone, 6000);                    // never stays longer than this
@@ -3715,7 +3715,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     setTimeout(function () {
       d.classList.add('is-done');
       setTimeout(function () { d.remove(); }, 600);
-    }, Math.max(0, 450 - (Date.now() - SPLASH.at)));  // long enough to see, not to wait for
+    }, Math.max(0, 250 - (Date.now() - SPLASH.at)));  // no blink, but never makes you wait
   }
   function splashCheck() {
     if (!document.getElementById('jn-splash')) return;
