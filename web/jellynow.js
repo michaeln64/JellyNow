@@ -636,11 +636,11 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
           n.href = '#/tv?topParentId=' + encodeURIComponent(lr.view.Id) + '&collectionType=tvshows' +
                    '&studios=' + encodeURIComponent(n.studios) + '&nhname=' + encodeURIComponent(n.Name);
         });
-        var nr = row(null, data.networks, { text: 'Networks', href: libraryHash(v, 'tvshows') });
+        var nr = row(null, data.networks, { text: 'Networks', href: libraryHash(v, 'tvshows') + '&jnview=networks' });
         if (nr) rows.appendChild(nr);
       }
       if (type === 'movies' && CONFIG.showMovieCollections) {
-        var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies'),
+        var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies') + '&jnview=collections',
           emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
                      '"Automatically add to collection" in the Movies library settings.' });
         if (c) rows.appendChild(c);
@@ -750,7 +750,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       (a.ProductionYear || 9999) - (b.ProductionYear || 9999) ||
       (a.SortName || a.Name || '').localeCompare(b.SortName || b.Name || '', undefined, { numeric: true });
   }
-  function sortsFor(type) { return type === 'music' ? MUSIC_SORTS : SORTS; }
+  function sortsFor(type, view) { return view === 'nextup' || view === 'networks' ? [] : type === 'music' ? MUSIC_SORTS : SORTS; }
   var LIBTYPE = { movies: 'Movie', tvshows: 'Series', music: 'MusicAlbum' };
 
   function addBrowseStyles() {
@@ -785,6 +785,14 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
   align-content:start;padding:4px 1em 3em 4px;margin-left:-4px;scrollbar-width:thin;scrollbar-color:#333 transparent;}
 #${BID} .nb-grid.is-sq{grid-template-columns:repeat(4,minmax(0,1fr));}
+/* Next Up and Networks: wide pictures, two across, with the name on them */
+#${BID} .nb-grid.is-wide{grid-template-columns:repeat(2,minmax(0,1fr));}
+#${BID} .nb-grid.is-wide .nb-card{padding-top:56.25%;}
+#${BID} .nb-grid.is-wide .nb-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;
+  background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));}
+#${BID} .nb-card .nb-cap{position:absolute;left:.7em;right:.7em;bottom:.55em;z-index:1;line-height:1.25;text-shadow:0 1px 3px #000;}
+#${BID} .nb-card .nb-cap b{display:block;font-size:.9rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#${BID} .nb-card .nb-cap i{display:block;font-style:normal;font-size:.78rem;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 /* height set with padding (aspect-ratio collapses rows in a scrolling grid) */
 #${BID} .nb-card{position:relative;display:block;width:100%;height:0;padding-top:150%;border-radius:2px;overflow:hidden;
   background:#1b282c center/cover no-repeat;outline:none;}
@@ -835,14 +843,19 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   /* which library page is open, if any (and not the classic view) */
   function browseTarget() {
     if (!CONFIG.replaceLibraryPages) return null;
+    if (/^#\/list\?(.*&)?type=nextup(&|$)/i.test(location.hash) && !/[?&]jn=0/.test(location.hash))
+      return { id: 'nextup', type: 'tvshows', view: 'nextup', title: 'Next Up' };
     var m = location.hash.match(/^#\/(movies|tv|music)\?(.*)$/);
     if (!m) return null;
     var q = new URLSearchParams(m[2]);
     var id = q.get('topParentId');
     if (!id || q.get('jn') === '0') return null;
     if (q.get('tab') && q.get('tab') !== '0') return null;   // Jellyfin's own tabs stay as they are
+    var view = q.get('jnview');
     return { id: id, type: m[1] === 'tv' ? 'tvshows' : m[1],
-             studios: q.get('studios') || null, studioName: q.get('nhname') || null };
+             studios: q.get('studios') || null, studioName: q.get('nhname') || null,
+             view: view === 'collections' || view === 'networks' ? view : null,
+             title: view === 'collections' ? 'Movie Collections' : view === 'networks' ? 'Networks' : null };
   }
 
   function stars(r) {
@@ -853,6 +866,21 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 
   function browseInfo(item) {
     var p = el('div', 'nb-info');
+    if (item.Type === 'Episode' || item.Type === 'Network') {
+      var ep = item.Type === 'Episode', sh = item.show;
+      p.appendChild(el('span', 'nb-kicker', ep ? 'Next Up' : 'Network'));
+      p.appendChild(el('h2', 'nb-title', ep ? (item.SeriesName || item.Name) : item.Name));
+      var em = el('div', 'nb-meta');
+      var bits = ep ? [((epCode(item) ? epCode(item) + ' · ' : '') + (item.Name || '')).trim()]
+                    : [item.ChildCount + (item.ChildCount === 1 ? ' show' : ' shows')];
+      if (ep && item.RunTimeTicks) bits.push(runtime(item.RunTimeTicks));
+      if (!ep && sh) bits.push('Newest: ' + sh.Name);
+      bits.forEach(function (b, n) { if (n) em.appendChild(el('span', 'nb-sep', '|')); em.appendChild(el('span', null, b)); });
+      p.appendChild(em);
+      var ov = ep ? item.Overview : sh && sh.Overview;
+      if (ov) p.appendChild(el('p', 'nb-overview', ov));
+      return p;
+    }
     if (item.Type === 'MusicArtist') {
       var face = squareImage(item);
       if (face) { var f = el('img', 'nb-art is-round'); f.src = face; f.alt = ''; p.appendChild(f); }
@@ -920,7 +948,12 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     B.t = setTimeout(function () {
       var bg = root.querySelector('.nb-bg');
       var src = null, blur = false;
-      if (item.Type === 'MusicArtist' && !(item.BackdropImageTags || []).length) {
+      var show = item.Type === 'Network' ? item.show : null;
+      if (show && (show.BackdropImageTags || []).length) {
+        src = img(show.Id, 'Backdrop', show.BackdropImageTags[0], screenWidth());
+      } else if (item.Type === 'Episode' && item.ParentBackdropItemId && (item.ParentBackdropImageTags || []).length) {
+        src = img(item.ParentBackdropItemId, 'Backdrop', item.ParentBackdropImageTags[0], screenWidth());
+      } else if (item.Type === 'MusicArtist' && !(item.BackdropImageTags || []).length) {
         src = squareImage(item); blur = true;
       } else if (item.Type === 'MusicAlbum') {
         if (item.ParentBackdropItemId && (item.ParentBackdropImageTags || []).length)
@@ -960,14 +993,26 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     }, 90);
   }
 
-  function browseCard(item, i, square) {
+  function browseCard(item, i, mode) {
     var a = el('a', 'nb-card');
-    a.href = detailsHash(item);
+    a.href = item.Type === 'Network' ? item.href : detailsHash(item);
     a.setAttribute('data-i', i);
-    TYPES[item.Id] = item.Type;
+    if (item.Type !== 'Network') TYPES[item.Id] = item.Type;
     a.title = item.Name;
-    var src = square ? squareImage(item) : posterImage(item);
-    if (item.Type === 'MusicArtist') {
+    var square = mode === 'sq' || mode === true;
+    var src = mode === 'wide' ? wideImage(item.Type === 'Network' ? item.show : item) : square ? squareImage(item) : posterImage(item);
+    if (mode === 'wide') {
+      if (src) setBg(a, src);
+      var cap = el('span', 'nb-cap');
+      if (item.Type === 'Episode') {
+        cap.appendChild(el('b', null, item.SeriesName || ''));
+        cap.appendChild(el('i', null, ((epCode(item) ? epCode(item) + ' ' : '') + (item.Name || '')).trim()));
+      } else {
+        cap.appendChild(el('b', null, item.Name));
+        if (item.Type === 'Network') cap.appendChild(el('i', null, item.ChildCount + (item.ChildCount === 1 ? ' show' : ' shows')));
+      }
+      a.appendChild(cap);
+    } else if (item.Type === 'MusicArtist') {
       a.classList.add('is-artist');
       if (src) setBg(a, src);
       else a.appendChild(el('span', 'nb-initial', (item.Name || '?').charAt(0).toUpperCase()));
@@ -984,7 +1029,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   function browseLoadMore() {
     if (B.loading || B.done || !B.el) return;
     B.loading = true;
-    var t = B.target, sort = sortsFor(t.type)[B.sort] || SORTS[0], key = B.key;
+    var t = B.target, sort = sortsFor(t.type, t.view)[B.sort] || SORTS[0], key = B.key;
     /* sorted here: fetch the whole list once (just what the grid needs), then
        hand it out 60 at a time like the server would */
     var fetchPage = sort.byArtist
@@ -994,6 +1039,28 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
         }).then(function (r) { B.all = ((r && r.Items) || []).sort(byArtist); return B.all; }))
         .then(function (all) { return { Items: all.slice(B.items.length, B.items.length + 60), TotalRecordCount: all.length }; })
       : null;
+    if (t.view === 'nextup') fetchPage = get('Shows/NextUp', {
+      UserId: uid(), StartIndex: B.items.length, Limit: 60, Fields: 'Overview', EnableTotalRecordCount: true,
+      EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 });
+    else if (t.view === 'collections') fetchPage = get('Users/' + uid() + '/Items', {
+      IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: sort.by, SortOrder: sort.order, StartIndex: B.items.length,
+      Limit: 60, Fields: 'ChildCount', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 });
+    else if (t.view === 'networks') fetchPage = B.items.length ? Promise.resolve({ Items: [], TotalRecordCount: B.total })
+      : Promise.all((CONFIG.networks || []).map(function (g) {
+          var studios = (g.match || [g.name]).join('|');
+          return get('Users/' + uid() + '/Items', { IncludeItemTypes: 'Series', Recursive: true, Studios: studios,
+            SortBy: 'DateLastContentAdded,DateCreated', SortOrder: 'Descending', Limit: 1, Fields: 'Overview',
+            EnableImageTypes: 'Backdrop,Thumb,Logo', ImageTypeLimit: 1, EnableUserData: false })
+            .then(function (x) {
+              return { Type: 'Network', Id: 'net-' + g.name, Name: g.name, _full: true,
+                       ChildCount: (x && x.TotalRecordCount) || 0, show: ((x && x.Items) || [])[0] || null,
+                       href: '#/tv?topParentId=' + encodeURIComponent(t.id) + '&collectionType=tvshows&studios=' +
+                             encodeURIComponent(studios) + '&nhname=' + encodeURIComponent(g.name) };
+            }).catch(function () { return null; });
+        })).then(function (all) {
+          var nets = all.filter(function (n) { return n && n.ChildCount && n.show; });
+          return { Items: nets, TotalRecordCount: nets.length };
+        });
     (fetchPage || get('Users/' + uid() + '/Items', {
       ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, Studios: t.studios || undefined,
       SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
@@ -1004,13 +1071,14 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       var list = (res && res.Items) || [];
       B.total = (res && res.TotalRecordCount) || B.items.length + list.length;
       var grid = B.el.querySelector('.nb-grid');
-      var square = t.type === 'music';
+      var mode = t.view === 'nextup' || t.view === 'networks' ? 'wide' : t.type === 'music' ? 'sq' : null;
       list.forEach(function (item) {
         var i = B.items.length;
+        if (t.view === 'nextup') item._full = true;      // already has its description
         B.items.push(item);
-        grid.appendChild(browseCard(item, i, square));
+        grid.appendChild(browseCard(item, i, mode));
       });
-      if (!B.items.length) grid.appendChild(el('div', 'nb-empty', 'Nothing in this library yet.'));
+      if (!B.items.length) grid.appendChild(el('div', 'nb-empty', t.view === 'nextup' ? 'Nothing up next: start a show and its next episode appears here.' : 'Nothing here yet.'));
       B.done = B.items.length >= B.total || !list.length;
       if (B.sel < 0 && B.items.length) { browseSelect(0); restoreFocus(null, B.el); }
       else B.el.querySelector('.nb-count').textContent = (B.sel + 1) + ' of ' + B.total;
@@ -1029,7 +1097,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     head.appendChild(el('span', 'nb-lib', libName || ''));
     head.appendChild(el('span', 'nb-div'));
     var sorts = el('div', 'nb-sort');
-    sortsFor(target.type).forEach(function (s, n) {
+    sortsFor(target.type, target.view).forEach(function (s, n) {
       var b = el('button', n === B.sort ? 'is-on' : null, s.name);
       b.type = 'button';
       b.addEventListener('click', function () {
@@ -1043,7 +1111,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     head.appendChild(el('span', 'nb-count', ''));
     left.appendChild(head);
 
-    var grid = el('div', 'nb-grid' + (target.type === 'music' ? ' is-sq' : ''));
+    var grid = el('div', 'nb-grid' + (target.view === 'nextup' || target.view === 'networks' ? ' is-wide' : target.type === 'music' ? ' is-sq' : ''));
     grid.addEventListener('scroll', function () {
       if (grid.scrollTop + grid.clientHeight > grid.scrollHeight - 600) browseLoadMore();
     });
@@ -1054,7 +1122,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
   }
 
   function browseOpen(target, fresh) {
-    var key = target.id + '|' + (target.studios || '') + '|' + B.sort;
+    var key = target.id + '|' + (target.studios || '') + '|' + (target.view || '') + '|' + B.sort;
     if (!fresh && B.key === key && B.el) {             // coming back: keep place
       if (!B.el.isConnected) {
         document.body.appendChild(B.el);
@@ -1068,7 +1136,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     if (B.el) B.el.remove();
     B.key = key; B.target = target; B.items = []; B.total = 0; B.done = false; B.sel = -1; B.loading = false; B.all = null;
     var name = '';
-    (target.studioName ? Promise.resolve({ Name: target.studioName }) : get('Users/' + uid() + '/Items/' + target.id))
+    (target.title || target.studioName ? Promise.resolve({ Name: target.title || target.studioName }) : get('Users/' + uid() + '/Items/' + target.id))
       .then(function (v) { name = v && v.Name; })
       .catch(function () {}).then(function () {
         if (B.key !== key) return;
