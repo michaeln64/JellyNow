@@ -950,7 +950,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var css = `
 html.ns-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;}
 html.ns-on body{overflow:hidden !important;}
-html.ns-on header.MuiAppBar-root{background:rgba(11,19,21,.97) !important;}
+html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(11,19,21,.97) !important;}
 #${SID}{position:fixed;inset:0;z-index:5;overflow-y:auto;padding:84px 0 4em 0;box-sizing:border-box;
   background:var(--now-bg,#0b1315);color:#fff;scrollbar-width:thin;scrollbar-color:#333 transparent;}
 #${SID} .ns-bar{display:flex;align-items:center;gap:.8em;margin:0 3.3% 1.6em 3.3%;
