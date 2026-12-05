@@ -58,6 +58,9 @@ each user only sees their own libraries and watch progress.
   the same artist.
 - **Artist pages** too: their photo over their backdrop, album count,
   genres and biography, **Play / Shuffle / Instant Mix**, then their albums.
+- **Collection pages** in the film style: the collection's backdrop (or its
+  newest film's), number of films and the years they span, **Play / Shuffle /
+  Mark watched**, then every film in it as posters, oldest first.
 - **Cast and Watch together (SyncPlay)** sit with the Play buttons on film,
   show and album pages instead of in the top bar.
 - **Settings page** behind the cog, in the same style: your picture and name,
