@@ -64,6 +64,9 @@ each user only sees their own libraries and watch progress.
   the list, restyled to match (they're Jellyfin's own forms, so everything
   saves as before). Dashboard, Metadata Manager and Remote Control open full
   screen. Sign Out asks you to press it twice.
+  On Display, the options that would undo JellyNow (Display mode, Theme,
+  Disable server-provided custom CSS, Server Dashboard theme) are hidden,
+  along with two that no longer do anything (Details Banner, Library page size).
   **Updates** shows the installed version and checks GitHub for a newer one
   (at most once an hour), lists what's changed, and gives the one-line
   command to update with a Copy button. A teal dot on the cog means an
@@ -192,6 +195,7 @@ beside it always has the full, current list.
 | `replaceSearch`       | `true`          | NOW-style search page                         |
 | `replaceDetails`      | `true`          | NOW-style film and show pages                 |
 | `replaceSettings`     | `true`          | The cog opens a NOW-style Settings page       |
+| `settingsBackdrop`    | `false`         | Settings page background: plain teal (`false`) or the blurred banner picture (`true`) |
 | `themeAdmin`          | `true`          | NOW colours (not layout) on the Dashboard and Metadata Manager |
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
