@@ -47,6 +47,11 @@ each user only sees their own libraries and watch progress.
   Playback uses Jellyfin's own player, so nothing about playing changes.
   People, episodes and albums keep Jellyfin's page; "Classic view" opens
   Jellyfin's page for any title.
+- **Settings page** behind the cog, in the same style: your picture and name,
+  then Profile, Quick Connect, Remote Control, Playback, Subtitles, Display,
+  Home, Controls, and for admins Dashboard and Metadata Manager, each with a
+  short description. Sign Out asks you to press it twice. Each one opens
+  Jellyfin's own screen for it.
 - **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
   search and film/show pages. Up and down move row by row, left and right
   along a row, Up from the top reaches the menu, OK opens. Back returns to the
@@ -170,6 +175,7 @@ beside it always has the full, current list.
 | `nowMenu`             | `true`          | NOW-style top menu (search, Home, libraries, cog) |
 | `replaceSearch`       | `true`          | NOW-style search page                         |
 | `replaceDetails`      | `true`          | NOW-style film and show pages                 |
+| `replaceSettings`     | `true`          | The cog opens a NOW-style Settings page       |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `showNetworks`        | `true`          | Networks row under Shows                      |

@@ -33,6 +33,7 @@
     nowMenu: true,             // NOW-style top menu: logo, search, Home, libraries, settings cog
     replaceSearch: true,       // NOW-style search page
     replaceDetails: true,      // NOW-style film and show pages (Play uses Jellyfin's own player)
+    replaceSettings: true,     // the cog opens a NOW-style Settings page instead of a drop-down
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     showNetworks: true,        // "Networks" row under Shows
@@ -1898,6 +1899,227 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   }
 
   /* ------------------------------------------------------------------ */
+  /* NOW-style Settings page (the cog). Each choice opens Jellyfin's    */
+  /* own settings screen for it, so nothing about settings changes.     */
+  /* ------------------------------------------------------------------ */
+  var STID = 'now-settings';
+  var ST = { el: null, user: null, lastFocus: null, loading: false, outT: null };
+  var SICON = {
+    profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',
+    quick: 'M4 6h18V4H4c-1.1 0-2 .9-2 2v11H0v3h14v-3H4V6zm19 2h-6c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V9c0-.55-.45-1-1-1zm-1 9h-4v-7h4v7z',
+    remote: 'M15 9H9c-.55 0-1 .45-1 1v12c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V10c0-.55-.45-1-1-1zm-3 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM7.05 6.05l1.41 1.41a5 5 0 0 1 7.08 0l1.41-1.41a7 7 0 0 0-9.9 0zM12 1C8.96 1 6.21 2.23 4.22 4.22l1.41 1.41a9 9 0 0 1 12.73 0l1.41-1.41A10.96 10.96 0 0 0 12 1z',
+    display: 'M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z',
+    home: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z',
+    playback: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 14.5v-9l6 4.5-6 4.5z',
+    subtitles: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z',
+    controls: 'M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
+    dashboard: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
+    metadata: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
+    signout: 'M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'
+  };
+  function svgIcon(k, cls) {
+    return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '><path d="' + SICON[k] + '"/></svg>';
+  }
+
+  function settingsList(admin) {
+    var q = '?userId=' + encodeURIComponent(uid());
+    var list = [
+      { sec: 'Your account' },
+      { k: 'profile', name: 'Profile', href: '#/userprofile' + q, text: 'Your name, picture and password.' },
+      { k: 'quick', name: 'Quick Connect', href: '#/quickconnect' + q, text: 'Sign in on a TV or phone by typing a short code here, instead of your password there.' },
+      { k: 'remote', name: 'Remote Control', href: '#/queue', text: 'Control what’s playing on another device signed in to this server.' },
+      { sec: 'Watching' },
+      { k: 'playback', name: 'Playback', href: '#/mypreferencesplayback' + q, text: 'Picture quality at home and away, audio language, the next-episode countdown, and skipping intros.' },
+      { k: 'subtitles', name: 'Subtitles', href: '#/mypreferencessubtitles' + q, text: 'Subtitle language, when they appear, and their size and style.' },
+      { k: 'display', name: 'Display', href: '#/mypreferencesdisplay' + q, text: 'Language, date format, screensaver, backdrops and theme songs.' },
+      { k: 'home', name: 'Home', href: '#/mypreferenceshome' + q, text: 'Jellyfin’s own home screen sections. The NOW home screen has its own rows, set in jellynow.json.' },
+      { k: 'controls', name: 'Controls', href: '#/mypreferencescontrols' + q, text: 'Keyboard and remote shortcuts.' }
+    ];
+    if (admin) list.push(
+      { sec: 'Server' },
+      { k: 'dashboard', name: 'Dashboard', href: '#/dashboard', text: 'Users, libraries, transcoding, plugins and scheduled tasks.' },
+      { k: 'metadata', name: 'Metadata Manager', href: '#/metadata', text: 'Fix titles, artwork and details for anything in your libraries.' }
+    );
+    list.push({ sec: ' ' }, { k: 'signout', name: 'Sign Out', text: 'Sign out of Jellyfin on this device.', out: true });
+    return list;
+  }
+
+  function addSettingsStyles() {
+    if (document.getElementById(STID + '-style')) return;
+    var css = `
+html.nst-on body{overflow:hidden !important;}
+html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;}
+#${STID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:64px;box-sizing:border-box;
+  background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
+#${STID} .nst-bg{position:absolute;inset:-60px;background:#0b1315 center/cover no-repeat;
+  filter:blur(40px) brightness(.32) saturate(1.2);opacity:0;transition:opacity .6s ease;}
+#${STID} .nst-bg.is-on{opacity:1;}
+#${STID} .nst-left{position:relative;z-index:2;width:min(42%,560px);padding:.6em 0 3em 3.3%;box-sizing:border-box;
+  overflow-y:auto;scrollbar-width:none;}
+#${STID} .nst-left::-webkit-scrollbar{display:none;}
+#${STID} .nst-h{font-size:clamp(1.8rem,3vw,2.4rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;margin:.3em 0 .7em;}
+#${STID} .nst-user{display:flex;align-items:center;gap:1em;margin:0 0 .6em;}
+#${STID} .nst-avatar{flex:0 0 auto;width:60px;height:60px;border-radius:50%;background:#1b282c center/cover no-repeat;
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:300;color:rgba(255,255,255,.7);}
+#${STID} .nst-user b{display:block;font-size:1.15rem;font-weight:600;}
+#${STID} .nst-user small{font-size:.85rem;color:rgba(255,255,255,.55);}
+#${STID} .nst-sec{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);margin:1.3em 0 .45em;min-height:.5em;}
+#${STID} .nst-item{display:flex;align-items:center;gap:.95em;padding:.85em 1.1em;margin:0 1.6em 3px 0;border-radius:2px;
+  color:#fff;text-decoration:none;background:rgba(27,40,44,.6);outline:none;cursor:pointer;
+  border:0;width:calc(100% - 1.6em);font:inherit;text-align:left;scroll-margin:24px 0;transition:background .12s;}
+#${STID} .nst-item svg{flex:0 0 auto;width:1.35em;height:1.35em;fill:currentColor;opacity:.8;}
+#${STID} .nst-item span{flex:1;font-size:1rem;}
+#${STID} .nst-item::after{content:"\\203A";font-size:1.4rem;line-height:1;opacity:.35;}
+#${STID} .nst-item:hover,#${STID} .nst-item.is-sel{background:rgba(255,255,255,.13);}
+#${STID} .nst-item:focus-visible{box-shadow:inset 0 0 0 3px var(--now-focus,#19a7a3);}
+#${STID} .nst-item.is-sel{box-shadow:inset 3px 0 0 var(--now-focus,#19a7a3);}
+#${STID} .nst-item.is-sel:focus-visible{box-shadow:inset 0 0 0 3px var(--now-focus,#19a7a3);}
+#${STID} .nst-item.is-out::after{content:none;}
+#${STID} .nst-item.is-confirm{background:#8c2a2a;}
+#${STID} .nst-right{position:relative;z-index:2;flex:1;display:flex;align-items:flex-end;padding:0 6% 14vh 5%;min-width:0;}
+#${STID} .nst-panel{max-width:560px;}
+#${STID} .nst-panel .nst-big{display:block;width:88px;height:88px;fill:var(--now-focus,#19a7a3);margin-bottom:.7em;}
+#${STID} .nst-panel .nst-avatar{width:120px;height:120px;font-size:2.8rem;margin-bottom:.8em;}
+#${STID} .nst-panel h2{font-size:clamp(1.9rem,3.2vw,2.8rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
+  line-height:1.05;margin:0 0 .35em;}
+#${STID} .nst-panel p{font-size:1.05rem;line-height:1.5;color:rgba(255,255,255,.85);margin:0;}
+#${STID} .nst-foot{position:absolute;right:6%;bottom:3.5vh;font-size:.8rem;color:rgba(255,255,255,.4);}
+@media (max-width:800px){
+  #${STID} .nst-left{width:100%;padding-right:3.3%;}
+  #${STID} .nst-item{margin-right:0;width:100%;}
+  #${STID} .nst-right{display:none;}
+}`;
+    var s = document.createElement('style');
+    s.id = STID + '-style';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  function avatar(user, cls) {
+    var a = el('span', cls || 'nst-avatar');
+    if (user && user.PrimaryImageTag) {
+      a.style.backgroundImage = 'url("' + api().getUrl('Users/' + user.Id + '/Images/Primary',
+        { tag: user.PrimaryImageTag, maxWidth: 240, quality: 90 }) + '")';
+    } else a.textContent = ((user && user.Name) || '?').charAt(0).toUpperCase();
+    return a;
+  }
+
+  function settingsSelect(item, node) {
+    if (!ST.el) return;
+    ST.el.querySelectorAll('.nst-item.is-sel').forEach(function (n) { n.classList.remove('is-sel'); });
+    node.classList.add('is-sel');
+    var panel = ST.el.querySelector('.nst-panel');
+    panel.innerHTML = '';
+    if (item.k === 'profile') panel.appendChild(avatar(ST.user));
+    else panel.insertAdjacentHTML('beforeend', svgIcon(item.k, 'nst-big'));
+    panel.appendChild(el('h2', null, item.name));
+    panel.appendChild(el('p', null, item.text));
+  }
+
+  function signOut(node) {
+    if (!node.classList.contains('is-confirm')) {        // ask once: easy to press by mistake on a remote
+      node.classList.add('is-confirm');
+      node.querySelector('span').textContent = 'Press again to sign out';
+      clearTimeout(ST.outT);
+      ST.outT = setTimeout(function () {
+        node.classList.remove('is-confirm');
+        node.querySelector('span').textContent = 'Sign Out';
+      }, 4000);
+      return;
+    }
+    var b = document.querySelector('.userPreferencesPage:not(.hide) .btnLogout');
+    if (b) b.click();
+    else if (api().logout) api().logout().then(function () { location.hash = '#/login'; location.reload(); });
+  }
+
+  function settingsBuild(user, info) {
+    var root = el('div');
+    root.id = STID;
+    var bg = el('div', 'nst-bg');
+    var h = S.data && S.data.hero && S.data.hero[S.heroIndex || 0];
+    var bt = h && (h.BackdropImageTags || [])[0];
+    if (bt) {
+      var im = new Image();
+      im.onload = function () { bg.style.backgroundImage = 'url("' + im.src + '")'; bg.classList.add('is-on'); };
+      im.src = img(h.Id, 'Backdrop', bt, 960);
+    }
+    root.appendChild(bg);
+
+    var left = el('div', 'nst-left');
+    left.appendChild(el('h1', 'nst-h', 'Settings'));
+    var who = el('div', 'nst-user');
+    who.appendChild(avatar(user));
+    var names = el('div');
+    names.appendChild(el('b', null, user.Name));
+    names.appendChild(el('small', null, 'Signed in to ' + ((info && info.ServerName) || NAV.name || 'Jellyfin')));
+    who.appendChild(names);
+    left.appendChild(who);
+
+    var first = null;
+    settingsList(user.Policy && user.Policy.IsAdministrator).forEach(function (it) {
+      if (it.sec) { left.appendChild(el('div', 'nst-sec', it.sec.trim())); return; }
+      var n = it.href ? el('a', 'nst-item') : el('button', 'nst-item' + (it.out ? ' is-out' : ''));
+      if (it.href) n.href = it.href; else n.type = 'button';
+      n.innerHTML = svgIcon(it.k);
+      n.appendChild(el('span', null, it.name));
+      n.addEventListener('mouseenter', function () { settingsSelect(it, n); });
+      n.addEventListener('focus', function () { settingsSelect(it, n); });
+      if (it.out) n.addEventListener('click', function () { signOut(n); });
+      left.appendChild(n);
+      if (!first) first = [it, n];
+    });
+    root.appendChild(left);
+
+    var right = el('div', 'nst-right');
+    right.appendChild(el('div', 'nst-panel'));
+    root.appendChild(right);
+    var foot = [];
+    if (info && info.Version) foot.push('Jellyfin ' + info.Version);
+    foot.push('JellyNow');
+    root.appendChild(el('div', 'nst-foot', foot.join(' · ')));
+    ST.el = root;
+    if (first) settingsSelect(first[0], first[1]);
+    return root;
+  }
+
+  function settingsCheck() {
+    var on = CONFIG.replaceSettings && /^#\/mypreferencesmenu/.test(location.hash) && uid();
+    var h = document.documentElement.classList;
+    if (!on) {
+      if (ST.el && ST.el.isConnected) ST.el.remove();
+      h.remove('nst-on');
+      return;
+    }
+    addSettingsStyles();
+    h.add('nst-on');                                // Jellyfin's list stays hidden underneath
+    if (ST.el && ST.user && ST.user.Id === uid()) {
+      if (!ST.el.isConnected) { document.body.appendChild(ST.el); restoreFocus(ST.lastFocus, ST.el); }
+      return;
+    }
+    if (ST.loading) return;
+    ST.loading = true;
+    Promise.all([
+      get('Users/' + uid()),
+      api().getPublicSystemInfo().catch(function () { return null; })
+    ]).then(function (r) {
+      ST.loading = false;
+      if (ST.el) ST.el.remove();
+      ST.user = r[0];
+      ST.lastFocus = null;
+      settingsBuild(r[0], r[1]);
+      if (/^#\/mypreferencesmenu/.test(location.hash)) {
+        document.body.appendChild(ST.el);
+        restoreFocus(null, ST.el);
+      }
+    }).catch(function (e) {
+      ST.loading = false;
+      console.warn('[now-settings]', e);
+      h.remove('nst-on');                           // fall back to Jellyfin's own list
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* remote control / arrow keys on every NOW page                      */
   /* ------------------------------------------------------------------ */
   var REMOTE = { used: false };
@@ -1961,7 +2183,8 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   /* the last thing selected on a page (to come back to from the menu) */
   function lastIn(area) {
     return area === B.el ? B.lastFocus : area === S.root ? S.lastFocus
-         : (typeof D !== 'undefined' && area === D.el) ? D.lastFocus : (area === SR.el ? SR.lastFocus : null);
+         : (typeof D !== 'undefined' && area === D.el) ? D.lastFocus
+         : (typeof ST !== 'undefined' && area === ST.el) ? ST.lastFocus : (area === SR.el ? SR.lastFocus : null);
   }
 
   /* the NOW page on screen right now, if any */
@@ -1969,6 +2192,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     var h = document.documentElement.classList;
     if (h.contains('ns-on')) return SR.el;
     if (typeof D !== 'undefined' && h.contains('nd-on')) return D.el;
+    if (typeof ST !== 'undefined' && h.contains('nst-on')) return ST.el;
     if (h.contains('nb-on')) return B.el;
     if (S.root && S.root.isConnected) return S.root;
     return null;
@@ -1979,6 +2203,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     var pick = area === SR.el ? '.ns-key, .ns-input'
              : area === B.el ? '.nb-card'
              : (typeof D !== 'undefined' && area === D.el) ? '.nd-btn'
+             : (typeof ST !== 'undefined' && area === ST.el) ? '.nst-item'
              : '.nh-row .nh-tile:not(.nh-empty), .nh-slide.is-active';
     var c = [].slice.call(area.querySelectorAll(pick)).filter(usable)[0];
     return c || [].slice.call(area.querySelectorAll(FOCUSABLE)).filter(usable)[0] || null;
@@ -2031,6 +2256,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     if (B.el && B.el.contains(t)) B.lastFocus = t;
     if (SR.el && SR.el.contains(t)) SR.lastFocus = t;
     if (typeof D !== 'undefined' && D.el && D.el.contains(t)) D.lastFocus = t;
+    if (typeof ST !== 'undefined' && ST.el && ST.el.contains(t)) ST.lastFocus = t;
   }
   function restoreFocus(last, area) {
     if (!REMOTE.used && !isTv()) return;
@@ -2147,6 +2373,7 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
     st.setProperty('--nn-cog-h', r.height + 'px');
   }
   function openUserMenu() {
+    if (CONFIG.replaceSettings) { location.hash = '#/mypreferencesmenu'; return; }
     parkUserButton();
     var btn = document.querySelector('header.MuiAppBar-root button[aria-label="User Menu"]');
     if (btn) btn.click();
@@ -2248,6 +2475,7 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
   function runAll() {
     check(); placeClock(); placeNav(); browseCheck(); searchCheck();
     if (typeof detailsCheck === 'function') detailsCheck();
+    if (typeof settingsCheck === 'function') settingsCheck();
   }
 
   function start() {

@@ -12,6 +12,7 @@
   "nowMenu": true,
   "replaceSearch": true,
   "replaceDetails": true,
+  "replaceSettings": true,
   "searchKeyboard": true,
   "showContinueRow": false,
   "showNetworks": true,
