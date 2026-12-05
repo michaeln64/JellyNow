@@ -34,6 +34,8 @@
     replaceSearch: true,       // NOW-style search page
     replaceDetails: true,      // NOW-style film and show pages (Play uses Jellyfin's own player)
     replaceSettings: true,     // the cog opens a NOW-style Settings page instead of a drop-down
+    replaceLogin: true,        // NOW-style sign-in: pick a profile, then type a PIN (the account's password, in digits)
+    pinLength: 4,              // PIN digits; signs in as soon as they're all typed
     settingsBackdrop: false,   // Settings page: plain teal background (false) or the blurred banner picture (true)
     themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
@@ -2741,6 +2743,308 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
   }
 
   /* ------------------------------------------------------------------ */
+  /* NOW-style sign-in: "Who's watching?", then a PIN pad.             */
+  /* The PIN is the account's own Jellyfin password (set to digits).   */
+  /* Signing in goes through Jellyfin's own sign-in form, hidden.      */
+  /* ------------------------------------------------------------------ */
+  var LID = 'now-login';
+  var L = { el: null, users: null, user: null, pin: '', busy: false, server: '', watch: null };
+
+  function jfLoginPage() { return document.querySelector('#loginPage:not(.hide)'); }
+
+  function addLoginStyles() {
+    if (document.getElementById(LID + '-style')) return;
+    var css = `
+html.nl-on body{overflow:hidden !important;}
+html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{visibility:hidden !important;}
+#${LID}{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:80px 4% 40px;box-sizing:border-box;overflow:auto;color:#fff;
+  background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(25,167,163,.17),rgba(25,167,163,0) 70%),var(--now-bg,#0b1315);}
+#${LID} .nl-logo{position:absolute;top:18px;left:3.3%;font-weight:800;font-size:1.6rem;letter-spacing:-.02em;}
+#${LID} .nl-h{font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
+  margin:0 0 1.3em;text-align:center;}
+#${LID} .nl-users{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(1.4em,3.4vw,3em);max-width:1100px;}
+#${LID} .nl-user{display:flex;flex-direction:column;align-items:center;gap:.75em;background:none;border:0;padding:0;
+  color:rgba(255,255,255,.7);font:inherit;cursor:pointer;outline:none;}
+#${LID} .nl-face{width:clamp(110px,11vw,160px);aspect-ratio:1/1;border-radius:50%;background:#1b282c center/cover no-repeat;
+  display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:300;color:rgba(255,255,255,.55);
+  border:3px solid transparent;box-sizing:border-box;transition:transform .12s,border-color .12s;}
+#${LID} .nl-user:hover,#${LID} .nl-user:focus-visible{color:#fff;}
+#${LID} .nl-user:hover .nl-face,#${LID} .nl-user:focus-visible .nl-face{border-color:var(--now-focus,#19a7a3);transform:scale(1.05);}
+#${LID} .nl-user span{font-size:1.08rem;}
+#${LID} .nl-other .nl-face{background:rgba(255,255,255,.07);font-size:3.4rem;}
+#${LID} .nl-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.6em 1.8em;margin-top:3em;}
+#${LID} .nl-link{background:none;border:0;border-bottom:2px solid transparent;color:rgba(255,255,255,.55);font:inherit;
+  font-size:.92rem;cursor:pointer;outline:none;padding:.35em 0;}
+#${LID} .nl-link:hover,#${LID} .nl-link:focus-visible{color:#fff;border-bottom-color:var(--now-focus,#19a7a3);}
+/* PIN */
+#${LID} .nl-pin{display:flex;flex-direction:column;align-items:center;}
+#${LID} .nl-pin .nl-face{width:96px;margin-bottom:.7em;}
+#${LID} .nl-who{font-size:1.35rem;font-weight:500;}
+#${LID} .nl-ask{color:rgba(255,255,255,.6);margin:.25em 0 1.4em;}
+#${LID} .nl-dots{display:flex;gap:14px;margin-bottom:.9em;}
+#${LID} .nl-dot{width:48px;height:58px;border-radius:2px;background:rgba(27,40,44,.85);border:2px solid rgba(255,255,255,.12);
+  display:flex;align-items:center;justify-content:center;box-sizing:border-box;}
+#${LID} .nl-dot.is-on::after{content:"";width:13px;height:13px;border-radius:50%;background:#fff;}
+#${LID} .nl-dot.is-next{border-color:var(--now-focus,#19a7a3);}
+#${LID} .nl-err{min-height:1.4em;color:#ff8a80;font-size:.92rem;margin:0 0 .9em;text-align:center;max-width:420px;}
+#${LID} .nl-pin.is-wrong .nl-dots{animation:nl-shake .4s;}
+@keyframes nl-shake{20%,60%{transform:translateX(-10px);}40%,80%{transform:translateX(10px);}}
+#${LID} .nl-keys{display:grid;grid-template-columns:repeat(3,80px);gap:10px;}
+#${LID} .nl-key{height:62px;border:0;border-radius:2px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:1.55rem;
+  font-weight:300;cursor:pointer;outline:none;}
+#${LID} .nl-key:hover{background:rgba(255,255,255,.18);}
+#${LID} .nl-key:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);background:rgba(255,255,255,.18);}
+#${LID} .nl-key.is-small{font-size:.85rem;font-weight:600;}
+#${LID} .nl-key.is-ok{background:#fff;color:#0b1315;}
+#${LID} .nl-busy .nl-keys,#${LID} .nl-busy .nl-form{opacity:.5;pointer-events:none;}
+/* password form (other user / use password instead) */
+#${LID} .nl-form{display:flex;flex-direction:column;gap:.8em;width:min(360px,90vw);}
+#${LID} .nl-input{height:3em;padding:0 1em;border-radius:2px;border:1px solid rgba(255,255,255,.15);background:rgba(27,40,44,.85);
+  color:#fff;font:inherit;font-size:1rem;outline:none;}
+#${LID} .nl-input:focus{border-color:var(--now-focus,#19a7a3);box-shadow:0 0 0 2px var(--now-focus,#19a7a3);}
+#${LID} .nl-go{height:3em;border:0;border-radius:2px;background:#fff;color:#0b1315;font:inherit;font-weight:600;font-size:1rem;cursor:pointer;outline:none;}
+#${LID} .nl-go:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);}`;
+    var s = document.createElement('style');
+    s.id = LID + '-style';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  function loginFace(u, cls) {
+    var f = el('span', cls || 'nl-face');
+    if (u && u.PrimaryImageTag) f.style.backgroundImage = 'url("' + api().getUrl('Users/' + u.Id + '/Images/Primary',
+      { tag: u.PrimaryImageTag, maxWidth: 320, quality: 90 }) + '")';
+    else f.textContent = ((u && u.Name) || '?').charAt(0).toUpperCase();
+    return f;
+  }
+
+  function loginReset(title) {
+    var root = L.el;
+    root.innerHTML = '';
+    root.appendChild(el('div', 'nl-logo', L.server || ''));
+    if (title) root.appendChild(el('h1', 'nl-h', title));
+    return root;
+  }
+
+  function loginFocus(sel) {
+    if (!(REMOTE.used || isTv())) return;
+    setTimeout(function () { var b = L.el && L.el.querySelector(sel); if (b) b.focus(); }, 30);
+  }
+
+  /* Jellyfin's own Quick Connect / Forgot Password buttons, pressed from ours */
+  function jfLoginButton(re) {
+    var page = jfLoginPage();
+    return page && [].slice.call(page.querySelectorAll('button')).filter(function (b) {
+      return re.test(b.textContent) && !b.closest('.hide');
+    })[0];
+  }
+
+  function showUsers() {
+    L.user = null; L.pin = '';
+    var root = loginReset('Who’s watching?');
+    var list = el('div', 'nl-users');
+    (L.users || []).forEach(function (u) {
+      var b = el('button', 'nl-user');
+      b.type = 'button';
+      b.appendChild(loginFace(u));
+      b.appendChild(el('span', null, u.Name));
+      b.addEventListener('click', function () { showPin(u); });
+      list.appendChild(b);
+    });
+    var other = el('button', 'nl-user nl-other');
+    other.type = 'button';
+    var plus = el('span', 'nl-face', '+');
+    other.appendChild(plus);
+    other.appendChild(el('span', null, 'Other user'));
+    other.addEventListener('click', function () { showPassword(null); });
+    list.appendChild(other);
+    root.appendChild(list);
+    var links = el('div', 'nl-links');
+    [[/Quick Connect/i, 'Use Quick Connect'], [/Forgot/i, 'Forgot your PIN?']].forEach(function (x) {
+      if (!jfLoginButton(x[0])) return;
+      var a = el('button', 'nl-link', x[1]);
+      a.type = 'button';
+      a.addEventListener('click', function () { var b = jfLoginButton(x[0]); if (b) b.click(); });
+      links.appendChild(a);
+    });
+    if (links.childNodes.length) root.appendChild(links);
+    loginFocus('.nl-user');
+  }
+
+  function showPin(u) {
+    if (!u.HasPassword) { L.user = u; signIn(u.Name, ''); return; }
+    L.user = u; L.pin = '';
+    var root = loginReset(null);
+    var box = el('div', 'nl-pin');
+    box.appendChild(loginFace(u));
+    box.appendChild(el('div', 'nl-who', u.Name));
+    box.appendChild(el('div', 'nl-ask', 'Enter your PIN'));
+    var dots = el('div', 'nl-dots');
+    for (var i = 0; i < CONFIG.pinLength; i++) dots.appendChild(el('span', 'nl-dot'));
+    box.appendChild(dots);
+    box.appendChild(el('div', 'nl-err', ''));
+    var keys = el('div', 'nl-keys');
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].forEach(function (k) {
+      var b = el('button', 'nl-key' + (k === 'del' ? ' is-small' : k === 'ok' ? ' is-small is-ok' : ''),
+        k === 'del' ? 'Delete' : k === 'ok' ? 'OK' : k);
+      b.type = 'button';
+      b.addEventListener('click', function () { pinKey(k); });
+      keys.appendChild(b);
+    });
+    box.appendChild(keys);
+    var links = el('div', 'nl-links');
+    var pw = el('button', 'nl-link', 'Use password instead');
+    pw.type = 'button';
+    pw.addEventListener('click', function () { showPassword(u); });
+    var sw = el('button', 'nl-link', 'Switch profile');
+    sw.type = 'button';
+    sw.addEventListener('click', showUsers);
+    links.appendChild(pw); links.appendChild(sw);
+    box.appendChild(links);
+    root.appendChild(box);
+    pinPaint();
+    loginFocus('.nl-key');
+  }
+
+  function pinPaint() {
+    var dots = L.el && L.el.querySelectorAll('.nl-dot');
+    if (!dots) return;
+    [].forEach.call(dots, function (d, i) {
+      d.classList.toggle('is-on', i < L.pin.length);
+      d.classList.toggle('is-next', i === L.pin.length);
+    });
+  }
+
+  function pinKey(k) {
+    if (L.busy || !L.user) return;
+    var box = L.el.querySelector('.nl-pin');
+    if (box) box.classList.remove('is-wrong');
+    if (k === 'del') { L.pin = L.pin.slice(0, -1); pinPaint(); return; }
+    if (k === 'ok') { if (L.pin) signIn(L.user.Name, L.pin); return; }
+    if (L.pin.length >= CONFIG.pinLength) return;
+    L.pin += k;
+    pinPaint();
+    if (L.pin.length === CONFIG.pinLength) setTimeout(function () { signIn(L.user.Name, L.pin); }, 120);
+  }
+
+  function showPassword(u) {
+    L.user = u; L.pin = '';
+    var root = loginReset(u ? null : 'Sign in');
+    var box = el('div', 'nl-pin');
+    if (u) { box.appendChild(loginFace(u)); box.appendChild(el('div', 'nl-who', u.Name)); box.appendChild(el('div', 'nl-ask', 'Enter your password')); }
+    var form = el('form', 'nl-form');
+    var name = el('input', 'nl-input');
+    name.placeholder = 'Name'; name.autocomplete = 'username';
+    if (u) { name.value = u.Name; name.type = 'hidden'; }
+    var pass = el('input', 'nl-input');
+    pass.type = 'password'; pass.placeholder = 'Password'; pass.autocomplete = 'current-password';
+    var go = el('button', 'nl-go', 'Sign in');
+    go.type = 'submit';
+    form.appendChild(name); form.appendChild(pass); form.appendChild(go);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!name.value.trim()) { name.focus(); return; }
+      L.user = L.user || { Name: name.value.trim() };
+      signIn(name.value.trim(), pass.value);
+    });
+    box.appendChild(form);
+    box.appendChild(el('div', 'nl-err', ''));
+    var links = el('div', 'nl-links');
+    if (u) {
+      var pin = el('button', 'nl-link', 'Use PIN instead');
+      pin.type = 'button';
+      pin.addEventListener('click', function () { showPin(u); });
+      links.appendChild(pin);
+    }
+    var sw = el('button', 'nl-link', 'Switch profile');
+    sw.type = 'button';
+    sw.addEventListener('click', showUsers);
+    links.appendChild(sw);
+    box.appendChild(links);
+    root.appendChild(box);
+    setTimeout(function () { (u ? pass : name).focus(); }, 30);
+  }
+
+  /* fill Jellyfin's own (hidden) sign-in form and send it; Jellyfin keeps
+     the session exactly as it always does */
+  function signIn(name, password) {
+    var page = jfLoginPage();
+    var n = page && page.querySelector('#txtManualName'), p = page && page.querySelector('#txtManualPassword');
+    var btn = page && page.querySelector('.manualLoginForm button[type=submit], .manualLoginForm .button-submit');
+    if (!n || !p || !btn) { loginError('Sign-in isn’t ready yet. Try again in a moment.'); return; }
+    n.value = name; p.value = password;
+    var rem = page.querySelector('.chkRememberLogin');
+    if (rem) rem.checked = true;
+    L.busy = true;
+    var box = L.el.querySelector('.nl-pin');
+    if (box) box.classList.add('nl-busy');
+    var t0 = Date.now(), seen = {};
+    [].forEach.call(document.querySelectorAll('.toast'), function (t) { seen[t.textContent] = 1; });
+    clearInterval(L.watch);
+    L.watch = setInterval(function () {
+      if (!/^#\/login/.test(location.hash) || (api() && api().getCurrentUserId())) {   // signed in
+        clearInterval(L.watch); L.busy = false; return;
+      }
+      var toast = [].filter.call(document.querySelectorAll('.toast'), function (t) { return !seen[t.textContent]; })[0];
+      if (toast || Date.now() - t0 > 12000) {
+        clearInterval(L.watch);
+        var msg = toast ? toast.textContent.trim() : '';
+        if (toast) toast.style.display = 'none';
+        loginError(/invalid|incorrect|wrong/i.test(msg) || !msg
+          ? (password && /^\d+$/.test(password) ? 'That PIN didn’t work. Try again.' : 'That didn’t work. Check and try again.')
+          : msg);
+      }
+    }, 150);
+    btn.click();
+  }
+
+  function loginError(msg) {
+    L.busy = false; L.pin = '';
+    var box = L.el && L.el.querySelector('.nl-pin');
+    if (!box) return;
+    box.classList.remove('nl-busy');
+    box.classList.remove('is-wrong'); void box.offsetWidth; box.classList.add('is-wrong');
+    var err = box.querySelector('.nl-err');
+    if (err) err.textContent = msg;
+    pinPaint();
+    var pass = box.querySelector('input[type=password]');
+    if (pass) { pass.value = ''; pass.focus(); }
+  }
+
+  function loginKeys(e) {
+    if (!L.el || !L.el.isConnected || !L.user || !L.el.querySelector('.nl-keys')) return;
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pinKey(e.key); }
+    else if (e.key === 'Backspace') { e.preventDefault(); pinKey('del'); }
+    else if (e.key === 'Escape' || e.key === 'BrowserBack') { e.preventDefault(); showUsers(); }
+  }
+  document.addEventListener('keydown', loginKeys);
+
+  function loginCheck() {
+    var on = CONFIG.replaceLogin && /^#\/login(\?|$)/.test(location.hash) && jfLoginPage();
+    var h = document.documentElement.classList;
+    if (!on) {
+      if (L.el && L.el.isConnected) L.el.remove();
+      h.remove('nl-on');
+      return;
+    }
+    addLoginStyles();
+    h.add('nl-on');
+    if (L.el && L.el.isConnected) return;
+    if (!L.el) { L.el = el('div'); L.el.id = LID; }
+    document.body.appendChild(L.el);
+    Promise.all([
+      api().getJSON(api().getUrl('Users/Public')).catch(function () { return []; }),
+      api().getPublicSystemInfo().catch(function () { return null; })
+    ]).then(function (r) {
+      L.users = r[0] || [];
+      L.server = (r[1] && r[1].ServerName) || '';
+      if (!L.el.isConnected) return;
+      if (L.users.length) showUsers(); else showPassword(null);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* remote control / arrow keys on every NOW page                      */
   /* ------------------------------------------------------------------ */
   var REMOTE = { used: false };
@@ -2812,6 +3116,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
   /* the NOW page on screen right now, if any */
   function activeArea() {
     var h = document.documentElement.classList;
+    if (h.contains('nl-on') && typeof L !== 'undefined') return L.el;
     if (h.contains('ns-on')) return SR.el;
     if (typeof D !== 'undefined' && h.contains('nd-on')) return D.el;
     if (typeof ST !== 'undefined' && h.contains('nst-on')) return ST.el;
@@ -2826,6 +3131,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
              : area === B.el ? '.nb-card'
              : (typeof D !== 'undefined' && area === D.el) ? '.nd-btn'
              : (typeof ST !== 'undefined' && area === ST.el) ? '.nst-item'
+             : (typeof L !== 'undefined' && area === L.el) ? '.nl-user, .nl-key, .nl-input'
              : '.nh-row .nh-tile:not(.nh-empty), .nh-slide.is-active';
     var c = [].slice.call(area.querySelectorAll(pick)).filter(usable)[0];
     return c || [].slice.call(area.querySelectorAll(FOCUSABLE)).filter(usable)[0] || null;
@@ -3226,6 +3532,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     check(); placeClock(); placeNav(); browseCheck(); searchCheck();
     if (typeof detailsCheck === 'function') detailsCheck();
     if (typeof settingsCheck === 'function') settingsCheck();
+    if (typeof loginCheck === 'function') loginCheck();
   }
 
   function start() {
