@@ -26,6 +26,7 @@
     replaceLibraryPages: true, // NOW-style browse screen for Movies, Shows and Music
     hideFavourites: true,      // remove the Favourites link from the top bar
     nowMenu: true,             // NOW-style top menu: logo, search, Home, libraries, settings cog
+    replaceSearch: true,       // NOW-style search page
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     showNetworks: true,        // "Networks" row under Shows
     /* the networks shown, in this order. "match" lists the names TMDB uses for
@@ -48,6 +49,7 @@
   };
 
   var ID = 'now-home';
+  var SID = 'now-search';
   var S = { hero: [], heroIndex: 0, timer: null, paused: false, building: false, builtFor: null };
 
   /* ------------------------------------------------------------------ */
@@ -174,6 +176,8 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   #${ID} .nh-tile.nh-sq{width:calc(62vw * 9 / 16);}
   #${ID} .nh-empty{height:calc(62vw * 9 / 16);}
 }`;
+    /* the search page uses the same rows and tiles */
+    css = css.split('#' + ID).join(':is(#' + ID + ',#' + SID + ')');
     var s = document.createElement('style');
     s.id = ID + '-style';
     s.textContent = css;
@@ -611,6 +615,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     S.building = true;
     loadAll(userId).then(function (data) {
       if (uid() !== userId) return;                // signed out / switched user meanwhile
+      S.data = data;
       build(currentHomeTab(), data);
       S.builtFor = userId;
       S.builtAt = Date.now();
@@ -930,6 +935,239 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     browseOpen(target, false);
   }
 
+
+  /* ------------------------------------------------------------------ */
+  /* search page: big search bar, results in NOW-style rows             */
+  /* ------------------------------------------------------------------ */
+  var SR = { el: null, q: '', t: null, seq: 0, sugg: null };
+
+  function addSearchStyles() {
+    if (document.getElementById(SID + '-style')) return;
+    var css = `
+html.ns-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;}
+html.ns-on body{overflow:hidden !important;}
+#${SID}{position:fixed;inset:0;z-index:5;overflow-y:auto;padding:84px 0 4em 0;box-sizing:border-box;
+  background:var(--now-bg,#0b1315);color:#fff;scrollbar-width:thin;scrollbar-color:#333 transparent;}
+#${SID} .ns-bar{display:flex;align-items:center;gap:.8em;margin:0 3.3% 1.6em 3.3%;
+  border-bottom:2px solid rgba(255,255,255,.22);transition:border-color .2s;}
+#${SID} .ns-bar:focus-within{border-bottom-color:var(--now-focus,#19a7a3);}
+#${SID} .ns-bar svg{flex:0 0 auto;width:30px;height:30px;color:rgba(255,255,255,.6);}
+#${SID} .ns-input{flex:1;min-width:0;background:none;border:0;outline:none;color:#fff;caret-color:var(--now-focus,#19a7a3);
+  font:300 clamp(1.6rem,3vw,2.6rem)/1.3 var(--now-font,inherit);padding:.35em 0;}
+#${SID} .ns-input::placeholder{color:rgba(255,255,255,.35);}
+#${SID} .ns-clear{background:none;border:0;color:rgba(255,255,255,.55);font-size:1.6rem;cursor:pointer;padding:0 .2em;}
+#${SID} .ns-clear:hover{color:#fff;}
+#${SID} .ns-chips{display:flex;flex-wrap:wrap;gap:.6em;margin:0 3.3% 1.8em 3.3%;align-items:center;}
+#${SID} .ns-chips small{color:rgba(255,255,255,.55);font-size:.9rem;margin-right:.3em;}
+#${SID} .ns-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:999px;
+  padding:.35em .95em;font:inherit;font-size:.88rem;cursor:pointer;}
+#${SID} .ns-chip:hover,#${SID} .ns-chip:focus-visible{border-color:var(--now-focus,#19a7a3);outline:none;}
+#${SID} .nh-rows{margin-top:0;padding-bottom:0;}
+#${SID} .ns-msg{margin:1em 3.3%;color:rgba(255,255,255,.6);font-size:1rem;}
+#${SID} .nh-label strong small{display:block;font-size:.78rem;font-weight:400;color:rgba(255,255,255,.55);margin-top:.25em;}
+/* people: round photos, name underneath */
+#${SID} .nh-tile.nh-person{aspect-ratio:auto;width:calc(clamp(180px,17.5vw,300px) * 9 / 16);height:auto;
+  background:none !important;overflow:visible;}
+#${SID} .nh-person::after,#${SID} .nh-person::before{display:none;}
+#${SID} .nh-person .ns-face{display:block;width:100%;aspect-ratio:1/1;border-radius:50%;background:#1b282c center/cover no-repeat;
+  border:3px solid transparent;box-sizing:border-box;transition:border-color .12s;}
+#${SID} .nh-person:hover .ns-face,#${SID} .nh-person:focus-visible .ns-face{border-color:var(--now-focus,#19a7a3);}
+#${SID} .nh-person .nh-t{position:static;margin-top:.45em;text-align:center;}
+#${SID} .nh-person .nh-t b{font-size:.8rem;white-space:normal;}`;
+    var s = document.createElement('style');
+    s.id = SID + '-style';
+    s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  function recentSearches() {
+    try { return JSON.parse(localStorage.getItem('jellynow-recent') || '[]'); } catch (e) { return []; }
+  }
+  function rememberSearch(q) {
+    try {
+      var list = recentSearches().filter(function (x) { return x.toLowerCase() !== q.toLowerCase(); });
+      list.unshift(q);
+      localStorage.setItem('jellynow-recent', JSON.stringify(list.slice(0, 8)));
+    } catch (e) {}
+  }
+
+  function personTile(p) {
+    var a = el('a', 'nh-tile nh-person');
+    a.href = detailsHash(p);
+    var face = el('span', 'ns-face');
+    var tag = (p.ImageTags || {}).Primary || p.PrimaryImageTag;
+    if (tag) face.style.backgroundImage = 'url("' + img(p.Id, 'Primary', tag, 300) + '")';
+    a.appendChild(face);
+    var t = el('div', 'nh-t');
+    t.appendChild(el('b', null, p.Name));
+    a.appendChild(t);
+    a.title = p.Name;
+    return a;
+  }
+
+  /* a results row: label tile "Movies · 12", then the tiles */
+  function resultRow(label, items, total, size, maker) {
+    if (!items.length) return null;
+    var r = el('section', 'nh-row' + (size ? ' nh-row--' + size : ''));
+    var track = el('div', 'nh-track');
+    var l = el('div', 'nh-label');
+    l.appendChild(el('small', null, 'Results'));
+    var strong = el('strong', null, label);
+    strong.appendChild(el('small', null, total + (total === 1 ? ' match' : ' matches')));
+    l.appendChild(strong);
+    track.appendChild(l);
+    items.forEach(function (it) { track.appendChild(maker ? maker(it) : tile(it, size)); });
+    r.appendChild(track);
+    return r;
+  }
+
+  function searchArea() { return SR.el && SR.el.querySelector('.ns-results'); }
+
+  function showSuggestions() {
+    var area = searchArea();
+    if (!area) return;
+    area.innerHTML = '';
+    var recent = recentSearches();
+    if (recent.length) {
+      var chips = el('div', 'ns-chips');
+      chips.appendChild(el('small', null, 'Recent'));
+      recent.forEach(function (q) {
+        var c = el('button', 'ns-chip', q);
+        c.type = 'button';
+        c.addEventListener('click', function () { setQuery(q); });
+        chips.appendChild(c);
+      });
+      area.appendChild(chips);
+    }
+    var rows = el('div', 'nh-rows');
+    area.appendChild(rows);
+    var paint = function () {
+      if (SR.q) return;
+      if (SR.sugg && SR.sugg.length) {
+        var r = el('section', 'nh-row');
+        var h = el('div', 'nh-rowhead');
+        h.appendChild(el('span', 'is-on', 'Suggestions'));
+        r.appendChild(h);
+        var track = el('div', 'nh-track');
+        SR.sugg.forEach(function (it) { track.appendChild(tile(it)); });
+        r.appendChild(track);
+        rows.appendChild(r);
+      }
+      var nets = S.data && S.data.networks;
+      var tvView = S.data && S.data.views.filter(function (v) { return v.CollectionType === 'tvshows'; })[0];
+      if (nets && nets.length && tvView) {
+        nets.forEach(function (n) {
+          n.href = '#/tv?topParentId=' + encodeURIComponent(tvView.Id) + '&collectionType=tvshows' +
+                   '&studios=' + encodeURIComponent(n.studios) + '&nhname=' + encodeURIComponent(n.Name);
+        });
+        var nr = el('section', 'nh-row');
+        var nh = el('div', 'nh-rowhead');
+        nh.appendChild(el('span', 'is-on', 'Networks'));
+        nr.appendChild(nh);
+        var nt = el('div', 'nh-track');
+        nets.forEach(function (n) { nt.appendChild(tile(n)); });
+        nr.appendChild(nt);
+        rows.appendChild(nr);
+      }
+    };
+    if (SR.sugg) paint();
+    else get('Users/' + uid() + '/Items', {
+      IncludeItemTypes: 'Movie,Series', Recursive: true, SortBy: 'Random', Limit: 16,
+      Fields: 'Genres,ProductionYear', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1
+    }).then(function (r) { SR.sugg = (r && r.Items) || []; paint(); }).catch(function () {});
+  }
+
+  function runSearch(q) {
+    var seq = ++SR.seq;
+    var area = searchArea();
+    var userId = uid();
+    var common = { Recursive: true, searchTerm: q, Limit: 24,
+      Fields: 'Genres,ProductionYear,PrimaryImageAspectRatio,ChildCount', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 };
+    var items = function (type) {
+      return get('Users/' + userId + '/Items', Object.assign({ IncludeItemTypes: type }, common))
+        .catch(function () { return { Items: [], TotalRecordCount: 0 }; });
+    };
+    Promise.all([
+      items('Movie'), items('Series'), items('Episode'), items('BoxSet'), items('MusicAlbum'),
+      get('Artists', { userId: userId, searchTerm: q, Limit: 24, Fields: 'PrimaryImageAspectRatio', EnableImageTypes: 'Primary' })
+        .catch(function () { return { Items: [], TotalRecordCount: 0 }; }),
+      get('Persons', { userId: userId, searchTerm: q, Limit: 24, EnableImageTypes: 'Primary' })
+        .catch(function () { return { Items: [], TotalRecordCount: 0 }; })
+    ]).then(function (r) {
+      if (seq !== SR.seq || !area) return;          // a newer search has started
+      area.innerHTML = '';
+      var rows = el('div', 'nh-rows');
+      var add = function (row) { if (row) rows.appendChild(row); };
+      var list = function (x) { return (x && x.Items) || []; };
+      var total = function (x) { return (x && x.TotalRecordCount) || list(x).length; };
+      add(resultRow('Movies', list(r[0]), total(r[0]), 'poster'));
+      add(resultRow('Shows', list(r[1]), total(r[1]), 'poster'));
+      add(resultRow('Episodes', list(r[2]), total(r[2])));
+      add(resultRow('Collections', list(r[3]), total(r[3])));
+      add(resultRow('People', list(r[6]), total(r[6]), null, personTile));
+      add(resultRow('Albums', list(r[4]), total(r[4])));
+      add(resultRow('Artists', list(r[5]).map(function (a) { a.Type = 'MusicArtist'; return a; }), total(r[5])));
+      if (rows.childNodes.length) area.appendChild(rows);
+      else area.appendChild(el('p', 'ns-msg', 'Nothing found for “' + q + '”.'));
+      rememberSearch(q);
+    });
+  }
+
+  function setQuery(q, fromTyping) {
+    SR.q = q.trim();
+    var input = SR.el && SR.el.querySelector('.ns-input');
+    if (input && !fromTyping) input.value = q;
+    if (SR.el) SR.el.querySelector('.ns-clear').style.visibility = q ? 'visible' : 'hidden';
+    clearTimeout(SR.t);
+    if (!SR.q) { SR.seq++; showSuggestions(); return; }
+    SR.t = setTimeout(function () { runSearch(SR.q); }, fromTyping ? 280 : 0);
+  }
+
+  function searchBuild() {
+    var root = el('div');
+    root.id = SID;
+    var bar = el('div', 'ns-bar');
+    var ic = el('span');
+    ic.innerHTML = ICON_SEARCH;
+    bar.appendChild(ic.firstChild);
+    var input = el('input', 'ns-input');
+    input.type = 'search';
+    input.placeholder = 'Search films, shows, music and people';
+    input.setAttribute('aria-label', 'Search');
+    input.autocomplete = 'off';
+    input.addEventListener('input', function () { setQuery(input.value, true); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') setQuery(''); });
+    bar.appendChild(input);
+    var clear = el('button', 'ns-clear', '×');
+    clear.type = 'button';
+    clear.setAttribute('aria-label', 'Clear search');
+    clear.addEventListener('click', function () { setQuery(''); input.focus(); });
+    bar.appendChild(clear);
+    root.appendChild(bar);
+    root.appendChild(el('div', 'ns-results'));
+    return root;
+  }
+
+  function searchCheck() {
+    var on = CONFIG.replaceSearch && location.hash.indexOf('#/search') === 0 && uid();
+    if (!on) {
+      if (SR.el && SR.el.isConnected) SR.el.remove();
+      document.documentElement.classList.remove('ns-on');
+      return;
+    }
+    addStyles();
+    addSearchStyles();
+    if (!SR.el) SR.el = searchBuild();
+    if (!SR.el.isConnected) {
+      document.body.appendChild(SR.el);
+      document.documentElement.classList.add('ns-on');
+      var q = new URLSearchParams(location.hash.split('?')[1] || '').get('query') || SR.q || '';
+      setQuery(q);
+      var input = SR.el.querySelector('.ns-input');
+      setTimeout(function () { input.focus(); }, 50);
+    }
+  }
+
   /* ------------------------------------------------------------------ */
   /* NOW-style top menu: logo, search, Home, libraries, settings cog     */
   /* (drawn over Jellyfin's own left-hand links, which are hidden)      */
@@ -1100,11 +1338,12 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
   new MutationObserver(function () {
     if (pending) return;
     pending = true;
-    requestAnimationFrame(function () { pending = false; check(); placeClock(); placeNav(); browseCheck(); });
+    requestAnimationFrame(function () { pending = false; check(); placeClock(); placeNav(); browseCheck(); searchCheck(); });
   }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener("hashchange", check);
   window.addEventListener("hashchange", browseCheck);
   window.addEventListener("hashchange", placeNav);
+  window.addEventListener("hashchange", searchCheck);
   placeClock();
   browseCheck();
   check();
