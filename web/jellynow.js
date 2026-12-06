@@ -2579,6 +2579,7 @@ html.nst-plain .nst-peek{transition:none;background:rgba(11,19,21,.96);}
 .nst-peek .nst-hint{font-size:.8rem;color:rgba(255,255,255,.5);letter-spacing:.04em;}
 @media (max-width:800px){.nst-peek{display:none;}}
 #${STID} .nst-foot{position:absolute;right:6%;bottom:3.5vh;font-size:.8rem;color:rgba(255,255,255,.4);}
+@media (max-width:800px){#${STID} .nst-foot{position:static;text-align:center;padding:1.2em 0 2em;}}
 /* a setting chosen: the list stays on the left, Jellyfin's own form for it
    sits on the right, restyled to match */
 html.nst-side body{overflow:auto !important;}
@@ -3648,6 +3649,46 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
 @media (min-width:801px){
   html.nn-on header.MuiAppBar-root{pointer-events:none !important;}
 }
+/* phones: Jellyfin's side menu (the ☰ drawer) in the NOW style, laid out
+   like the Settings list, with only what the NOW menu has */
+html.nn-on .MuiDrawer-root .MuiBackdrop-root{background:rgba(0,0,0,.6) !important;}
+html.nn-on .MuiDrawer-paper{background:var(--now-bg,#0b1315) !important;box-shadow:none !important;
+  border-right:1px solid rgba(255,255,255,.06);width:min(80vw,300px) !important;font-family:var(--now-font,inherit);}
+html.nn-on .MuiDrawer-paper .MuiList-root{padding:0 0 1em;}
+html.nn-on .MuiDrawer-paper .MuiListItem-root{padding:0 14px;}
+html.nn-on .MuiDrawer-paper .MuiListItemButton-root{min-height:48px;margin:3px 0;padding:0 14px;border-radius:2px;
+  background:rgba(255,255,255,.05);border-left:3px solid transparent;transition:background .12s;}
+html.nn-on .MuiDrawer-paper .MuiListItemButton-root:hover,
+html.nn-on .MuiDrawer-paper .MuiListItemButton-root.Mui-focusVisible{background:rgba(255,255,255,.11) !important;}
+html.nn-on .MuiDrawer-paper .MuiListItemButton-root.jn-cur,
+html.nn-on .MuiDrawer-paper .MuiListItemButton-root.Mui-selected{background:rgba(255,255,255,.11) !important;
+  border-left-color:var(--now-focus,#19a7a3);}
+html.nn-on .MuiDrawer-paper .MuiListItemIcon-root{min-width:38px;color:rgba(255,255,255,.85);}
+html.nn-on .MuiDrawer-paper .MuiListItemText-primary{font-size:.98rem;font-weight:400;}
+html.nn-on .MuiDrawer-paper .MuiDivider-root{display:none;}
+html.nn-on .MuiDrawer-paper .MuiListSubheader-root{background:transparent !important;color:rgba(255,255,255,.5);
+  font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;line-height:1;padding:1.6em 14px .7em;}
+/* the first entry (Jellyfin's logo, server name and version) becomes the wordmark */
+html.nn-on .MuiDrawer-paper .MuiList-root > .MuiListItem-root:first-child .MuiListItemButton-root{background:none !important;
+  border-left-color:transparent !important;min-height:64px;margin:0 0 .6em;padding:0 3px;}
+html.nn-on .MuiDrawer-paper .MuiList-root > .MuiListItem-root:first-child .MuiListItemIcon-root,
+html.nn-on .MuiDrawer-paper .MuiList-root > .MuiListItem-root:first-child .MuiListItemText-secondary{display:none;}
+html.nn-on .MuiDrawer-paper .MuiList-root > .MuiListItem-root:first-child .MuiListItemText-primary{font-weight:800;
+  font-size:1.5rem;letter-spacing:-.02em;}
+/* the NOW menu has no Favourites or Collections library */
+html.nn-on.nh-hide-fav .MuiDrawer-paper .MuiListItem-root:has(> a[href="#/home?tab=1"]),
+html.nn-on .MuiDrawer-paper .MuiListItem-root:has(> a[href^="#/boxsets"]){display:none;}
+/* pop-up menus (Cast, Watch together, choices in forms) */
+html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper){background:var(--now-surface,#121c1f) !important;border-radius:2px !important;
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 34px rgba(0,0,0,.6) !important;}
+html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiMenuItem-root{min-height:44px;border-left:3px solid transparent;font-size:.95rem;}
+html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiMenuItem-root:hover,
+html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiMenuItem-root.Mui-focusVisible{background:rgba(255,255,255,.08) !important;
+  border-left-color:var(--now-focus,#19a7a3);}
+html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiMenuItem-root.Mui-selected{background:rgba(25,167,163,.18) !important;
+  border-left-color:var(--now-focus,#19a7a3);}
+html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiListItemIcon-root{color:rgba(255,255,255,.85);}
+html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:rgba(255,255,255,.08);}
 /* logo on the left, the rest of the menu centred across the bar, like NOW */
 #now-nav{position:fixed;top:0;left:0;right:0;height:64px;z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 #now-nav a,#now-nav button{pointer-events:auto;color:rgba(255,255,255,.8);text-decoration:none;}
@@ -3748,6 +3789,19 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     });
   }
 
+  /* phones: underline-equivalent in Jellyfin's side menu (the page you're on) */
+  function drawerActive() {
+    var paper = document.querySelector('.MuiDrawer-paper');
+    if (!paper) return;
+    var h = location.hash, q = new URLSearchParams(h.split('?')[1] || '');
+    paper.querySelectorAll('a.MuiListItemButton-root').forEach(function (a) {
+      var href = a.getAttribute('href') || '', aq = new URLSearchParams(href.split('?')[1] || '');
+      var on = aq.get('topParentId') ? aq.get('topParentId') === q.get('topParentId')
+             : href === '#/home' && /^#\/(home)?(\?|$)/.test(h) && !q.get('tab');
+      a.classList.toggle('jn-cur', !!on);
+    });
+  }
+
   /* put the hidden profile button under the cog, then open its menu */
   function parkUserButton() {
     var cog = NAV.el && NAV.el.querySelector('.nn-cog');
@@ -3796,6 +3850,15 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     else location.hash = '#/mypreferencesmenu';
   }
   window.addEventListener('resize', parkUserButton);
+  /* phones show Jellyfin's top bar: its profile picture opens the NOW
+     Settings page too (it has everything that menu had) */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('header.MuiAppBar-root button[aria-label="User Menu"]');
+    if (!b || !CONFIG.replaceSettings || !document.documentElement.classList.contains('nn-on') || !uid()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!/^#\/mypreferencesmenu/.test(location.hash)) location.hash = '#/mypreferencesmenu';
+  }, true);
 
   function navBuild() {
     var nav = el('nav');
@@ -3857,6 +3920,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     if (!NAV.el.isConnected) document.body.appendChild(NAV.el);
     document.documentElement.classList.add('nn-on');
     navActive();
+    drawerActive();
     parkUserButton();
     if (CONFIG.checkUpdates && !NAV.checked) { NAV.checked = true; setTimeout(function () { updateStatus(false); }, 4000); }
     else if (UPD.p && !NAV.el.dataset.badged) { NAV.el.dataset.badged = '1'; UPD.p.then(updateBadges); }
