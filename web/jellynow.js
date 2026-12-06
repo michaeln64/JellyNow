@@ -895,7 +895,7 @@ html.nb-on .skinBody .mainAnimatedPage:not(.hide),
 html.nb-on .alphaPicker,
 html.nb-on header.MuiAppBar-root .MuiToolbar-root ~ .MuiToolbar-root,
 html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
-#${BID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:64px;box-sizing:border-box;
+#${BID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;
   background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
 #${BID} .nb-bg{position:absolute;top:0;right:0;width:70%;height:100%;background:#0b1315 center 20%/cover no-repeat;
   transition:opacity .35s ease;}
@@ -1370,7 +1370,7 @@ html.ns-on body{overflow:hidden !important;}
 html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(11,19,21,.97) !important;}
 /* keyboard column on the left (always there, like NOW), results on the right */
 #${SID}{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(280px,25vw,360px) minmax(0,1fr);
-  padding-top:84px;box-sizing:border-box;background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
+  padding-top:calc(84px + env(safe-area-inset-top,0px));box-sizing:border-box;background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
 #${SID} .ns-side{padding:0 1.8em 2em 3.3vw;overflow-y:auto;scrollbar-width:none;}
 #${SID} .ns-main{overflow-y:auto;padding:0 0 4em 0;scrollbar-width:thin;scrollbar-color:#333 transparent;}
 #${SID}.no-kb{grid-template-columns:minmax(0,1fr);}
@@ -1831,10 +1831,10 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
    one line of details, a full-width Play button, the other actions as a
    row of icons with labels, and a short description (tap for the rest) */
 @media (max-width:800px){
-  #${DID} .nd-bg{width:100%;height:calc(56.25vw + 52px);background-position:center 25%;}
+  #${DID} .nd-bg{width:100%;height:calc(56.25vw + 52px + env(safe-area-inset-top,0px));background-position:center 25%;}
   #${DID} .nd-bg::after{background:linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.55) 22%,rgba(11,19,21,0) 50%),
     linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 22%);}
-  #${DID} .nd-top{display:block;min-height:0;padding:calc(56.25vw + 52px - 3.2em) 16px 1.2em;}
+  #${DID} .nd-top{display:block;min-height:0;padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
   #${DID} .nd-info{width:100%;display:flex;flex-direction:column;}
   #${DID} .nd-info > :is(.nd-kicker,.nd-artist,.nd-logo){align-self:flex-start;}
   #${DID} .nd-album .nd-info{align-self:stretch;width:100%;}
@@ -2592,7 +2592,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     var css = `
 html.nst-on body{overflow:hidden !important;}
 html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;}
-#${STID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:64px;box-sizing:border-box;
+#${STID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;
   background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
 #${STID} .nst-bg{position:absolute;inset:-60px;background:#0b1315 center/cover no-repeat;
   filter:blur(40px) brightness(.32) saturate(1.2);opacity:0;transition:opacity .6s ease;}
@@ -2651,7 +2651,7 @@ html.nst-plain .nst-peek{transition:none;background:rgba(11,19,21,.96);}
 #${STID} .nst-btn.is-main{background:#fff;color:#0b1315;}
 #${STID} .nst-btn:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);}
 /* with a setting open: pointing at another one shows what it is over the form */
-.nst-peek{position:fixed;top:64px;bottom:0;right:0;left:min(42%,560px);z-index:7;pointer-events:none;
+.nst-peek{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));bottom:0;right:0;left:min(42%,560px);z-index:7;pointer-events:none;
   display:flex;align-items:flex-end;padding:0 6% 14vh 2.2em;box-sizing:border-box;
   background:linear-gradient(90deg,rgba(11,19,21,.94),rgba(11,19,21,.86));opacity:0;transition:opacity .15s ease;}
 .nst-peek.is-on{opacity:1;}
@@ -3784,12 +3784,16 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
 #now-nav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(64px + env(safe-area-inset-top,0px));
   padding-top:env(safe-area-inset-top,0px);z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 #now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,.55) 60%,rgba(11,19,21,0));}
+  background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,.55) 60%,rgba(11,19,21,0));opacity:calc(1 - var(--nn-solid,0));}
 /* the solid layer fades in as the banner scrolls away (--nn-solid, 0 to 1),
    with a soft shadow under it rather than a hard edge */
 #now-nav::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
-  background:rgba(11,19,21,.97);box-shadow:0 8px 18px -4px rgba(11,19,21,.85);opacity:var(--nn-solid,0);}
+  background:rgba(11,19,21,.97);opacity:var(--nn-solid,0);}
 html.nd-scrolled #now-nav::after{opacity:1;transition:opacity .2s ease;}
+html.nd-scrolled #now-nav::before{opacity:0;}
+/* home-screen apps run under the status bar (iPad, iPhone): Jellyfin's own
+   top bar steps down below it too */
+header.MuiAppBar-root{padding-top:env(safe-area-inset-top,0px) !important;}
 @media (min-width:801px){
   html.nn-on header.MuiAppBar-root{background:none !important;}     /* the NOW bar has its own */
 }
@@ -3819,7 +3823,7 @@ html.nd-scrolled #now-nav::after{opacity:1;transition:opacity .2s ease;}
   #now-nav{height:0;padding:0;}
   #now-nav::before,#now-nav::after{display:none;}  /* phones: the top bar has its own background */
   #now-nav .nn-logo,#now-nav .nn-links{display:none;}
-  #now-nav .nn-mtop{display:flex;position:fixed;top:0;left:0;right:0;height:52px;align-items:center;justify-content:center;
+  #now-nav .nn-mtop{display:flex;position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(52px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);align-items:center;justify-content:center;
     background:var(--now-bg,#0b1315);pointer-events:auto;}
   #now-nav .nn-mlogo{font-weight:800;font-size:1.35rem;letter-spacing:-.02em;color:#fff;white-space:nowrap;
     max-width:64vw;overflow:hidden;text-overflow:ellipsis;}
@@ -3832,7 +3836,7 @@ html.nd-scrolled #now-nav::after{opacity:1;transition:opacity .2s ease;}
   #now-nav .nn-mback svg{width:24px;height:24px;fill:currentColor;}
   html.nn-root #now-nav .nn-mback{display:none;}
   html.nd-on #now-nav .nn-mtop{background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,0));}
-  html.nn-tabs #now-nav .nn-tabs{display:flex;position:fixed;top:52px;left:0;right:0;height:44px;gap:1.7em;padding:0 16px;
+  html.nn-tabs #now-nav .nn-tabs{display:flex;position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:0;right:0;height:44px;gap:1.7em;padding:0 16px;
     overflow-x:auto;scrollbar-width:none;background:var(--now-bg,#0b1315);border-bottom:1px solid rgba(255,255,255,.1);
     pointer-events:auto;}
   #now-nav .nn-tabs::-webkit-scrollbar{display:none;}
@@ -3854,12 +3858,12 @@ html.nd-scrolled #now-nav::after{opacity:1;transition:opacity .2s ease;}
   #now-nav .nn-bottom a.is-on{color:#fff;}
   #now-nav .nn-bottom a.is-on::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;background:#fff;}
   /* room for the bars */
-  html.nn-on.nn-tabs #${BID}{padding-top:96px;}
+  html.nn-on.nn-tabs #${BID}{padding-top:calc(96px + env(safe-area-inset-top,0px));}
   html.nn-on #${BID},html.nn-on #${STID}{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
-  html.nn-on #${STID}{padding-top:52px;}
-  html.nn-on #${SID}{padding-top:64px;padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
+  html.nn-on #${STID}{padding-top:calc(52px + env(safe-area-inset-top,0px));}
+  html.nn-on #${SID}{padding-top:calc(64px + env(safe-area-inset-top,0px));padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
   html.nn-on #${DID}{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
-  html.nn-on.nn-tabs #${ID}{padding-top:96px;}
+  html.nn-on.nn-tabs #${ID}{padding-top:calc(96px + env(safe-area-inset-top,0px));}
   html.nn-on #${ID}{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px));}
   html.nn-on .skinBody{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
 }`;

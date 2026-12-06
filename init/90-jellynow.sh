@@ -109,7 +109,7 @@ MANIFEST
   sed -i -E \
     -e 's#rel="(manifest|apple-touch-icon|shortcut icon|icon)"#rel="jn-off-\1"#g' \
     "$INDEX"
-  sed -i "s#</head>#<link rel=\"manifest\" href=\"jellynow/manifest.json?v=$VER\" data-jellynow><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"jellynow/icons/apple-touch-icon.png?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/svg+xml\" href=\"jellynow/icons/favicon.svg?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"jellynow/icons/favicon-32.png?v=$VER\" data-jellynow><meta name=\"apple-mobile-web-app-title\" content=\"JellyNow\" data-jellynow></head>#" "$INDEX"
+  sed -i "s#</head>#<link rel=\"manifest\" href=\"jellynow/manifest.json?v=$VER\" data-jellynow><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"jellynow/icons/apple-touch-icon.png?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/svg+xml\" href=\"jellynow/icons/favicon.svg?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"jellynow/icons/favicon-32.png?v=$VER\" data-jellynow><meta name=\"apple-mobile-web-app-title\" content=\"JellyNow\" data-jellynow><meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" data-jellynow></head>#" "$INDEX"
   echo "[jellynow] app and tab icons installed"
 fi
 
