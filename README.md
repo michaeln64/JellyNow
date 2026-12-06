@@ -33,7 +33,9 @@ The full list, with notes on how it's built, is in [FEATURES.md](FEATURES.md).
   search icon, Home, your libraries and a settings cog centred across the
   bar, with a thin underline under the page you're on. The cog opens the
   profile menu (Profile, Settings, Dashboard, Sign Out…), so the profile
-  picture is hidden. SyncPlay and Cast stay on the right.
+  picture is hidden. On phones it's laid out like the NOW app: your server
+  name in the middle with the cog on the right, tabs for Home and your
+  libraries underneath, and Home / Search / Next Up along the bottom.
 - **Movies, Shows and Music pages** in NOW's browse style: a poster grid on
   the left (square covers for music) with "Recently Added / A–Z / Top Rated"
   (music: "Recently Added / Albums A–Z / Artists A–Z", where Artists lists
