@@ -42,7 +42,9 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
 
-FILES="web/jellynow.js web/jellynow.css web/jellynow.example.json init/90-jellynow.sh"
+FILES="web/jellynow.js web/jellynow.css web/jellynow.example.json init/90-jellynow.sh
+       web/icons/apple-touch-icon.png web/icons/icon-192.png web/icons/icon-512.png
+       web/icons/favicon.svg web/icons/favicon-32.png"
 if [ -n "$HERE" ] && [ -f "$HERE/web/jellynow.js" ]; then
   say "Using files from $HERE"
   for f in $FILES; do mkdir -p "$TMP/$(dirname "$f")"; cp "$HERE/$f" "$TMP/$f"; done
@@ -116,6 +118,15 @@ else
   say "Kept your settings in $FILES_DIR/jellynow.json"
 fi
 cp "$TMP/web/jellynow.example.json" "$FILES_DIR/jellynow.example.json"   # current list of settings, for reference
+
+# app and tab icons (the JellyNow logo), used for "Add to Home Screen".
+# JELLYNOW_NO_ICONS=1 keeps Jellyfin's own icons.
+rm -rf "$FILES_DIR/icons"
+if [ "${JELLYNOW_NO_ICONS:-0}" != "1" ]; then
+  mkdir -p "$FILES_DIR/icons"
+  cp "$TMP"/web/icons/* "$FILES_DIR/icons/"
+  chmod 644 "$FILES_DIR"/icons/*
+fi
 
 # which version this is, so JellyNow's Settings page can tell you when there's an update
 JN_REF="${JELLYNOW_REF:-main}" JN_SHA="" JN_DATE=""

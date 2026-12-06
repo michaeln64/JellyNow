@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- JellyNow tab icon (logo D, simplified for small sizes) -->
+  <circle cx="60" cy="60" r="58" fill="#19a7a3"/>
+  <path d="M26 58 C24 34 44 22 62 23 C80 24 96 38 93 58 Q86 64 78 59 Q70 66 61 59 Q52 66 43 59 Q34 65 26 58 Z" fill="#0b1315"/>
+  <path d="M40 70 C37 80 45 88 40 98 M61 70 C64 82 56 92 62 104 M81 68 C84 78 78 84 82 93" fill="none" stroke="#0b1315" stroke-width="9" stroke-linecap="round"/>
+</svg>

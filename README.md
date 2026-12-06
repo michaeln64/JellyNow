@@ -204,6 +204,14 @@ network, add `"logo"` with its address to that network in `networks` in
 `{ "name": "Hulu", "match": ["Hulu"], "logo": "https://…/hulu.png" }`.
 Any colour logo with a clear background works: it's shown in white.
 
+## App icon
+
+When you add Jellyfin to your phone's home screen (Safari: Share → Add to
+Home Screen; Chrome: ⋮ → Add to Home screen), it gets the **JellyNow logo**,
+the jellyfish in a teal circle, and the browser tab shows it too. If you
+added it before, remove the old icon and add it again: phones keep the old
+picture. To keep Jellyfin's own icons, install with `JELLYNOW_NO_ICONS=1`.
+
 ## Settings
 
 Your settings live in **`jellynow.json`**, next to `jellynow.js` (usually
