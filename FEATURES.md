@@ -190,8 +190,8 @@ built, for anyone making something similar.
 ## App icon
 
 - **Add to Home Screen** (iPhone, iPad, Android) is named **JellyNow**, and it
-  and the browser tab use the **JellyNow logo**: a dark teal jellyfish in a
-  teal jelly blob, on white. Logo files, colour codes and type are in
+  and the browser tab use the **JellyNow logo**: a white jellyfish in a teal
+  jelly blob, on Night (the app's near-black). Logo files, colour codes and type are in
   [`branding/`](branding/).
 - JellyNow ships its own small `manifest.json` (Android) and app icon line
   (iPhone). Jellyfin's own icon lines are switched off, not deleted, and come

@@ -208,7 +208,7 @@ Any colour logo with a clear background works: it's shown in white.
 
 When you add Jellyfin to your phone's home screen (Safari: Share → Add to
 Home Screen; Chrome: ⋮ → Add to Home screen), it's called **JellyNow** and gets the **JellyNow logo**,
-a dark teal jellyfish in a teal jelly blob on white, and the browser tab shows
+a white jellyfish in a teal jelly blob on near-black, and the browser tab shows
 it too. The logo files and colour codes are in [`branding/`](branding/). If you
 added it before, remove the old icon and add it again: phones keep the old
 picture. To keep Jellyfin's own icons, install with `JELLYNOW_NO_ICONS=1`.
