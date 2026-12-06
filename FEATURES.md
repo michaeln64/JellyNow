@@ -138,7 +138,11 @@ Laid out like the NOW player:
   how far they jump (10s back and 30s on by default, from your settings).
 - **Bottom band** (solid Night): a thin teal progress bar with a white dot,
   and the time as **"0:18 / 51:16"** under it.
-- The subtitle, audio and settings menus and the "Up Next" card match.
+- **Subtitles and audio together:** one button opens a panel with both,
+  side by side: Off and each subtitle track, and each audio track, named by
+  language (or the track's own name, like a commentary). What's on now is
+  teal; one press switches.
+- The settings menu and the "Up Next" card match.
 - They're Jellyfin's own buttons, moved into place, so everything keeps
   working, keyboards and remotes included.
 

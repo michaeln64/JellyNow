@@ -4369,7 +4369,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
        "0:18 / 51:16" under it.
      These are Jellyfin's own buttons, moved into place with CSS, so every
      one keeps working (and keyboards and remotes still reach them). ---- */
-  var PL = { info: null, time: null, video: null, watch: null, osd: null, itemId: null, seq: 0 };
+  var PL = { info: null, time: null, video: null, watch: null, osd: null, itemId: null, seq: 0, streams: [], tracks: null, tbtn: null };
 
   function addPlayerStyles() {
     if (document.getElementById('jn-player-style')) return;
@@ -4456,6 +4456,25 @@ html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !impo
   html.jn-player .videoOsdBottom .buttons .btnPause{width:88px !important;height:88px !important;}
   html.jn-player .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:3.4rem !important;}
 }
+/* subtitles and audio together in one panel, like NOW's: Jellyfin's own
+   two buttons stay hidden and are pressed for us */
+html.jn-player .videoOsdBottom .btnSubtitles,html.jn-player .videoOsdBottom .btnAudio{display:none !important;}
+html.jn-player .videoOsdBottom .buttons .jn-btn-tracks.is-on{background:#19a7a3 !important;}
+.jn-tracks{position:fixed;top:calc(env(safe-area-inset-top,0px) + 84px);right:var(--jn-tracks-right,3.3%);z-index:1003;
+  display:none;gap:2.2em;padding:1.3em 1.6em 1.5em;background:#13242a;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.55);
+  max-height:calc(100vh - 200px);overflow:auto;}
+.jn-tracks.is-open{display:flex;}
+.jn-tracks .jn-col{display:flex;flex-direction:column;gap:.6em;min-width:9.5em;}
+.jn-tracks h4{margin:0 0 .4em;font-size:1rem;font-weight:500;color:#fff;text-align:center;}
+.jn-tracks button{font:inherit;font-size:.98rem;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:3px;
+  padding:.6em 1.1em;cursor:pointer;white-space:nowrap;text-align:center;max-width:16em;overflow:hidden;text-overflow:ellipsis;}
+.jn-tracks button:hover{background:rgba(255,255,255,.16);}
+.jn-tracks button.is-on{background:#19a7a3;}
+.jn-tracks button:focus-visible{outline:2px solid #22c3be;outline-offset:2px;}
+.jn-tracks .jn-none{color:rgba(255,255,255,.5);font-size:.9rem;text-align:center;padding:.4em 0;}
+/* while we press Jellyfin's menu for you, it stays out of sight */
+html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !important;}
+@media (max-width:800px){ .jn-tracks{top:calc(env(safe-area-inset-top,0px) + 66px);left:12px;right:12px;justify-content:center;gap:1.2em;padding:1em;} .jn-tracks .jn-col{min-width:0;flex:1;} }
 /* the "Up Next" card at the end of an episode */
 .upNextDialog{background:#0b1315 !important;border-radius:4px !important;box-shadow:0 10px 30px rgba(0,0,0,.6) !important;}
 .upNextDialog .btnStartNow{background:#fff !important;color:#0b1315 !important;font-weight:700 !important;border-radius:3px !important;}
@@ -4492,6 +4511,7 @@ html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !impo
     var osd = document.querySelector('.videoOsdBottom');
     var on = !!(osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden'));
     if (PL.info) PL.info.classList.toggle('is-shown', on);
+    if (!on && !document.documentElement.classList.contains('jn-picking')) tracksClose();
   }
 
   /* where things sit: the title block just right of the back arrow, the
@@ -4523,6 +4543,7 @@ html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !impo
       PL.itemId = now.Id;
       return get('Users/' + uid() + '/Items/' + now.Id, { Fields: 'MediaStreams' }).then(function (it) {
         if (seq !== PL.seq || !it) return;
+        PL.streams = it.MediaStreams || [];
         var name = it.Type === 'Episode'
           ? (it.SeriesName || '') + (it.ParentIndexNumber != null ? ' S' + it.ParentIndexNumber : '') +
             (it.IndexNumber != null ? ', Ep ' + it.IndexNumber : '') + ' ' + (it.Name || '')
@@ -4551,6 +4572,142 @@ html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !impo
     }).catch(function () {});
   }
 
+  /* ---- subtitles and audio in one panel ---- */
+  var LANGS = { eng: 'en', ger: 'de', deu: 'de', fre: 'fr', fra: 'fr', spa: 'es', ita: 'it', jpn: 'ja', kor: 'ko',
+    chi: 'zh', zho: 'zh', por: 'pt', rus: 'ru', dut: 'nl', nld: 'nl', swe: 'sv', nor: 'no', nob: 'nb', dan: 'da',
+    fin: 'fi', pol: 'pl', tur: 'tr', ara: 'ar', hin: 'hi', heb: 'he', gre: 'el', ell: 'el', cze: 'cs', ces: 'cs',
+    hun: 'hu', tha: 'th', vie: 'vi', ind: 'id', may: 'ms', msa: 'ms', ukr: 'uk', rum: 'ro', ron: 'ro', fil: 'fil',
+    tam: 'ta', tel: 'te', mal: 'ml', ben: 'bn', cat: 'ca', ice: 'is', isl: 'is', per: 'fa', fas: 'fa' };
+  function langName(code) {
+    if (!code || code === 'und') return '';
+    var c = LANGS[code.toLowerCase()] || code;
+    try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c) || ''; } catch (e) { return ''; }
+  }
+  function trackLabel(m) {
+    var lang = langName(m.Language);
+    var base = m.Title && !/^(default|forced|sdh|stereo|surround|5\.1|7\.1)$/i.test(m.Title) ? m.Title : lang;
+    if (!base) base = (m.DisplayTitle || '').split(' - ')[0] || ('Track ' + m.Index);
+    if (m.IsHearingImpaired) base += ' (SDH)';
+    if (m.IsForced) base += ' (Forced)';
+    return base;
+  }
+  /* labels that come out the same get a little more detail */
+  function trackLabels(list) {
+    var labels = list.map(trackLabel), seen = {};
+    labels.forEach(function (l) { seen[l] = (seen[l] || 0) + 1; });
+    return labels.map(function (l, i) {
+      if (seen[l] < 2) return l;
+      var extra = (list[i].DisplayTitle || '').split(' - ').slice(1).filter(function (x) { return !/default/i.test(x); }).join(', ');
+      return extra ? l + ' · ' + extra : l + ' ' + (i + 1);
+    });
+  }
+
+  /* press Jellyfin's own menu for this choice, out of sight */
+  function pickTrack(kind, index) {
+    var jb = document.querySelector('.videoOsdBottom ' + (kind === 'audio' ? '.btnAudio' : '.btnSubtitles'));
+    if (!jb) return Promise.resolve(false);
+    var h = document.documentElement.classList;
+    h.add('jn-picking');
+    jb.click();
+    return new Promise(function (done) {
+      var tries = 0;
+      (function look() {
+        var sheet = document.querySelector('.actionSheet.opened') || document.querySelector('.actionSheet');
+        var item = sheet && sheet.querySelector('.actionSheetMenuItem[data-id="' + index + '"]');
+        if (item) { item.click(); done(true); }
+        else if (++tries > 25) {
+          /* not there: close the menu by keeping what was on */
+          var on = sheet && [].slice.call(sheet.querySelectorAll('.actionSheetMenuItem')).filter(function (b) {
+            var i = b.querySelector('.actionsheetMenuItemIcon');
+            return i && getComputedStyle(i).visibility === 'visible';
+          })[0];
+          if (on) on.click();
+          done(false);
+        } else setTimeout(look, 80);
+      })();
+    }).then(function (ok) {
+      setTimeout(function () { h.remove('jn-picking'); }, 450);
+      return ok;
+    });
+  }
+
+  function tracksClose() {
+    if (PL.tracks) PL.tracks.classList.remove('is-open');
+    if (PL.tbtn) PL.tbtn.classList.remove('is-on');
+  }
+
+  function tracksOpen() {
+    if (!PL.tracks) return;
+    var panel = PL.tracks;
+    get('Sessions', { DeviceId: api().deviceId() }).catch(function () { return null; }).then(function (ss) {
+      var ps = (ss && ss[0] && ss[0].PlayState) || {};
+      var subs = PL.streams.filter(function (m) { return m.Type === 'Subtitle'; });
+      var auds = PL.streams.filter(function (m) { return m.Type === 'Audio'; });
+      panel.innerHTML = '';
+      var col = function (title, kind, list, current, withOff) {
+        var c = el('div', 'jn-col');
+        c.appendChild(el('h4', null, title));
+        var opts = (withOff ? [{ Index: -1, _label: 'Off' }] : []).concat(list);
+        var labels = trackLabels(list);
+        opts.forEach(function (m) {
+          var b = el('button', m.Index === current ? 'is-on' : null, m._label || labels[list.indexOf(m)]);
+          b.type = 'button';
+          b.title = m.DisplayTitle || b.textContent;
+          b.addEventListener('click', function () {
+            [].forEach.call(c.querySelectorAll('button'), function (x) { x.classList.remove('is-on'); });
+            b.classList.add('is-on');
+            pickTrack(kind, m.Index);
+          });
+          c.appendChild(b);
+        });
+        if (!opts.length) c.appendChild(el('div', 'jn-none', 'None'));
+        panel.appendChild(c);
+      };
+      col('Subtitles', 'subs', subs, ps.SubtitleStreamIndex == null ? -1 : ps.SubtitleStreamIndex, true);
+      col('Audio', 'audio', auds, ps.AudioStreamIndex, false);
+      /* line it up under the button */
+      if (PL.tbtn) {
+        var r = PL.tbtn.getBoundingClientRect();
+        document.documentElement.style.setProperty('--jn-tracks-right', Math.max(12, Math.round(window.innerWidth - r.right - 40)) + 'px');
+      }
+      panel.classList.add('is-open');
+      if (PL.tbtn) PL.tbtn.classList.add('is-on');
+    });
+  }
+
+  function playerTracks(page, osd) {
+    var right = osd.querySelector('.buttons .btnSubtitles');
+    if (!right) return;
+    if (!PL.tbtn || !PL.tbtn.isConnected) {
+      var b = el('button', 'jn-btn-tracks autoSize paper-icon-button-light');
+      b.type = 'button';
+      b.title = 'Subtitles and audio';
+      b.setAttribute('aria-label', 'Subtitles and audio');
+      b.innerHTML = '<span class="xlargePaperIconButton material-icons closed_caption" aria-hidden="true"></span>';
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (PL.tracks && PL.tracks.classList.contains('is-open')) tracksClose(); else tracksOpen();
+      });
+      right.parentNode.insertBefore(b, right);
+      PL.tbtn = b;
+    }
+    if (!PL.tracks || !PL.tracks.isConnected) {
+      PL.tracks = el('div', 'jn-tracks');
+      ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend'].forEach(function (ev) {
+        PL.tracks.addEventListener(ev, function (e) { e.stopPropagation(); });
+      });
+      page.appendChild(PL.tracks);
+    }
+    if (!PL.docBound) {
+      PL.docBound = true;
+      /* a press anywhere else closes it */
+      document.addEventListener('pointerdown', function (e) {
+        if (PL.tracks && PL.tracks.classList.contains('is-open') && !PL.tracks.contains(e.target) && PL.tbtn && !PL.tbtn.contains(e.target)) tracksClose();
+      }, true);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tracksClose(); }, true);
+    }
+  }
+
   function playerCheck() {
     var page = document.getElementById('videoOsdPage');
     var osd = page && document.querySelector('.videoOsdBottom');
@@ -4558,6 +4715,7 @@ html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !impo
     if (!CONFIG.nowPlayer || !osd || page.classList.contains('hide')) {
       root.classList.remove('jn-player');
       if (PL.info) { PL.info.remove(); PL.info = null; PL.itemId = null; }
+      if (PL.tracks) { PL.tracks.remove(); PL.tracks = null; }
       if (PL.watch) { PL.watch.disconnect(); PL.watch = null; }
       return;
     }
@@ -4591,6 +4749,7 @@ html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !impo
       if (p) PL.watch.observe(p, { childList: true, characterData: true, subtree: true });
     }
     if (!PL.itemId) playerInfo();
+    playerTracks(page, osd);
     playerShown();
     playerTime();
     playerPlace();
