@@ -1,21 +1,22 @@
 # JellyNow branding
 
-<p align="center"><img src="logo/jellynow-icon-256.png" width="160" alt="JellyNow logo: a dark teal jellyfish in a teal jelly blob, on white"></p>
+<p align="center"><img src="logo/jellynow-icon-256.png" width="160" alt="JellyNow logo: a white jellyfish in a teal jelly blob, on a near-black background"></p>
 
-The JellyNow logo is a hand-drawn jellyfish inside a teal **jelly blob**: a
-soft, wibbly-wobbly circle with a glossy shine.
-It grew out of the "o" in the JellyNow wordmark sketches. The colours step from
-light to dark: **white**, then **JellyNow Teal**, then **Dark Teal**.
+The JellyNow logo is a white, hand-drawn jellyfish inside a teal **jelly
+blob**: a soft, wibbly-wobbly circle with a glossy shine, on **Night**, the
+app's own near-black. It grew out of the "o" in the JellyNow wordmark
+sketches. The colours run from dark to light: **Night**, then **JellyNow
+Teal**, then **white**.
 
 ## Logo files
 
 | File | Use it for |
 |---|---|
-| [`logo/jellynow-icon.svg`](logo/jellynow-icon.svg) | The main logo, as a square with a white background. App icons, social images, anywhere it sits alone. |
+| [`logo/jellynow-icon.svg`](logo/jellynow-icon.svg) | The main logo, as a square with a Night background (matches the app). App icons, social images, anywhere it sits alone. |
 | `logo/jellynow-icon-1024.png`, `-512`, `-256` | The same as PNG pictures. |
-| [`logo/jellynow-mark.svg`](logo/jellynow-mark.svg) | The jelly blob and jellyfish only, with no background. For putting on a colour or photo of your own. |
+| [`logo/jellynow-mark.svg`](logo/jellynow-mark.svg) | The jelly blob and jellyfish only, with no background. For putting on a colour or photo of your own. It works on light and dark backgrounds. |
 | `logo/jellynow-mark-1024.png`, `-512`, `-256` | The same as PNG pictures, with a transparent background. |
-| [`logo/jellynow-favicon.svg`](logo/jellynow-favicon.svg) | A simpler version for very small sizes (browser tabs, 16–32 px): no shine, fewer and thicker tentacles, and a thin white rim so it shows on dark and light tabs. |
+| [`logo/jellynow-favicon.svg`](logo/jellynow-favicon.svg) | A simpler version for very small sizes (browser tabs, 16–32 px): no shine, fewer and thicker tentacles, and a thin Night rim like the app icon. |
 
 The app installs its own copies from [`web/icons/`](../web/icons). Those are
 the home-screen icons (180, 192 and 512 px) and the tab icon.
@@ -26,11 +27,11 @@ the home-screen icons (180, 192 and 512 px) and the tab icon.
 
 | Name | Hex | RGB | Where it's used |
 |---|---|---|---|
-| **White** | `#FFFFFF` | 255, 255, 255 | Logo background, text, the Play button |
+| **White** | `#FFFFFF` | 255, 255, 255 | The jellyfish, text, the Play button |
 | **JellyNow Teal** | `#19A7A3` | 25, 167, 163 | The logo's jelly blob, focus outlines, labels, highlights. The main brand colour. |
 | **Light Teal** | `#22C3BE` | 34, 195, 190 | A brighter teal for small highlights on dark backgrounds |
-| **Dark Teal** | `#13242A` | 19, 36, 42 | The jellyfish, and panels and cards in the app |
-| **Night** | `#0B1315` | 11, 19, 21 | The app's background |
+| **Dark Teal** | `#13242A` | 19, 36, 42 | Panels and cards in the app |
+| **Night** | `#0B1315` | 11, 19, 21 | The app's background, and the logo's background |
 
 In `web/jellynow.css` the teal is `--now-focus` and the background is
 `--now-bg`.
@@ -48,8 +49,8 @@ In `web/jellynow.css` the teal is `--now-focus` and the background is
 
 - Leave clear space around it of at least a quarter of its width.
 - Don't recolour the jellyfish or the blob, stretch the logo, or add shadows
-  or outlines. On a dark background, use the mark on its own: the teal blob
-  stands out without the white square.
+  or outlines. On a background that isn't Night, use the mark on its own:
+  the teal blob stands out on light and dark colours.
 - Below about 48 px, use the favicon version, since the thin tentacles blur at
   small sizes.
 - JellyNow is an independent theme for [Jellyfin](https://jellyfin.org). It's
