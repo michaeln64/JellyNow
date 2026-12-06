@@ -3971,9 +3971,44 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     st.setProperty('--jn-anchor-h', r.height + 'px');
     requestAnimationFrame(function () { b.click(); });
   }
-  /* round Cast / Watch Together buttons for a page's button row */
+  /* AirPlay on Apple devices (Safari's own picker); Cast to Google devices
+     where Chromecast works (Chrome, Edge, Android). Firefox gets neither. */
+  var CAN_AIRPLAY = !!window.WebKitPlaybackTargetAvailabilityEvent;
+  var CAN_CAST = !CAN_AIRPLAY && !!(window.chrome || window.NativeShell);
+  var ICON_AIRPLAY = '<svg viewBox="0 0 24 24"><path d="M6 22h12l-6-6zM21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3V5h18v12h-4v2h4c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg>';
+
+  /* AirPlay: Safari only offers the picker for something that's playing, so
+     start it (Play or Resume, as the page's main button would), then open the
+     picker on Jellyfin's player as soon as it appears. If Safari won't open it
+     without another tap, the AirPlay button in the player's controls does. */
+  function airplayButton(row, cls) {
+    var b = el('button', cls + ' jn-share');
+    b.type = 'button';
+    b.title = 'AirPlay';
+    b.setAttribute('aria-label', 'AirPlay');
+    b.innerHTML = ICON_AIRPLAY;
+    b.addEventListener('click', function () {
+      var main = row.querySelector('.nd-btn.is-main');
+      if (!main) return;
+      main.click();
+      var tries = 0;
+      (function wait() {
+        var v = document.querySelector('video.htmlvideoplayer, video, audio');
+        if (v && v.webkitShowPlaybackTargetPicker && (v.readyState > 0 || v.src)) {
+          try { v.webkitShowPlaybackTargetPicker(); } catch (e) { /* the player's own AirPlay button */ }
+          return;
+        }
+        if (++tries < 40) setTimeout(wait, 250);
+      })();
+    });
+    row.appendChild(b);
+  }
+
+  /* Cast / AirPlay and Party buttons for a page's button row */
   function shareButtons(row, cls) {
+    if (CAN_AIRPLAY) airplayButton(row, cls);
     [['Cast to Device', 'Cast'], ['SyncPlay', 'Party']].forEach(function (x) {
+      if (x[0] === 'Cast to Device' && !CAN_CAST) return;
       var hb = headerButton(x[0]);
       if (!hb) return;
       var b = el('button', cls + ' jn-share');

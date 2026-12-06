@@ -66,7 +66,8 @@ The full list, with notes on how it's built, is in [FEATURES.md](FEATURES.md).
 - **Collection pages** in the film style: the collection's backdrop (or its
   newest film's), number of films and the years they span, **Play / Shuffle /
   Mark watched**, then every film in it as posters, oldest first.
-- **Cast and Party (SyncPlay, watch together)** sit with the Play buttons on film,
+- **AirPlay** (iPhone, iPad, Mac Safari) or **Cast** to Google devices
+  (Chrome, Android), and **Party** (SyncPlay, watch together), sit with the Play buttons on film,
   show and album pages instead of in the top bar.
 - **Settings page** behind the cog, in the same style: your picture and name,
   then Profile, Quick Connect, Remote Control, Playback, Subtitles, Display,
