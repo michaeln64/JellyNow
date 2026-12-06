@@ -3728,6 +3728,9 @@ html.nn-on header.MuiAppBar-root button:is([aria-label="SyncPlay"],[aria-label="
    the top of the page after a refresh. Let clicks go through it. */
 @media (min-width:801px){
   html.nn-on header.MuiAppBar-root{pointer-events:none !important;}
+  /* Jellyfin shows its side-menu button on smaller screens; the NOW menu
+     already has everything in it */
+  html.nn-on header.MuiAppBar-root button[aria-label="Open Menu"]{display:none !important;}
 }
 /* phones: Jellyfin's side menu (the ☰ drawer) in the NOW style, laid out
    like the Settings list, with only what the NOW menu has */
