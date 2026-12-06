@@ -38,10 +38,12 @@ In `web/jellynow.css` the teal is `--now-focus` and the background is
 
 ## Type
 
-- **Phones:** [Figtree](https://fonts.google.com/specimen/Figtree), a free
-  font close to the rounded style of the NOW app.
-- **Laptop and TV:** the device's own system font (San Francisco, Segoe UI,
-  Roboto).
+- **Everywhere:** [Figtree](https://fonts.google.com/specimen/Figtree), a free
+  font close to the rounded style of the NOW app, on phones, iPads, laptops
+  and TVs. If it can't load, the device's own system font (San Francisco,
+  Segoe UI, Roboto) stands in.
+- **Top bar:** links in medium weight (500); the page you're on in bold
+  Light Teal `#22C3BE` with a Light Teal underline.
 - **Banner titles:** thin capitals (weight 300) with a little extra letter
   spacing.
 

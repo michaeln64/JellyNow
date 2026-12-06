@@ -38,6 +38,9 @@ built, for anyone making something similar.
 
 ## Top menu
 
+- **Font:** the whole site uses **Figtree**, a free font close to the NOW
+  app's own. The page you're on is picked out in bold Light Teal.
+
 - Your server name as a bold wordmark, then **Search, Home, your libraries
   and a settings cog**, centred like NOW. A thin underline marks the page
   you're on.
@@ -49,8 +52,7 @@ built, for anyone making something similar.
   - a row of tabs under it (Home and your libraries) on Home and the library
     pages, with a white bar under the one you're on;
   - **Home, Search and Next Up** along the bottom;
-  - the tab row is centred, and the text is in **Figtree**, a free font
-    close to the NOW app's own;
+  - the tab row is centred;
   - on Home, the Continue Watching card has a full-width row to itself
     (short enough that the next row still shows), and the other rows have a
     heading with **View All** on the right instead of a label tile;
