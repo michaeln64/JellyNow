@@ -46,8 +46,8 @@
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
-    showClassicsRow: true,     // "Classics" row under Binge Worthy: well-rated shows from 20+ years ago
-    classicsYears: 20,         // how old a show must be (years since it first aired) to count as a classic
+    showClassicsRow: true,     // "Classics" row under Binge Worthy: well-rated films from 20+ years ago
+    classicsYears: 20,         // how old a film must be (years since it came out) to count as a classic
     classicsMinRating: 7,      // lowest rating (out of 10) for Classics
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     continueInNextUp: true,    // Next Up row and page start with part-watched films and episodes (the row skips the one in the first row's card)
@@ -583,11 +583,11 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
              MinCommunityRating: CONFIG.bingeMinRating, SortBy: 'CommunityRating,SortName', SortOrder: 'Descending' };
   }
 
-  /* well-loved shows that first aired a good while ago, best first */
+  /* well-loved films that came out a good while ago, best first */
   function classicsQuery() {
     var d = new Date();
     d.setFullYear(d.getFullYear() - (CONFIG.classicsYears || 20));
-    return { IncludeItemTypes: 'Series', Recursive: true, MaxPremiereDate: d.toISOString(),
+    return { IncludeItemTypes: 'Movie', Recursive: true, MaxPremiereDate: d.toISOString(),
              MinCommunityRating: CONFIG.classicsMinRating, SortBy: 'CommunityRating,SortName', SortOrder: 'Descending' };
   }
 
@@ -787,7 +787,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         if (br) rows.appendChild(br);
       }
       if (type === 'tvshows' && CONFIG.showClassicsRow && (data.classics || []).length) {
-        var cr = row(null, data.classics, { text: 'Classics', href: libraryHash(v, 'tvshows') + '&jnview=classics' }, { size: 'poster' });
+        var cr = row(null, data.classics, { text: 'Classics', href: libraryHash(v, 'movies') + '&jnview=classics' }, { size: 'poster' });
         if (cr) rows.appendChild(cr);
       }
       if (type === 'movies' && CONFIG.showMovieCollections) {
