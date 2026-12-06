@@ -2981,8 +2981,12 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     h.add('nst-on');                                // Jellyfin's list stays hidden underneath
     h.toggle('nst-side', side);
     if (ST.el && ST.user && ST.user.Id === uid()) {
-      if (!ST.el.isConnected) { document.body.appendChild(ST.el); restoreFocus(ST.lastFocus, ST.el); }
+      var back = !ST.el.isConnected;
+      if (back) { document.body.appendChild(ST.el); if (ST.peek) peek(null); }
       settingsSide(side);
+      /* back from another page (Dashboard, say): with a setting open, land on
+         that setting, not on whatever was last pointed at */
+      if (back) restoreFocus((side && ST.el.querySelector('.nst-item.is-sel')) || ST.lastFocus, ST.el);
       return;
     }
     if (ST.loading) return;
@@ -3533,6 +3537,23 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
     focusEl(best);
   }
 
+  /* Back on a keyboard (Backspace or Escape), like a remote's Back button:
+     film/show, browse and settings pages. Not while typing, not with a menu
+     or dialog open, and not on search or sign-in, which use those keys. */
+  function backKey(e) {
+    if (!/^(Backspace|Escape|BrowserBack|GoBack)$/.test(e.key) || e.defaultPrevented ||
+        e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var area = activeArea();
+    if (!area || area === SR.el || (typeof L !== 'undefined' && area === L.el)) return;
+    var t = document.activeElement;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (document.querySelector('.MuiPopover-root, .MuiModal-root, .dialogContainer .dialog, [role=listbox], [role=menu]')) return;
+    if (/^#\/home/.test(location.hash) || history.length < 2) return;
+    e.preventDefault();
+    e.stopPropagation();                            // so Jellyfin doesn't go back a second time
+    history.back();
+  }
+
   /* Enter / OK on things that aren't links or buttons (the banner) */
   function enterKey(e) {
     if (e.key !== 'Enter' || e.defaultPrevented) return;
@@ -3565,6 +3586,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
   function setupRemote() {
     document.addEventListener('keydown', spatialKey, true);   // before Jellyfin's own handler
     document.addEventListener('keydown', enterKey, true);
+    document.addEventListener('keydown', backKey);
     document.addEventListener('focusin', rememberFocus, true);
   }
 
