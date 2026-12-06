@@ -3784,8 +3784,12 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
 #now-nav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(64px + env(safe-area-inset-top,0px));
   padding-top:env(safe-area-inset-top,0px);z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 #now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,.55) 60%,rgba(11,19,21,0));transition:background .25s ease;}
-html.nn-solid #now-nav::before,html.nd-scrolled #now-nav::before{bottom:0;background:rgba(11,19,21,.97);}
+  background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,.55) 60%,rgba(11,19,21,0));}
+/* the solid layer fades in as the banner scrolls away (--nn-solid, 0 to 1),
+   with a soft shadow under it rather than a hard edge */
+#now-nav::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
+  background:rgba(11,19,21,.97);box-shadow:0 8px 18px -4px rgba(11,19,21,.85);opacity:var(--nn-solid,0);}
+html.nd-scrolled #now-nav::after{opacity:1;transition:opacity .2s ease;}
 @media (min-width:801px){
   html.nn-on header.MuiAppBar-root{background:none !important;}     /* the NOW bar has its own */
 }
@@ -3813,7 +3817,7 @@ html.nn-solid #now-nav::before,html.nd-scrolled #now-nav::before{bottom:0;backgr
   :root{--now-font:'Figtree Variable',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
   html.nn-on header.MuiAppBar-root{visibility:hidden !important;pointer-events:none !important;}
   #now-nav{height:0;padding:0;}
-  #now-nav::before{display:none;}                 /* phones: the top bar has its own background */
+  #now-nav::before,#now-nav::after{display:none;}  /* phones: the top bar has its own background */
   #now-nav .nn-logo,#now-nav .nn-links{display:none;}
   #now-nav .nn-mtop{display:flex;position:fixed;top:0;left:0;right:0;height:52px;align-items:center;justify-content:center;
     background:var(--now-bg,#0b1315);pointer-events:auto;}
@@ -4119,11 +4123,24 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     return nav;
   }
 
+  /* how solid the bar is: 0 at the top of a page, 1 once the banner (or the
+     first 200px) has scrolled away, gradually in between */
+  function navSolid() {
+    var hero = document.querySelector('#' + ID + ' .nh-hero');
+    var span = hero && hero.offsetParent ? Math.max(120, hero.offsetHeight * 0.65) : 200;
+    var v = Math.max(0, Math.min(1, window.scrollY / span));
+    document.documentElement.style.setProperty('--nn-solid', v.toFixed(3));
+  }
+
   function placeNav() {
     if (!CONFIG.nowMenu) return;
     var header = document.querySelector('header.MuiAppBar-root');
     var userId = uid();
-    var player = /^#\/(video|queue|nowplaying)/.test(location.hash);
+    /* watching something: by address, or as soon as Jellyfin's player is up
+       (on an iPad it can show, and load for a while, before the address changes) */
+    var vp = document.querySelector('.videoPlayerContainer');
+    var player = /^#\/(video|queue|nowplaying)/.test(location.hash) ||
+      !!(vp && !vp.classList.contains('hide') && vp.getClientRects().length);   // (it's fixed, so no offsetParent)
     /* the Dashboard, Metadata Manager and plugin pages have Jellyfin's own
        admin top bar (back arrow, side menu): leave those as they are */
     var admin = /^#\/(dashboard|metadata|configurationpage)(\/|\?|$)/.test(location.hash);
@@ -4148,6 +4165,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
       return;
     }
     addNavStyles();
+    navSolid();
     if (!NAV.el) NAV.el = navBuild();
     if (!NAV.el.isConnected) document.body.appendChild(NAV.el);
     document.documentElement.classList.add('nn-on');
@@ -4401,10 +4419,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     window.addEventListener('scroll', function () {
       if (solidTick) return;
       solidTick = true;
-      requestAnimationFrame(function () {
-        solidTick = false;
-        document.documentElement.classList.toggle('nn-solid', window.scrollY > 40);
-      });
+      requestAnimationFrame(function () { solidTick = false; navSolid(); });
     }, { passive: true });
     /* react the moment the address changes. A link click fires popstate
        straight away, but hashchange only after Jellyfin has spent ~0.25 s
