@@ -1814,11 +1814,11 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   #${DID} .nd-meta{font-size:.82rem;gap:.45em;margin:0 0 1em;color:rgba(255,255,255,.7);}
   #${DID} .nd-stars,#${DID} .nd-stars + .nd-sep,#${DID} .nd-badge.is-q{display:none;}
   #${DID} .nd-credits{display:none;}
-  #${DID} .nd-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:.3em;margin:0 0 1.1em;}
-  #${DID} .nd-actions .nd-btn.is-main{grid-column:1/-1;justify-content:center;height:3em;font-size:1rem;margin-bottom:.6em;}
+  #${DID} .nd-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.3em .4em;margin:0 0 1.1em;}
+  #${DID} .nd-actions .nd-btn.is-main{flex:0 0 100%;justify-content:center;text-align:center;height:3em;font-size:1rem;margin-bottom:.6em;}
   #${DID} .nd-actions .nd-btn:not(.is-main){flex-direction:column;justify-content:flex-start;gap:.45em;height:auto;
     padding:.5em .2em;background:none;font-size:.7rem;font-weight:500;color:rgba(255,255,255,.8);white-space:normal;
-    text-align:center;line-height:1.2;width:auto;}
+    text-align:center;line-height:1.2;width:74px;flex:0 0 74px;}
   #${DID} .nd-actions .nd-btn:not(.is-main) svg{width:1.6rem;height:1.6rem;}
   #${DID} .nd-actions .nd-btn.is-on{background:none;color:var(--now-focus,#19a7a3);}
   #${DID} .nd-actions .nd-btn.nd-round::after{content:attr(title);}
