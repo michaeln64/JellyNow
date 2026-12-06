@@ -4465,6 +4465,11 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
       b.type = 'button';
       b.innerHTML = '<svg class="jn-i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
                     '<svg class="jn-i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+      /* Jellyfin pauses/plays on any press of the video too: keep this
+         button's presses to itself, or the two cancel out */
+      ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick'].forEach(function (ev) {
+        b.addEventListener(ev, function (e) { e.stopPropagation(); });
+      });
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         var jb = document.querySelector('.videoOsdBottom .btnPause');
