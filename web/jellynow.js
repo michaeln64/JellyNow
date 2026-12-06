@@ -4666,6 +4666,19 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
   function tracksClose() {
     if (PL.tracks) PL.tracks.classList.remove('is-open');
     if (PL.tbtn) PL.tbtn.classList.remove('is-on');
+    clearInterval(PL.awake);
+  }
+
+  /* Jellyfin hides its controls after a few seconds without the mouse
+     moving; while the panel's open, keep them up */
+  function tracksAwake() {
+    clearInterval(PL.awake);
+    var n = 0;
+    PL.awake = setInterval(function () {
+      if (!PL.tracks || !PL.tracks.classList.contains('is-open')) { clearInterval(PL.awake); return; }
+      n++;
+      document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 10 + (n % 2) * 20, clientY: 10 + (n % 2) * 20 }));
+    }, 1500);
   }
 
   function tracksOpen() {
@@ -4705,6 +4718,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
       }
       panel.classList.add('is-open');
       if (PL.tbtn) PL.tbtn.classList.add('is-on');
+      tracksAwake();
     });
   }
 
@@ -4717,6 +4731,10 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
       b.title = 'Subtitles and audio';
       b.setAttribute('aria-label', 'Subtitles and audio');
       b.innerHTML = '<span class="xlargePaperIconButton material-icons closed_caption" aria-hidden="true"></span>';
+      /* keep its presses to itself: Jellyfin would hide the controls (and the panel with them) */
+      ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick'].forEach(function (ev) {
+        b.addEventListener(ev, function (e) { e.stopPropagation(); });
+      });
       b.addEventListener('click', function (e) {
         e.stopPropagation();
         if (PL.tracks && PL.tracks.classList.contains('is-open')) tracksClose(); else tracksOpen();
