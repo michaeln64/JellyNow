@@ -1,0 +1,197 @@
+# JellyNow features
+
+Everything JellyNow adds to Jellyfin's web interface (Jellyfin 12, Modern
+layout). Each feature can be switched off in `jellynow.json`; see the
+Settings table in the [README](README.md). The last section explains how it's
+built, for anyone making something similar.
+
+## Home screen
+
+- **Rotating banner:** random films and shows with a studio label, the title
+  in thin capitals, genre, seasons or running time, year, age rating and a
+  short description. It changes every 9 seconds, and selecting it opens the
+  title.
+- **Home / New and Trending tabs:** big 16:9 tiles of your newest films and
+  shows. The first one is a NOW-style **Continue Watching** card (slightly
+  squarer, 5:4) for what you watched last, showing the time left.
+- **Next Up** opens with a "View All" tile. Titles you're part-way through
+  come first, with time left, then the next episodes.
+- **A row for each library:**
+  - films and shows as portrait posters;
+  - music as square covers (off by default).
+- **Movie Collections** row under the films.
+- **Networks** row under the shows: Netflix, Apple TV, HBO, FOX, Paramount+,
+  Prime Video, Hulu, CBS and Disney+.
+  - Each tile shows the network's logo in white over the picture of its newest
+    show.
+  - The list, the order and the names each network goes by can all be
+    changed.
+- **Binge Worthy:** your top-rated shows with episodes still to watch, with
+  a View All page.
+- **Instant start:** the home screen is kept on the device, so it appears at
+  once and then refreshes quietly in the background.
+
+## Top menu
+
+- Your server name as a bold wordmark, then **Search, Home, your libraries
+  and a settings cog**, centred like NOW. A thin underline marks the page
+  you're on.
+- A **teal dot on the cog** means a JellyNow update is out.
+- Hidden on admin pages, where Jellyfin's own menu stays. Phones keep
+  Jellyfin's top bar.
+
+## Browse pages (Movies, Shows, Music)
+
+- A poster grid on the left with a "1 of 558" counter. On the right are the
+  selected title's backdrop and details: stars, year, running time or seasons,
+  age rating and description.
+- **Sorts:**
+  - Films and shows: Recently Added, A–Z, Top Rated.
+  - Music: Recently Added, Albums A–Z, Artists A–Z. Artists A–Z shows the
+    artists themselves, with their picture and name.
+- **View All pages** in the same style:
+  - Next Up and Networks as big wide pictures;
+  - Movie Collections as posters, with its own sorts;
+  - each network's shows.
+- **Smooth loading:** the page appears in one go rather than piece by piece,
+  posters fade in, and the backdrop cross-fades between titles.
+
+## Title pages
+
+- **Films:**
+  - a full-screen backdrop with the title's logo;
+  - stars, year, running time, genres and age rating;
+  - picture and sound badges: 4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles;
+  - the description, cast and director;
+  - **Play / Resume** (with time left), **Start over**, **Trailer** and **Mark
+    watched**;
+  - **Cast** and **More Like This** rows.
+- **Shows:**
+  - **Play S1:E3** for the next episode;
+  - season tabs and episode cards with pictures, progress bars and synopses
+    (select one to play it).
+- **Episodes:**
+  - the show's logo with "S1:E3 · title";
+  - Resume, Start over, Mark watched and Go to show;
+  - the rest of the season, with this episode marked.
+- **Albums:**
+  - the cover over a blurred copy of itself;
+  - the artist (a link to their page), year, tracks, length and genres;
+  - **Play / Shuffle / Instant Mix**;
+  - a track list (select a track to play from there);
+  - **More by** the same artist.
+- **Artists:**
+  - their round photo over their backdrop;
+  - album count, genres and biography;
+  - Play, Shuffle and Instant Mix, then their albums.
+- **Collections:**
+  - the collection's backdrop, or its newest film's if it has none;
+  - the number of films and the years they span;
+  - Play, Shuffle and Mark watched;
+  - every film as a poster, oldest first.
+- **Cast** and **Watch together (SyncPlay)** are square buttons beside Play,
+  not in the top bar.
+- **Fast:**
+  - a page starts loading, backdrop included, as soon as its tile is pointed
+    at or selected;
+  - the last four pages are kept, so Back is instant and returns to the same
+    place and tile;
+  - after playback, the resume time and watched state update.
+- People keep Jellyfin's own page.
+
+## Search
+
+- A search box with an **on-screen keyboard** (letters, numbers, Space,
+  delete, Clear) for remotes. Typing on a keyboard works too.
+- Results in rows: Movies, Shows, Episodes, Collections, People, Albums and
+  Artists, each with a count.
+- Coming back to search keeps your words and results.
+
+## Settings
+
+- A NOW-style page behind the cog with your picture and name. Then:
+  - Profile, Quick Connect, Remote Control;
+  - Playback, Subtitles, Display, Home, Controls;
+  - for admins, Dashboard and Metadata Manager;
+  - Updates;
+  - Sign Out, which asks you to press it twice.
+- Choosing a setting opens Jellyfin's own form **on the right, beside the
+  list**, restyled to match. Everything saves exactly as before.
+- **Hover preview:** with a form open, pointing at another choice shows its
+  name and description over the form.
+- **Display** hides the options that would undo JellyNow or no longer do
+  anything:
+  - Display mode, Theme, Custom CSS, Disable server CSS and Dashboard theme;
+  - Details Banner, Library page size and Backdrops.
+- **Updates** shows:
+  - the installed version;
+  - whether GitHub has a newer one (checked at most every 2 minutes);
+  - what changed;
+  - the one-line update command, with a Copy button.
+- The background is plain teal, or optionally the blurred banner picture.
+
+## Sign-in
+
+- **"Who's watching?"** with everyone's picture. Then a **PIN pad** that
+  works with touch, keyboard or remote.
+- The PIN is the account's own Jellyfin password set to digits, so nothing
+  changes on the server.
+- **Use password instead**, **Other user** and **Quick Connect** are styled
+  to match.
+- `#/login?jn=0` always opens Jellyfin's own sign-in page.
+
+## Remote control and keyboard
+
+- **Arrow keys and remotes** move between tiles and buttons on every NOW page:
+  - up and down go row by row, left and right along a row;
+  - Up from the top reaches the menu, and OK opens.
+- **Back** returns to the tile you were on. On a keyboard, **Backspace or
+  Escape** goes back from title, browse and settings pages. Search and
+  sign-in keep those keys for typing.
+- On Settings, Right moves from the list into the open form and Left moves
+  back.
+- A teal focus outline shows what's selected.
+
+## Admin pages
+
+- The Dashboard and Metadata Manager keep Jellyfin's layout but get NOW
+  colours: the teal-black background and teal accents.
+
+## Look and loading
+
+- Teal-black theme, a teal focus outline, white Play buttons and quieter row
+  titles. Colours are variables at the top of `jellynow.css`.
+- A **plain teal loading screen** that fades out once the first page is
+  ready.
+- Pictures are WebP where possible and only load as they come into view.
+- Removes the Abyss Spotlight banner if it's installed.
+
+## Install and updates
+
+- **One-command install** on LinuxServer Jellyfin images. It finds your
+  folders, keeps your `jellynow.json` and restarts Jellyfin.
+- A startup script puts JellyNow back after every Jellyfin update.
+- The installer records the installed version, which the Updates panel uses.
+- A one-command uninstall.
+
+## How it's built (for other projects)
+
+- **No plugins and no server changes.** It's one CSS file and one script,
+  added to Jellyfin's `index.html` by a LinuxServer
+  `/custom-cont-init.d` startup script.
+- **Overlays rather than rewrites.** Each NOW page is a fixed layer drawn
+  over Jellyfin's own page, which stays underneath, hidden. Jellyfin's
+  routing, player and settings keep working untouched.
+- **Actions press Jellyfin's own buttons.** Play, Shuffle, Trailer, Cast and
+  the rest find the matching button on the hidden Jellyfin page for that item
+  and click it. Playback, queues and SyncPlay therefore behave exactly as
+  Jellyfin intends.
+- **Data comes from the signed-in user's API session** (`ApiClient`), so
+  each user sees only their own libraries and progress.
+- **Watches the page cheaply:** a MutationObserver that is throttled to
+  120 ms and paused while the tab is in the background, plus route checks on
+  hash changes.
+- **Spatial navigation:** arrow keys move to the nearest focusable element
+  in that direction, within the current page area.
+- **Settings are cached** in `localStorage` so the first screen doesn't wait
+  for `jellynow.json`.
