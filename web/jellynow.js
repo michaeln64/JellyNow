@@ -3719,6 +3719,10 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
     background:none;border:0;cursor:pointer;color:#fff;}
   #now-nav .nn-mtop .nn-cog svg{width:23px;height:23px;}
   #now-nav .nn-mtop .nn-cog.has-update::before{top:8px;right:7px;}
+  #now-nav .nn-mback{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;padding:10px;
+    background:none;border:0;cursor:pointer;color:#fff;}
+  #now-nav .nn-mback svg{width:24px;height:24px;fill:currentColor;}
+  html.nn-root #now-nav .nn-mback{display:none;}
   html.nd-on #now-nav .nn-mtop{background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,0));}
   html.nn-tabs #now-nav .nn-tabs{display:flex;position:fixed;top:52px;left:0;right:0;height:44px;gap:1.7em;padding:0 16px;
     overflow-x:auto;scrollbar-width:none;background:var(--now-bg,#0b1315);border-bottom:1px solid rgba(255,255,255,.1);
@@ -3823,6 +3827,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
        bar's Home stays lit there, as in the NOW app */
     var lib = /^#\/(home)?(\?|$)/.test(h) || (/^#\/(movies|tv|music)(\?|$)/.test(h) && !q.get('jnview'));
     document.documentElement.classList.toggle('nn-tabs', lib);
+    document.documentElement.classList.toggle('nn-root', lib || h.indexOf('#/search') === 0 || /^#\/list\?type=nextup/.test(h));
     NAV.el.querySelectorAll('[data-b]').forEach(function (a) {
       var k = a.getAttribute('data-b');
       var on = k === 'home' ? lib : k === 'search' ? h.indexOf('#/search') === 0 : /^#\/list\?type=nextup/.test(h);
@@ -3933,6 +3938,13 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     mcog.removeAttribute('data-k');
     mcog.addEventListener('click', openUserMenu);
     mtop.appendChild(mcog);
+    var mback = el('button', 'nn-mback');
+    mback.type = 'button';
+    mback.setAttribute('aria-label', 'Back');
+    mback.title = 'Back';
+    mback.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>';
+    mback.addEventListener('click', function () { if (history.length > 1) history.back(); else location.hash = '#/home'; });
+    mtop.appendChild(mback);
     nav.appendChild(mtop);
     var tabs = el('div', 'nn-tabs');
     links.querySelectorAll('a[data-k]').forEach(function (a) {
