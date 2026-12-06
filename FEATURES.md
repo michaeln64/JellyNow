@@ -137,8 +137,9 @@ built, for anyone making something similar.
   - Sign Out, which asks you to press it twice.
 - Choosing a setting opens Jellyfin's own form **on the right, beside the
   list**, restyled to match. Everything saves exactly as before.
-- **Hover preview:** with a form open, pointing at another choice shows its
-  name and description over the form.
+- **Calm:** before a setting is chosen, pointing at one shows its name and
+  description on the right. Once a form is open nothing covers it, and the
+  list stays still when you switch settings.
 - **Display** hides the options that would undo JellyNow or no longer do
   anything:
   - Display mode, Theme, Custom CSS, Disable server CSS and Dashboard theme;
