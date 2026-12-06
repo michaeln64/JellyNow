@@ -10,6 +10,8 @@ each user only sees their own libraries and watch progress.
 
 ## What you get
 
+The full list, with notes on how it's built, is in [FEATURES.md](FEATURES.md).
+
 - **Banner:** random films and shows from your libraries, with a studio label,
   the title in thin capitals, genre, seasons or running time, year, age rating
   and a two-line description. Changes every 9 seconds; click to open the title.
@@ -90,7 +92,7 @@ each user only sees their own libraries and watch progress.
 - **Remote and arrow keys** on every NOW page: Home, Movies/Shows/Music,
   search and film/show pages. Up and down move row by row, left and right
   along a row, Up from the top reaches the menu, OK opens. Back returns to the
-  tile you were on.
+  tile you were on. On a keyboard, Backspace or Escape goes back.
 - **Fast:** the home screen is kept on the device and appears instantly, then
   refreshes quietly; pictures are WebP where possible and only load as they
   come into view; a film's details and backdrop start loading as soon as its
