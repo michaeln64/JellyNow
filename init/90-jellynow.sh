@@ -42,6 +42,7 @@ sed -i -E \
   -e 's#<script[^>]*now-hero\.js[^>]*></script>##g' \
   -e 's#<script[^>]*data-jellynow[^>]*></script>##g' \
   -e 's#<link[^>]*data-jellynow[^>]*>##g' \
+  -e 's#<meta[^>]*data-jellynow[^>]*>##g' \
   -e 's#rel="jn-off-([a-z -]+)"#rel="\1"#g' \
   "$INDEX"
 rm -f "$WEB/ui/spotlight-loader.js" "$WEB/ui/spotlight.html" "$WEB/now-hero.js"
@@ -78,8 +79,8 @@ if [ -d "$SRC/icons" ]; then
   cp -r "$SRC/icons" "$WEB/jellynow/icons"
   cat > "$WEB/jellynow/manifest.json" <<'MANIFEST'
 {
-  "name": "Jellyfin",
-  "short_name": "Jellyfin",
+  "name": "JellyNow",
+  "short_name": "JellyNow",
   "description": "Jellyfin, with the JellyNow look",
   "start_url": "../index.html#/home",
   "scope": "../",
@@ -96,7 +97,7 @@ MANIFEST
   sed -i -E \
     -e 's#rel="(manifest|apple-touch-icon|shortcut icon|icon)"#rel="jn-off-\1"#g' \
     "$INDEX"
-  sed -i "s#</head>#<link rel=\"manifest\" href=\"jellynow/manifest.json?v=$VER\" data-jellynow><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"jellynow/icons/apple-touch-icon.png?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/svg+xml\" href=\"jellynow/icons/favicon.svg?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"jellynow/icons/favicon-32.png?v=$VER\" data-jellynow></head>#" "$INDEX"
+  sed -i "s#</head>#<link rel=\"manifest\" href=\"jellynow/manifest.json?v=$VER\" data-jellynow><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"jellynow/icons/apple-touch-icon.png?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/svg+xml\" href=\"jellynow/icons/favicon.svg?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"jellynow/icons/favicon-32.png?v=$VER\" data-jellynow><meta name=\"apple-mobile-web-app-title\" content=\"JellyNow\" data-jellynow></head>#" "$INDEX"
   echo "[jellynow] app and tab icons installed"
 fi
 
