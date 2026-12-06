@@ -4369,7 +4369,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
        "0:18 / 51:16" under it.
      These are Jellyfin's own buttons, moved into place with CSS, so every
      one keeps working (and keyboards and remotes still reach them). ---- */
-  var PL = { info: null, time: null, video: null, watch: null, osd: null, itemId: null, seq: 0, streams: [], tracks: null, tbtn: null };
+  var PL = { info: null, time: null, video: null, watch: null, osd: null, itemId: null, seq: 0, streams: [], tracks: null, tbtn: null, picked: {} };
 
   function addPlayerStyles() {
     if (document.getElementById('jn-player-style')) return;
@@ -4544,6 +4544,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
       return get('Users/' + uid() + '/Items/' + now.Id, { Fields: 'MediaStreams' }).then(function (it) {
         if (seq !== PL.seq || !it) return;
         PL.streams = it.MediaStreams || [];
+        PL.picked = {};
         var name = it.Type === 'Episode'
           ? (it.SeriesName || '') + (it.ParentIndexNumber != null ? ' S' + it.ParentIndexNumber : '') +
             (it.IndexNumber != null ? ', Ep ' + it.IndexNumber : '') + ' ' + (it.Name || '')
@@ -4593,12 +4594,22 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
   }
   /* labels that come out the same get a little more detail */
   function trackLabels(list) {
-    var labels = list.map(trackLabel), seen = {};
+    var labels = list.map(trackLabel), seen = {}, plain = {};
     labels.forEach(function (l) { seen[l] = (seen[l] || 0) + 1; });
+    /* e.g. "English (External)"; codec names and "Default" left out */
+    var extras = list.map(function (m) {
+      return (m.DisplayTitle || '').split(' - ').slice(1).filter(function (x) {
+        return !/^(default|subrip|srt|ass|ssa|pgs|pgssub|dvdsub|vobsub|webvtt|vtt|mov_text|dvbsub|ttml|aac|ac3|eac3|dts|truehd|flac|opus|mp3|dolby.*|stereo|mono|[0-9.]+)$/i.test(x.trim());
+      }).join(', ');
+    });
+    labels.forEach(function (l, i) { if (seen[l] > 1 && !extras[i]) plain[l] = (plain[l] || 0) + 1; });
+    var n = {};
     return labels.map(function (l, i) {
       if (seen[l] < 2) return l;
-      var extra = (list[i].DisplayTitle || '').split(' - ').slice(1).filter(function (x) { return !/default/i.test(x); }).join(', ');
-      return extra ? l + ' · ' + extra : l + ' ' + (i + 1);
+      if (extras[i]) return l + ' (' + extras[i] + ')';
+      if (plain[l] === 1) return l;                   // the only one without anything extra
+      n[l] = (n[l] || 0) + 1;
+      return l + ' ' + n[l];
     });
   }
 
@@ -4656,6 +4667,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
           b.addEventListener('click', function () {
             [].forEach.call(c.querySelectorAll('button'), function (x) { x.classList.remove('is-on'); });
             b.classList.add('is-on');
+            PL.picked[kind] = m.Index;     // the server only hears about it a few seconds later
             pickTrack(kind, m.Index);
           });
           c.appendChild(b);
@@ -4663,8 +4675,8 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
         if (!opts.length) c.appendChild(el('div', 'jn-none', 'None'));
         panel.appendChild(c);
       };
-      col('Subtitles', 'subs', subs, ps.SubtitleStreamIndex == null ? -1 : ps.SubtitleStreamIndex, true);
-      col('Audio', 'audio', auds, ps.AudioStreamIndex, false);
+      col('Subtitles', 'subs', subs, 'subs' in PL.picked ? PL.picked.subs : ps.SubtitleStreamIndex == null ? -1 : ps.SubtitleStreamIndex, true);
+      col('Audio', 'audio', auds, 'audio' in PL.picked ? PL.picked.audio : ps.AudioStreamIndex, false);
       /* line it up under the button */
       if (PL.tbtn) {
         var r = PL.tbtn.getBoundingClientRect();
