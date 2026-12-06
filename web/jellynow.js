@@ -2753,11 +2753,11 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     panel.appendChild(el('p', null, item.text));
   }
 
-  /* pointing at / moving to a choice: on the menu, the right side shows it;
-     with a setting open, its name and what it does show over the form */
+  /* pointing at / moving to a choice: on the menu, the right side shows it.
+     With a setting open, nothing covers its form (that was too jarring). */
   function preview(it, n) {
-    if (EMBED.test(location.hash)) peek(n.classList.contains('is-sel') ? null : it);
-    else settingsSelect(it, n);
+    if (EMBED.test(location.hash)) { if (ST.peek) peek(null); return; }
+    settingsSelect(it, n);
   }
   function peek(it) {
     var p = ST.peek;
@@ -4199,9 +4199,9 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   transition:opacity .45s ease;}
 #jn-splash.is-done{opacity:0;}
 /* each JellyNow page eases in when it opens (opacity only: the cheapest kind) */
-#now-details,#now-settings,#now-search,#now-login{animation:jn-in .2s ease-out;}
+#now-details,#now-search,#now-login{animation:jn-in .2s ease-out;}   /* not Settings: its list stays put when a setting opens */
 @keyframes jn-in{from{opacity:0;}to{opacity:1;}}
-@media (prefers-reduced-motion:reduce){#jn-splash{transition:none;}#now-details,#now-settings,#now-search,#now-login{animation:none;}}`;
+@media (prefers-reduced-motion:reduce){#jn-splash{transition:none;}#now-details,#now-search,#now-login{animation:none;}}`;
     document.head.appendChild(st);
     var d = document.createElement('div');
     d.id = 'jn-splash';
