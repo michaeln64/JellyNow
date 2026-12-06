@@ -2579,7 +2579,7 @@ html.nst-plain .nst-peek{transition:none;background:rgba(11,19,21,.96);}
 .nst-peek .nst-hint{font-size:.8rem;color:rgba(255,255,255,.5);letter-spacing:.04em;}
 @media (max-width:800px){.nst-peek{display:none;}}
 #${STID} .nst-foot{position:absolute;right:6%;bottom:3.5vh;font-size:.8rem;color:rgba(255,255,255,.4);}
-@media (max-width:800px){#${STID} .nst-foot{position:static;text-align:center;padding:1.2em 0 2em;}}
+@media (max-width:800px){#${STID} .nst-foot{display:none;}}   /* no room on phones; Updates shows the version */
 /* a setting chosen: the list stays on the left, Jellyfin's own form for it
    sits on the right, restyled to match */
 html.nst-side body{overflow:auto !important;}
