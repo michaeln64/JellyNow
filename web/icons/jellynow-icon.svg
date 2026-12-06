@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="1024" height="1024">
-  <!-- JellyNow app icon (logo D): a hand-drawn jellyfish inside the teal "o",
-       on JellyNow's dark teal. Full-bleed square: phones round the corners. -->
-  <rect width="120" height="120" fill="#13242a"/>
+  <!-- JellyNow app icon: a hand-drawn jellyfish (dark teal) inside a teal
+       circle, on white. Full-bleed square: phones round the corners. -->
+  <rect width="120" height="120" fill="#ffffff"/>
   <g transform="translate(20,20) scale(0.6667)">
     <circle cx="60" cy="60" r="56" fill="#19a7a3"/>
     <g transform="translate(0,-5)">
