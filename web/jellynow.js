@@ -153,6 +153,10 @@
 #${ID} .nh-feature .nh-fpanel small{font-size:.74rem;color:rgba(255,255,255,.65);}
 #${ID} .nh-feature .nh-fpanel strong{font-size:1rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${ID} .nh-feature .nh-fpanel span{font-size:.8rem;color:rgba(255,255,255,.65);}
+/* the text keeps its full height at every size; the picture takes what's left */
+#${ID} .nh-feature .nh-fimg{flex:1 1 auto;min-height:0;}
+#${ID} .nh-feature .nh-fpanel{flex:0 0 auto;justify-content:flex-start;padding:.45em .85em .5em;}
+#${ID} .nh-feature .nh-fpanel > *{flex-shrink:0;line-height:1.25;}
 /* film rows: portrait posters, no text on top (the poster has the title) */
 #${ID} .nh-row--poster .nh-tile{aspect-ratio:2/3;width:clamp(130px,12.5vw,220px);}
 #${ID} .nh-row--poster .nh-tile:not(.nh-sq):not(.nh-nopic) .nh-t,
