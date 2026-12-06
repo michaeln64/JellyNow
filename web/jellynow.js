@@ -3783,12 +3783,20 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
    Safari can redraw transformed text blurry after fullscreen video). */
 #now-nav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(64px + env(safe-area-inset-top,0px));
   padding-top:env(safe-area-inset-top,0px);z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
-#now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(11,19,21,.62),rgba(11,19,21,.3) 60%,rgba(11,19,21,0));opacity:calc(1 - var(--nn-solid,0));}
-/* the solid layer fades in as the banner scrolls away (--nn-solid, 0 to 1),
-   with a soft shadow under it rather than a hard edge */
+/* the bar's own background. Home and title pages: none, the picture runs up
+   behind the links and the page's own shading carries them; a solid layer
+   fades in as the page scrolls (--nn-solid, 0 to 1). */
 #now-nav::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
-  background:rgba(11,19,21,.97);opacity:var(--nn-solid,0);}
+  background:var(--now-bg,#0b1315);opacity:var(--nn-solid,0);}
+#now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;display:none;}
+@media (min-width:801px){
+  /* Movies, Shows, Music: the side shading beside the posters carries on up
+     through the bar, at exactly the panel's width (--nb-left-w, measured) */
+  html.nb-on #now-nav::before{display:block;background:linear-gradient(90deg,var(--now-bg,#0b1315) 0,
+    var(--now-bg,#0b1315) calc(var(--nb-left-w,560px) * .7),rgba(11,19,21,0) var(--nb-left-w,560px));}
+  /* search and settings: plain navy */
+  html.ns-on #now-nav::before,html.nst-on #now-nav::before{display:block;background:var(--now-bg,#0b1315);}
+}
 /* home-screen apps run under the status bar (iPad, iPhone): Jellyfin's own
    top bar steps down below it too */
 header.MuiAppBar-root{padding-top:env(safe-area-inset-top,0px) !important;}
@@ -4061,6 +4069,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     else location.hash = '#/mypreferencesmenu';
   }
   window.addEventListener('resize', parkUserButton);
+  window.addEventListener('resize', function () { if (typeof navSolid === 'function') navSolid(); });
   /* phones show Jellyfin's top bar: its profile picture opens the NOW
      Settings page too (it has everything that menu had) */
   document.addEventListener('click', function (e) {
@@ -4134,6 +4143,8 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   /* how solid the bar is: 0 at the top of a page, 1 once the banner (or the
      first 200px) has scrolled away, gradually in between */
   function navSolid() {
+    var nl = document.documentElement.classList.contains('nb-on') && document.querySelector('#' + BID + ' .nb-left');
+    if (nl && nl.offsetWidth) document.documentElement.style.setProperty('--nb-left-w', nl.offsetWidth + 'px');
     var d = document.documentElement.classList.contains('nd-on') && document.getElementById(DID);
     var hero = d ? d.querySelector('.nd-bg') : document.querySelector('#' + ID + ' .nh-hero');
     var span = hero && hero.offsetHeight ? Math.max(120, Math.min(220, hero.offsetHeight * 0.3)) : 160;
