@@ -214,8 +214,11 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   #${ID} .nh-track > .nh-label{display:none;}
   #${ID} .nh-mfeat{display:block;padding-right:3.3%;margin-bottom:1.6em;}
   #${ID} .nh-mfeat .nh-tile.nh-feature{display:flex;width:100% !important;height:auto !important;}
-  #${ID} .nh-mfeat .nh-fpanel{padding:.75em 1em;}
-  #${ID} .nh-mfeat .nh-fpanel strong{font-size:1.1rem;}
+  /* a wider, shorter picture so the next row still shows below it */
+  #${ID} .nh-mfeat .nh-fimg{aspect-ratio:2.2/1;background-position:center 30%;}
+  #${ID} .nh-mfeat .nh-fpanel{padding:.55em .9em .6em;gap:.05em;}
+  #${ID} .nh-mfeat .nh-fpanel strong{font-size:1rem;}
+  #${ID} .nh-mfeat{margin-bottom:1.2em;}
   #${ID} .nh-row--big .nh-track > .nh-feature{display:none;}
 }
 @media (max-width:700px){
