@@ -44,9 +44,16 @@ built, for anyone making something similar.
   - a row of tabs under it (Home and your libraries) on Home and the library
     pages, with a white bar under the one you're on;
   - **Home, Search and Next Up** along the bottom;
-  - on Home, the Continue Watching card has a full-width row to itself, and
-    the other rows have a heading with **View All** on the right instead of a
-    label tile, leaving more room for the titles;
+  - the tab row is centred, and the text is in **Figtree**, a free font
+    close to the NOW app's own;
+  - on Home, the Continue Watching card has a full-width row to itself
+    (short enough that the next row still shows), and the other rows have a
+    heading with **View All** on the right instead of a label tile;
+  - wide tiles (New and Trending, Next Up, Collections) carry their title in
+    a dark-teal strip under the picture, like the Continue Watching card;
+  - title pages put the picture across the top, then one line of details,
+    a full-width **Play / Resume**, the other actions as a centred row of
+    icons with labels, and a three-line description (tap for the rest);
   - Cast and Watch together stay as square buttons on title pages;
   - pop-up menus are square, teal-black and teal-highlighted.
 
