@@ -4389,10 +4389,12 @@ html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 96px);}
 .videoOsdBottom .osdMainTextContainer,.videoOsdBottom .osdSecondaryMediaInfo{display:none !important;}
 /* our own top band, shown together with the controls (Jellyfin's top bar
    comes and goes on its own timing) */
-.jn-osd-band{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:1001;background:#0b1315;
+/* (layers: video, then this band, then Jellyfin's controls and top bar) */
+.jn-osd-band{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:1;background:#0b1315;
   pointer-events:none;opacity:0;transition:opacity .25s ease;}
 .jn-osd-band.is-shown{opacity:1;}
-.videoOsd-appBar{position:relative;z-index:1003;}
+.videoOsdBottom{z-index:2 !important;}
+.osdHeader{z-index:3 !important;}
 /* while a video is getting ready: Night and a teal spinner, not Jellyfin's
    own top bar and blue spinner */
 .jn-player-wait{position:fixed;inset:0;z-index:99990;background:#0b1315;display:flex;align-items:center;justify-content:center;}
