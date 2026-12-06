@@ -3666,6 +3666,7 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
 #now-nav .nn-links a:focus-visible,#now-nav .nn-links button:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
 @media (max-width:800px){
   #now-nav{display:none;}
+  .jn-share{display:none !important;}             /* phones keep them in Jellyfin's top bar */
   html.nn-on header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type{visibility:visible !important;}
   html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:inline-flex !important;}
   html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:static !important;width:auto;height:auto;
@@ -3776,7 +3777,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     [['Cast to Device', 'Cast'], ['SyncPlay', 'Watch together']].forEach(function (x) {
       var hb = headerButton(x[0]);
       if (!hb) return;
-      var b = el('button', cls);
+      var b = el('button', cls + ' jn-share');
       b.type = 'button';
       b.title = x[1];
       b.setAttribute('aria-label', x[1]);
