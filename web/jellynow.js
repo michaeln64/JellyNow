@@ -909,7 +909,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-bg::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.55) 30%,rgba(11,19,21,0) 60%),
   linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,0) 45%),
-  linear-gradient(180deg,rgba(11,19,21,.7) 0%,rgba(11,19,21,0) 20%);}
+  linear-gradient(180deg,rgba(11,19,21,.3) 0%,rgba(11,19,21,0) 20%);}
 #${BID} .nb-left{position:relative;z-index:2;width:min(44%,620px);display:flex;flex-direction:column;
   padding-left:3.3%;background:linear-gradient(90deg,var(--now-bg,#0b1315) 70%,rgba(11,19,21,0));}
 #${BID} .nb-head{display:flex;align-items:center;flex-wrap:wrap;gap:.3em .9em;margin:.5em 0 .9em;padding-right:1em;}
@@ -1698,14 +1698,13 @@ html.nd-on .skinBody .mainAnimatedPage:not(.hide),html.nd-wait .skinBody .mainAn
 html.nd-on .backdropContainer,html.nd-wait .backdropContainer,
 html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hidden !important;}
 /* top bar turns solid once the page scrolls under it */
-html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !important;}
 #${DID}{position:fixed;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;background:var(--now-bg,#0b1315);color:#fff;
   scrollbar-width:thin;scrollbar-color:#333 transparent;}
 #${DID} .nd-bg{position:absolute;top:0;right:0;width:78%;height:92vh;background:#0b1315 center 20%/cover no-repeat;}
 #${DID} .nd-bg::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.7) 25%,rgba(11,19,21,0) 60%),
   linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.4) 30%,rgba(11,19,21,0) 55%),
-  linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 18%);}
+  linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 18%);}
 #${DID} .nd-top{position:relative;z-index:2;min-height:80vh;display:flex;align-items:flex-end;
   padding:96px 3.3% 2.4em;box-sizing:border-box;}
 #${DID} .nd-info{width:min(max(64%,620px),860px,100%);}
@@ -2293,6 +2292,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     root.id = DID;
     root.addEventListener('scroll', function () {
       document.documentElement.classList.toggle('nd-scrolled', root.scrollTop > 40);
+      navSolid();
     }, { passive: true });
     if (item.Type === 'MusicAlbum') return albumBuild(item, root);
     if (item.Type === 'MusicArtist') return artistBuild(item, root);
@@ -3784,13 +3784,11 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
 #now-nav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(64px + env(safe-area-inset-top,0px));
   padding-top:env(safe-area-inset-top,0px);z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 #now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,.55) 60%,rgba(11,19,21,0));opacity:calc(1 - var(--nn-solid,0));}
+  background:linear-gradient(rgba(11,19,21,.62),rgba(11,19,21,.3) 60%,rgba(11,19,21,0));opacity:calc(1 - var(--nn-solid,0));}
 /* the solid layer fades in as the banner scrolls away (--nn-solid, 0 to 1),
    with a soft shadow under it rather than a hard edge */
 #now-nav::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;
   background:rgba(11,19,21,.97);opacity:var(--nn-solid,0);}
-html.nd-scrolled #now-nav::after{opacity:1;transition:opacity .2s ease;}
-html.nd-scrolled #now-nav::before{opacity:0;}
 /* home-screen apps run under the status bar (iPad, iPhone): Jellyfin's own
    top bar steps down below it too */
 header.MuiAppBar-root{padding-top:env(safe-area-inset-top,0px) !important;}
@@ -3837,7 +3835,7 @@ header.MuiAppBar-root{padding-top:env(safe-area-inset-top,0px) !important;}
     background:none;border:0;cursor:pointer;color:#fff;}
   #now-nav .nn-mback svg{width:24px;height:24px;fill:currentColor;}
   html.nn-root #now-nav .nn-mback{display:none;}
-  html.nd-on #now-nav .nn-mtop{background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,0));}
+  html.nd-on #now-nav .nn-mtop{background:linear-gradient(rgba(11,19,21,.62),rgba(11,19,21,0));}
   html.nn-tabs #now-nav .nn-tabs{display:flex;position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:0;right:0;height:44px;gap:1.7em;padding:0 16px;
     overflow-x:auto;scrollbar-width:none;background:var(--now-bg,#0b1315);border-bottom:1px solid rgba(255,255,255,.1);
     pointer-events:auto;}
@@ -4132,9 +4130,10 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   /* how solid the bar is: 0 at the top of a page, 1 once the banner (or the
      first 200px) has scrolled away, gradually in between */
   function navSolid() {
-    var hero = document.querySelector('#' + ID + ' .nh-hero');
-    var span = hero && hero.offsetParent ? Math.max(120, hero.offsetHeight * 0.65) : 200;
-    var v = Math.max(0, Math.min(1, window.scrollY / span));
+    var d = document.documentElement.classList.contains('nd-on') && document.getElementById(DID);
+    var hero = d ? d.querySelector('.nd-bg') : document.querySelector('#' + ID + ' .nh-hero');
+    var span = hero && hero.offsetHeight ? Math.max(120, hero.offsetHeight * (d ? 0.5 : 0.65)) : 200;
+    var v = Math.max(0, Math.min(1, (d ? d.scrollTop : window.scrollY) / span));
     document.documentElement.style.setProperty('--nn-solid', v.toFixed(3));
   }
 
