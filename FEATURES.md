@@ -54,7 +54,7 @@ built, for anyone making something similar.
   - title pages put the picture across the top, then one line of details,
     a full-width **Play / Resume**, the other actions as a centred row of
     icons with labels, and a three-line description (tap for the rest);
-  - Cast and Watch together stay as square buttons on title pages;
+  - Cast and Watch together stay with the other icons on title pages;
   - pop-up menus are square, teal-black and teal-highlighted.
 
 ## Browse pages (Movies, Shows, Music)
@@ -80,8 +80,8 @@ built, for anyone making something similar.
   - stars, year, running time, genres and age rating;
   - picture and sound badges: 4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles;
   - the description, cast and director;
-  - **Play / Resume** (with time left), **Start over**, **Trailer** and **Mark
-    watched**;
+  - a white **Play / Resume** button (with time left), then **Start over**,
+    **Trailer** and **Mark watched** as icons with small labels beside it;
   - **Cast** and **More Like This** rows.
 - **Shows:**
   - **Play S1:E3** for the next episode;
@@ -106,7 +106,7 @@ built, for anyone making something similar.
   - the number of films and the years they span;
   - Play, Shuffle and Mark watched;
   - every film as a poster, oldest first.
-- **Cast** and **Watch together (SyncPlay)** are square buttons beside Play,
+- **Cast** and **Watch together (SyncPlay)** are icons beside Play,
   not in the top bar.
 - **Fast:**
   - a page starts loading, backdrop included, as soon as its tile is pointed

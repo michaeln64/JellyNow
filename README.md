@@ -48,8 +48,9 @@ The full list, with notes on how it's built, is in [FEATURES.md](FEATURES.md).
 - **Film and show pages** like NOW: full-screen backdrop, the title's logo,
   stars, year, running time or seasons, genres, age rating and picture/sound
   badges (4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles), description, who's
-  in it, and big **Play / Resume** (with time left), **Start over**,
-  **Trailer** and **Mark watched** buttons. Shows get **Play S1:E3** for the
+  in it, a white **Play / Resume** button (with time left), then **Start
+  over**, **Trailer**, **Mark watched**, Cast and Watch together as icons with
+  small labels beside it. Shows get **Play S1:E3** for the
   next episode, season tabs and episode cards with pictures and synopses
   (select one to play it). Then a **Cast** row and **More Like This**.
   Playback uses Jellyfin's own player, so nothing about playing changes.
