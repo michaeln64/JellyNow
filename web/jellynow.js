@@ -1807,6 +1807,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   #${DID} .nd-top{display:block;min-height:0;padding:calc(56.25vw + 52px - 3.2em) 16px 1.2em;}
   #${DID} .nd-info{width:100%;display:flex;flex-direction:column;}
   #${DID} .nd-info > :is(.nd-kicker,.nd-artist,.nd-logo){align-self:flex-start;}
+  #${DID} .nd-album .nd-info{align-self:stretch;width:100%;}
   #${DID} .nd-logo{max-width:72%;max-height:84px;margin:0 0 .7em;}
   #${DID} .nd-title{font-size:1.9rem;}
   #${DID} .nd-eptitle{font-size:1.05rem;margin:-.2em 0 .45em;}
