@@ -4440,6 +4440,8 @@ html.jn-player .videoOsdBottom .paper-icon-button-light:focus-visible{outline:2p
 html.jn-player .actionSheet{background:#13242a !important;border-radius:4px !important;box-shadow:0 12px 34px rgba(0,0,0,.55) !important;}
 html.jn-player .actionSheet .actionSheetMenuItem:hover,html.jn-player .actionSheet .actionSheetMenuItem:focus{background:#19a7a3 !important;color:#fff !important;}
 html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
+html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !important;}
+@media (max-width:1100px){ html.jn-player .videoOsdBottom .osdVolumeSliderContainer,html.jn-player .videoOsdBottom .volumeButtons .sliderContainer{width:90px !important;} }
 /* phones: a smaller top band, fewer buttons, smaller middle */
 @media (max-width:800px){
   html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 76px);}
@@ -4469,10 +4471,11 @@ html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
     var n = (t || '').replace(/[^0-9:]/g, '').split(':').reduce(function (a, x) { return a * 60 + (+x || 0); }, 0);
     return neg ? -n : n;
   }
-  function durText(n) {
+  function durText(n, hours) {
     n = Math.max(0, Math.round(n));
     var h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, sec = n % 60;
-    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + (h || m > 9 ? '' : '0') + m + ':' + (sec < 10 ? '0' : '') + sec;
+    var withH = h || hours;
+    return (withH ? h + ':' + (m < 10 ? '0' : '') : (m < 10 ? '0' : '')) + m + ':' + (sec < 10 ? '0' : '') + sec;
   }
 
   function playerTime() {
@@ -4481,7 +4484,7 @@ html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
     if (!PL.time || !p) return;
     var pos = durSecs(p.textContent), dur = durSecs(d && d.textContent);
     var total = dur < 0 ? pos - dur : dur;       // Jellyfin shows the time left (-) or the length
-    var t = durText(pos) + ' / ' + durText(total);
+    var t = durText(pos, total >= 3600) + ' / ' + durText(total);   // "00:18 / 51:16", "0:00:18 / 2:22:31"
     if (PL.time.textContent !== t) PL.time.textContent = t;
   }
 
