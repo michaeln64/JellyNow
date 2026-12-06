@@ -4378,8 +4378,10 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     s.textContent = `
 html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 96px);}
 /* the two solid bands */
+/* (see-through: the band underneath gives the colour, and the buttons
+   moved up there must show through it) */
 .osdHeader,.osdHeader.skinHeader-withBackground,.osdHeader.skinHeader-blurred{
-  background:#0b1315 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+  background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:none !important;}
 .videoOsd-appBar{min-height:96px !important;align-items:center;padding-left:calc(3.3% - 12px) !important;padding-right:3.3% !important;}
 .videoOsd-appBar > .MuiTypography-root{visibility:hidden;}          /* our title block takes its place */
 .videoOsd-appBar .MuiIconButton-root{color:#fff !important;}
