@@ -20,6 +20,7 @@
   "themeAdmin": true,
   "checkUpdates": true,
   "addToHomeScreen": true,
+  "offlinePage": true,
   "searchKeyboard": true,
   "showMusicRow": false,
   "showBingeRow": true,

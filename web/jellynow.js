@@ -41,6 +41,7 @@
     themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
     addToHomeScreen: true,     // phones and iPads: offer to add JellyNow to the home screen (once; "Not now" waits 30 days)
+    offlinePage: true,         // with no internet (or the server off), show JellyNow's offline page, not the browser's error
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
@@ -4352,7 +4353,27 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     requestAnimationFrame(function () { box.classList.add('is-on'); });
   }
 
+  /* the offline page: a tiny service worker (jellynow-sw.js, beside
+     Jellyfin's index.html so it covers the whole app) shows it when a page
+     can't load. Off in settings: it's removed again. */
+  function offlineSetup() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+    var url = new URL('../jellynow-sw.js', SCRIPT_BASE).href;
+    var scope = new URL('../', SCRIPT_BASE).href;
+    if (CONFIG.offlinePage) {
+      navigator.serviceWorker.register(url, { scope: scope }).catch(function () { /* not installed: fine */ });
+    } else {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) {
+          var w = r.active || r.waiting || r.installing;
+          if (w && w.scriptURL.split('?')[0] === url) r.unregister();
+        });
+      }).catch(function () { /* fine */ });
+    }
+  }
+
   function start() {
+    setTimeout(offlineSetup, 3000);                      // after the first page, so it never slows start-up
     if (!CONFIG.replaceJellyfinRows) document.documentElement.classList.remove('nh-replace');
     if (CONFIG.hideFavourites) document.documentElement.classList.add('nh-hide-fav');
     if (typeof setupRemote === 'function') setupRemote();

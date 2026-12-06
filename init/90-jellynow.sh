@@ -9,6 +9,7 @@
 #   4. swaps Jellyfin's app and tab icons for JellyNow's (icons folder),
 #      so "Add to Home Screen" uses the JellyNow logo
 #   5. restyles Jellyfin's start-up page (shown while the server boots)
+#   and puts the offline page and its service worker in place
 # Jellyfin updates replace the web folder, so redoing this at every
 # start keeps JellyNow in place.
 #
@@ -49,6 +50,7 @@ sed -i -E \
 rm -f "$WEB/ui/spotlight-loader.js" "$WEB/ui/spotlight.html" "$WEB/now-hero.js"
 rmdir "$WEB/ui" 2>/dev/null
 rm -rf "$WEB/jellynow"
+rm -f "$WEB/jellynow-sw.js"
 
 # 2. Copy files
 mkdir -p "$WEB/jellynow"
@@ -64,6 +66,15 @@ if [ -f "$SRC/jellynow.js" ]; then
   cp "$SRC/jellynow.js" "$WEB/jellynow/jellynow.js"
   sed -i "s#</body>#<script src=\"jellynow/jellynow.js?v=$VER\" defer data-jellynow></script></body>#" "$INDEX"
   echo "[jellynow] home screen installed"
+fi
+
+# the offline page and the small service worker that shows it (it has to sit
+# beside index.html to cover the whole app)
+if [ -f "$SRC/jellynow-sw.js" ] && [ -f "$SRC/offline.html" ]; then
+  cp "$SRC/offline.html" "$WEB/jellynow/offline.html"
+  cp "$SRC/jellynow-sw.js" "$WEB/jellynow-sw.js"
+  chmod a+r "$WEB/jellynow-sw.js"
+  echo "[jellynow] offline page installed"
 fi
 
 [ -f "$SRC/jellynow-version.json" ] && cp "$SRC/jellynow-version.json" "$WEB/jellynow/jellynow-version.json"

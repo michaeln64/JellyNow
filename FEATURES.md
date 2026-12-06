@@ -203,6 +203,12 @@ built, for anyone making something similar.
   the two taps, Share then Add to Home Screen. "Not now" waits 30 days, and
   it never shows once added or in the Jellyfin apps. `addToHomeScreen` turns
   it off.
+- **Offline page:** with no internet, or the server switched off, JellyNow
+  (in the browser or from the home screen) shows its own page, with the jelly
+  logo, "You're offline" and a **Try again** button, instead of the browser's
+  error. It reloads by itself when the connection is back. A tiny service
+  worker does this and only steps in when a page can't load; nothing else is
+  cached. `offlinePage` turns it off.
 - **Start-up page:** while the server boots, Jellyfin's "still starting"
   page shows the jelly logo and **JellyNow** on Night with a teal spinner.
   Its messages ("Jellyfin is still starting…") stay as they are. Jellyfin's original is kept beside it and put back on

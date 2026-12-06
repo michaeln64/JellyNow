@@ -44,7 +44,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
 
 FILES="web/jellynow.js web/jellynow.css web/jellynow.example.json init/90-jellynow.sh
        web/icons/apple-touch-icon.png web/icons/icon-192.png web/icons/icon-512.png
-       web/icons/favicon.svg web/icons/favicon-32.png"
+       web/icons/favicon.svg web/icons/favicon-32.png web/jellynow-sw.js web/offline.html"
 if [ -n "$HERE" ] && [ -f "$HERE/web/jellynow.js" ]; then
   say "Using files from $HERE"
   for f in $FILES; do mkdir -p "$TMP/$(dirname "$f")"; cp "$HERE/$f" "$TMP/$f"; done
@@ -124,6 +124,11 @@ else
   say "Kept your settings in $FILES_DIR/jellynow.json"
 fi
 cp "$TMP/web/jellynow.example.json" "$FILES_DIR/jellynow.example.json"   # current list of settings, for reference
+
+# the offline page and its service worker
+cp "$TMP/web/jellynow-sw.js" "$FILES_DIR/jellynow-sw.js"
+cp "$TMP/web/offline.html" "$FILES_DIR/offline.html"
+chmod 644 "$FILES_DIR/jellynow-sw.js" "$FILES_DIR/offline.html"
 
 # Jellyfin's start-up page in JellyNow's look, unless JELLYNOW_NO_STARTUP=1
 if [ "${JELLYNOW_NO_STARTUP:-0}" = "1" ]; then touch "$FILES_DIR/no-startup"; else rm -f "$FILES_DIR/no-startup"; fi

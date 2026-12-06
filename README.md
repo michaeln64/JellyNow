@@ -255,6 +255,7 @@ beside it always has the full, current list.
 | `themeAdmin`          | `true`          | NOW colours (not layout) on the Dashboard and Metadata Manager |
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
 | `addToHomeScreen`     | `true`          | On phones and iPads, offer once to add JellyNow to the home screen ("Not now" waits 30 days) |
+| `offlinePage`         | `true`          | With no internet, or the server off, show JellyNow's offline page instead of the browser's error |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showMusicRow`        | `false`         | Music row on the home screen (Music stays in the top menu) |
 | `showBingeRow`        | `true`          | "Binge Worthy" row under Networks: your top-rated shows with episodes left to watch |

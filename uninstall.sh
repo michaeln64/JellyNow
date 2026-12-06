@@ -29,7 +29,7 @@ if command -v docker >/dev/null 2>&1 && docker inspect "$CONTAINER" >/dev/null 2
 fi
 
 for d in $DIRS_INIT;  do rm -f "$d/90-jellynow.sh"; done
-for d in $DIRS_FILES; do rm -f "$d/jellynow.js" "$d/jellynow.css" "$d/jellynow.example.json" "$d/jellynow-version.json" "$d/no-startup"; rm -rf "$d/icons"; done
+for d in $DIRS_FILES; do rm -f "$d/jellynow.js" "$d/jellynow.css" "$d/jellynow.example.json" "$d/jellynow-version.json" "$d/no-startup" "$d/jellynow-sw.js" "$d/offline.html"; rm -rf "$d/icons"; done
 # your jellynow.json settings file is kept, in case you reinstall
 say "Removed JellyNow files"
 
@@ -42,6 +42,7 @@ if [ "$HAVE" = "1" ]; then
                 -e "s#<meta[^>]*data-jellynow[^>]*>##g" \
                 -e "s#rel=\"jn-off-([a-z -]+)\"#rel=\"\\1\"#g" "$d/index.html"
       rm -rf "$d/jellynow"
+      rm -f "$d/jellynow-sw.js"
     done
     for t in /usr/lib/jellyfin/bin/ServerSetupApp/index.mstemplate.html /jellyfin/ServerSetupApp/index.mstemplate.html; do
       [ -f "$t.jellyfin" ] && cp "$t.jellyfin" "$t" && rm -f "$t.jellyfin"
