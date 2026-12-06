@@ -3795,7 +3795,9 @@ html.nd-scrolled #now-nav::before{opacity:0;}
    top bar steps down below it too */
 header.MuiAppBar-root{padding-top:env(safe-area-inset-top,0px) !important;}
 @media (min-width:801px){
-  html.nn-on header.MuiAppBar-root{background:none !important;}     /* the NOW bar has its own */
+  /* the NOW bar has its own background. (Stronger than the theme file's
+     rules, which make Jellyfin's 54px header solid once you scroll.) */
+  html.nn-on body header.MuiAppBar-root.MuiAppBar-root{background:none !important;}
 }
 #now-nav a,#now-nav button{pointer-events:auto;color:rgba(255,255,255,.8);text-decoration:none;}
 #now-nav .nn-logo{position:absolute;left:3.3%;top:env(safe-area-inset-top,0px);height:64px;display:flex;align-items:center;
