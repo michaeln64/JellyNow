@@ -3813,6 +3813,10 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
    solid Night once you scroll. It reaches up under the status bar of an
    iPad or iPhone home-screen app, and lays out without transforms (iPad
    Safari can redraw transformed text blurry after fullscreen video). */
+/* Figtree: free, and close to the NOW app's own (private) typeface. The
+   whole site's font, Jellyfin's own pages and menus included */
+:root{--now-font:'Figtree Variable',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+html body{font-family:var(--now-font) !important;}
 #now-nav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(64px + env(safe-area-inset-top,0px));
   padding-top:env(safe-area-inset-top,0px);z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 /* the bar's own background. Home and title pages: none, the picture runs up
@@ -3849,11 +3853,11 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
   font-weight:800;font-size:1.6rem;letter-spacing:-.02em;color:#fff;white-space:nowrap;}
 #now-nav .nn-links{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:64px;pointer-events:none;
   display:flex;justify-content:center;align-items:center;gap:clamp(1.1em,2.4vw,2.4em);}
-#now-nav .nn-links a,#now-nav .nn-links button{position:relative;font-size:.92rem;font-weight:400;padding:.45em 0;
+#now-nav .nn-links a,#now-nav .nn-links button{position:relative;font-size:.92rem;font-weight:500;letter-spacing:.01em;padding:.45em 0;
   white-space:nowrap;background:none;border:0;font-family:inherit;cursor:pointer;}
 #now-nav .nn-links a:hover,#now-nav .nn-links button:hover{color:#fff;}
-#now-nav .nn-links .is-on{color:#fff;}
-#now-nav .nn-links .is-on::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:#fff;}
+#now-nav .nn-links .is-on{color:#22c3be;font-weight:700;}     /* Light Teal: the page you're on */
+#now-nav .nn-links .is-on::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:#22c3be;}
 #now-nav .nn-links .nn-icon{display:flex;align-items:center;padding:.45em .1em;}
 #now-nav .nn-cog.has-update::before{content:"";position:absolute;top:.2em;right:-.3em;width:8px;height:8px;border-radius:50%;
   background:var(--now-focus,#19a7a3);box-shadow:0 0 0 2px rgba(11,19,21,.9);}
@@ -3864,8 +3868,6 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
    pages, and Home / Search / Next Up along the bottom. Jellyfin's own top
    bar is hidden. */
 @media (max-width:800px){
-  /* Figtree: free, and close to the NOW app's own (private) typeface */
-  :root{--now-font:'Figtree Variable',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
   html.nn-on header.MuiAppBar-root{visibility:hidden !important;pointer-events:none !important;}
   #now-nav{height:0;padding:0;}
   #now-nav::before,#now-nav::after{display:none;}  /* phones: the top bar has its own background */
@@ -3918,7 +3920,7 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
     s.id = 'now-nav-style';
     s.textContent = css;
     document.head.appendChild(s);
-    /* the phone font (only downloaded where it's used) */
+    /* the font (Figtree) */
     if (!document.getElementById('jn-font')) {
       var f = document.createElement('link');
       f.id = 'jn-font';
