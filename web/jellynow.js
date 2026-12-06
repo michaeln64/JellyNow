@@ -3822,6 +3822,9 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
   background:var(--now-bg,#0b1315);opacity:var(--nn-solid,0);}
 #now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;display:none;}
 @media (min-width:801px){
+  /* trial: one solid bar on every page (the phone bar's colour) */
+  #now-nav::after{opacity:1 !important;}
+  #now-nav::before{display:none !important;}
   /* Movies, Shows, Music: the side shading beside the posters carries on up
      through the bar, at exactly the panel's width (--nb-left-w, measured) */
   html.nb-on #now-nav::before{display:block;background:linear-gradient(90deg,var(--now-bg,#0b1315) 0,
