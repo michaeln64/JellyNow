@@ -206,6 +206,18 @@ html.nh-replace #homeTab > .sections{display:none !important;}
 html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
 #homeTab.now-home-active > .sections{position:relative;z-index:3;}
 .featurediframe,#abyss-spotlight-backdrop{display:none !important;}
+#${ID} .nh-mhead,#${ID} .nh-mfeat{display:none;}
+@media (max-width:800px){
+  #${ID} .nh-mhead{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding-right:3.3%;margin:0 0 .6em;}
+  #${ID} .nh-mhead span{font-size:1.12rem;font-weight:600;color:#fff;}
+  #${ID} .nh-mhead a{font-size:.82rem;font-weight:500;color:rgba(255,255,255,.85);text-decoration:none;white-space:nowrap;}
+  #${ID} .nh-track > .nh-label{display:none;}
+  #${ID} .nh-mfeat{display:block;padding-right:3.3%;margin-bottom:1.6em;}
+  #${ID} .nh-mfeat .nh-tile.nh-feature{display:flex;width:100% !important;height:auto !important;}
+  #${ID} .nh-mfeat .nh-fpanel{padding:.75em 1em;}
+  #${ID} .nh-mfeat .nh-fpanel strong{font-size:1.1rem;}
+  #${ID} .nh-row--big .nh-track > .nh-feature{display:none;}
+}
 @media (max-width:700px){
   #${ID} .nh-hero{height:56vh;}
   #${ID} .nh-info{width:88%;top:auto;bottom:calc(16vh + 1.8rem);max-height:calc(100% - 16vh - 1.8rem - 64px);}
@@ -509,6 +521,19 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     var empty = !items || !items.length;
     if (empty && !opts.feature && !(labelTile && labelTile.emptyText && CONFIG.showEmptyRows)) return null;
     var r = el('section', 'nh-row' + (opts.size ? ' nh-row--' + opts.size : ''));
+    /* phones: the Continue Watching card gets a row to itself, above */
+    if (opts.feature && opts.size === 'big') {
+      var mf = el('div', 'nh-mfeat');
+      mf.appendChild(featureTile(opts.feature));
+      r.appendChild(mf);
+    }
+    /* phones: a heading with "View All" instead of the label tile */
+    if (labelTile && !headParts) {
+      var mh = el('div', 'nh-mhead');
+      mh.appendChild(el('span', null, labelTile.text));
+      if (labelTile.href) { var va = el('a', null, 'View All'); va.href = labelTile.href; mh.appendChild(va); }
+      r.appendChild(mh);
+    }
     if (headParts) {
       var h = el('div', 'nh-rowhead');
       headParts.forEach(function (p, i) { h.appendChild(el('span', i === 0 ? 'is-on' : null, p)); });
