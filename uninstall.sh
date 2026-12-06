@@ -39,6 +39,7 @@ if [ "$HAVE" = "1" ]; then
       [ -f "$d/index.html" ] || continue
       sed -i -E -e "s#<script[^>]*data-jellynow[^>]*></script>##g" \
                 -e "s#<link[^>]*data-jellynow[^>]*>##g" \
+                -e "s#<meta[^>]*data-jellynow[^>]*>##g" \
                 -e "s#rel=\"jn-off-([a-z -]+)\"#rel=\"\\1\"#g" "$d/index.html"
       rm -rf "$d/jellynow"
     done' || true

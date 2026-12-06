@@ -189,8 +189,8 @@ built, for anyone making something similar.
 
 ## App icon
 
-- **Add to Home Screen** (iPhone, iPad, Android) and the browser tab use the
-  **JellyNow logo**: the hand-drawn jellyfish inside the teal "o", on
+- **Add to Home Screen** (iPhone, iPad, Android) is named **JellyNow**, and it
+  and the browser tab use the **JellyNow logo**: the hand-drawn jellyfish inside the teal "o", on
   JellyNow's dark teal. Sources are in `web/icons/`.
 - JellyNow ships its own small `manifest.json` (Android) and app icon line
   (iPhone). Jellyfin's own icon lines are switched off, not deleted, and come
