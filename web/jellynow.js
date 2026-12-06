@@ -4500,7 +4500,10 @@ html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
     var back = bar.querySelector(':scope > .MuiIconButton-root');
     var right = bar.querySelector(':scope > .MuiBox-root');
     if (back && back.getClientRects().length) root.style.setProperty('--jn-info-left', Math.round(back.getBoundingClientRect().right + 10) + 'px');
-    var rw = right && right.getClientRects().length ? Math.round(window.innerWidth - right.getBoundingClientRect().left + 8) : 0;
+    /* (the box stretches across the bar, so go by the icons inside it) */
+    var lefts = right ? [].slice.call(right.querySelectorAll('button')).filter(function (b) { return b.getClientRects().length; })
+      .map(function (b) { return b.getBoundingClientRect().left; }) : [];
+    var rw = lefts.length ? Math.round(window.innerWidth - Math.min.apply(null, lefts) + 8) : 0;
     root.style.setProperty('--jn-osd-right', rw ? rw + 'px' : '3.3%');
     var btns = document.querySelector('.videoOsdBottom .buttons');
     if (btns) root.style.setProperty('--jn-osd-right-w', Math.round(btns.getBoundingClientRect().width + rw) + 'px');
