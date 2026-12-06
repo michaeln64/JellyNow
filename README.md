@@ -49,7 +49,7 @@ The full list, with notes on how it's built, is in [FEATURES.md](FEATURES.md).
   stars, year, running time or seasons, genres, age rating and picture/sound
   badges (4K, HD, HDR, Dolby Vision, 5.1, 7.1, Subtitles), description, who's
   in it, a white **Play / Resume** button (with time left), then **Start
-  over**, **Trailer**, **Mark watched**, Cast and Watch together as icons with
+  over**, **Trailer**, **Mark watched**, Cast and **Party** (watch together) as icons with
   small labels beside it. Shows get **Play S1:E3** for the
   next episode, season tabs and episode cards with pictures and synopses
   (select one to play it). Then a **Cast** row and **More Like This**.
@@ -66,7 +66,7 @@ The full list, with notes on how it's built, is in [FEATURES.md](FEATURES.md).
 - **Collection pages** in the film style: the collection's backdrop (or its
   newest film's), number of films and the years they span, **Play / Shuffle /
   Mark watched**, then every film in it as posters, oldest first.
-- **Cast and Watch together (SyncPlay)** sit with the Play buttons on film,
+- **Cast and Party (SyncPlay, watch together)** sit with the Play buttons on film,
   show and album pages instead of in the top bar.
 - **Settings page** behind the cog, in the same style: your picture and name,
   then Profile, Quick Connect, Remote Control, Playback, Subtitles, Display,
