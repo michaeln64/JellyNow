@@ -19,6 +19,7 @@
   "settingsBackdrop": false,
   "themeAdmin": true,
   "checkUpdates": true,
+  "addToHomeScreen": true,
   "searchKeyboard": true,
   "showMusicRow": false,
   "showBingeRow": true,
