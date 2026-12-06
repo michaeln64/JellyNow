@@ -197,6 +197,12 @@ built, for anyone making something similar.
   (iPhone). Jellyfin's own icon lines are switched off, not deleted, and come
   back on uninstall. `JELLYNOW_NO_ICONS=1` on the install command keeps
   Jellyfin's icons.
+- **"Add to Home Screen" offer:** on a phone or iPad in the browser, Home
+  offers once to add JellyNow to the home screen. Android's Chrome adds it in
+  one tap; on iPhone and iPad (which can't be prompted by a page) it shows
+  the two taps, Share then Add to Home Screen. "Not now" waits 30 days, and
+  it never shows once added or in the Jellyfin apps. `addToHomeScreen` turns
+  it off.
 - **Start-up page:** while the server boots, Jellyfin's "still starting"
   page shows the jelly logo and **JellyNow** on Night with a teal spinner.
   Its messages ("Jellyfin is still starting…") stay as they are. Jellyfin's original is kept beside it and put back on
