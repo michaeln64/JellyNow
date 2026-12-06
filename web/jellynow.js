@@ -1010,12 +1010,12 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       p.appendChild(el('span', 'nb-kicker', ep ? (item._left ? 'Continue Watching' : 'Next Up') : 'Network'));
       p.appendChild(el('h2', 'nb-title', ep ? (item.SeriesName || item.Name) : item.Name));
       var em = el('div', 'nb-meta');
-      var bits = ep ? [((epCode(item) ? epCode(item) + ' · ' : '') + (item.Name || '')).trim()]
-                    : [item.ChildCount + (item.ChildCount === 1 ? ' show' : ' shows')];
-      if (ep && item._left && timeLeft(item)) bits.push(timeLeft(item));
-      else if (ep && item.RunTimeTicks) bits.push(runtime(item.RunTimeTicks));
-      if (!ep && sh) bits.push('Newest: ' + sh.Name);
-      bits.forEach(function (b, n) { if (n) em.appendChild(el('span', 'nb-sep', '|')); em.appendChild(el('span', null, b)); });
+      var parts = ep ? [((epCode(item) ? epCode(item) + ' · ' : '') + (item.Name || '')).trim()]
+                     : [item.ChildCount + (item.ChildCount === 1 ? ' show' : ' shows')];
+      if (ep && item._left && timeLeft(item)) parts.push(timeLeft(item));
+      else if (ep && item.RunTimeTicks) parts.push(runtime(item.RunTimeTicks));
+      if (!ep && sh) parts.push('Newest: ' + sh.Name);
+      parts.forEach(function (b, n) { if (n) em.appendChild(el('span', 'nb-sep', '|')); em.appendChild(el('span', null, b)); });
       p.appendChild(em);
       var ov = ep ? item.Overview : sh && sh.Overview;
       if (ov) p.appendChild(el('p', 'nb-overview', ov));
