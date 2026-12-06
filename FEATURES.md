@@ -37,8 +37,14 @@ built, for anyone making something similar.
   and a settings cog**, centred like NOW. A thin underline marks the page
   you're on.
 - A **teal dot on the cog** means a JellyNow update is out.
-- Hidden on admin pages, where Jellyfin's own menu stays. Phones keep
-  Jellyfin's top bar.
+- Hidden on admin pages, where Jellyfin's own menu stays.
+- **Phones** keep Jellyfin's top bar, restyled:
+  - the ☰ side menu looks like the Settings list, with a teal bar on the
+    page you're on, and only Home and your libraries (no Favourites or
+    Collections, as in the NOW menu);
+  - the profile picture opens the NOW Settings page;
+  - pop-up menus such as Cast and Watch together are square, teal-black and
+    teal-highlighted.
 
 ## Browse pages (Movies, Shows, Music)
 
