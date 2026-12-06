@@ -54,7 +54,7 @@ built, for anyone making something similar.
   - title pages put the picture across the top, then one line of details,
     a full-width **Play / Resume**, the other actions as a centred row of
     icons with labels, and a three-line description (tap for the rest);
-  - Cast and Watch together stay with the other icons on title pages;
+  - Cast and Party stay with the other icons on title pages;
   - pop-up menus are square, teal-black and teal-highlighted.
 
 ## Browse pages (Movies, Shows, Music)
@@ -106,7 +106,7 @@ built, for anyone making something similar.
   - the number of films and the years they span;
   - Play, Shuffle and Mark watched;
   - every film as a poster, oldest first.
-- **Cast** and **Watch together (SyncPlay)** are icons beside Play,
+- **Cast** and **Party** (SyncPlay, to watch together) are icons beside Play,
   not in the top bar.
 - **Fast:**
   - a page starts loading, backdrop included, as soon as its tile is pointed

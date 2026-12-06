@@ -3758,7 +3758,7 @@ html.nn-on .MuiDrawer-paper .MuiList-root > .MuiListItem-root:first-child .MuiLi
 /* the NOW menu has no Favourites or Collections library */
 html.nn-on.nh-hide-fav .MuiDrawer-paper .MuiListItem-root:has(> a[href="#/home?tab=1"]),
 html.nn-on .MuiDrawer-paper .MuiListItem-root:has(> a[href^="#/boxsets"]){display:none;}
-/* pop-up menus (Cast, Watch together, choices in forms) */
+/* pop-up menus (Cast, Party, choices in forms) */
 html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper){background:var(--now-surface,#121c1f) !important;border-radius:2px !important;
   border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 34px rgba(0,0,0,.6) !important;}
 html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiMenuItem-root{min-height:44px;border-left:3px solid transparent;font-size:.95rem;}
@@ -3973,7 +3973,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   }
   /* round Cast / Watch Together buttons for a page's button row */
   function shareButtons(row, cls) {
-    [['Cast to Device', 'Cast'], ['SyncPlay', 'Watch together']].forEach(function (x) {
+    [['Cast to Device', 'Cast'], ['SyncPlay', 'Party']].forEach(function (x) {
       var hb = headerButton(x[0]);
       if (!hb) return;
       var b = el('button', cls + ' jn-share');
