@@ -25,6 +25,7 @@
   "showMusicRow": false,
   "showBingeRow": true,
   "bingeMinRating": 7.5,
+  "nowPlayer": true,
   "showClassicsRow": true,
   "classicsYears": 20,
   "classicsMinRating": 7,

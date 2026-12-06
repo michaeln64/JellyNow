@@ -46,6 +46,7 @@
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
+    nowPlayer: true,           // the video player in the JellyNow look: big round play button, thin teal bar, "time / length"
     showClassicsRow: true,     // "Classics" row under Binge Worthy: well-rated films from 20+ years ago
     classicsYears: 20,         // how old a film must be (years since it came out) to count as a classic
     classicsMinRating: 7,      // lowest rating (out of 10) for Classics
@@ -4356,6 +4357,145 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     if (typeof loginCheck === 'function') loginCheck();
     splashCheck();
     a2hsCheck();
+    playerCheck();
+  }
+
+  /* ---- the video player, JellyNow style: soft Night shading top and bottom,
+     the title in bold, a thin teal progress bar with a white dot, the time
+     as "48:55 / 1:49:00" under it, and a big round teal play/pause button in
+     the middle while the controls are showing. Jellyfin's own buttons stay
+     underneath (they're pressed for us), so everything keeps working. ---- */
+  var PL = { btn: null, time: null, video: null, watch: null, osd: null };
+
+  function addPlayerStyles() {
+    if (document.getElementById('jn-player-style')) return;
+    var s = document.createElement('style');
+    s.id = 'jn-player-style';
+    s.textContent = `
+.videoOsdBottom{background:linear-gradient(0deg,rgba(11,19,21,.96) 0%,rgba(11,19,21,.72) 50%,rgba(11,19,21,0) 100%) !important;
+  padding:3.4em 3.3% calc(.9em + env(safe-area-inset-bottom,0px)) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+.osdHeader,.osdHeader.skinHeader-withBackground,.osdHeader.skinHeader-blurred{
+  background:linear-gradient(180deg,rgba(11,19,21,.9) 0%,rgba(11,19,21,0) 100%) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:2.4em !important;}
+.videoOsd-appBar{min-height:64px !important;padding-left:3.3% !important;padding-right:3.3% !important;}
+.videoOsd-appBar .MuiTypography-root{font-family:var(--now-font) !important;font-size:1.2rem !important;font-weight:700 !important;letter-spacing:-.01em;}
+.videoOsd-appBar .MuiIconButton-root{color:#fff !important;}
+.videoOsd-appBar .MuiIconButton-root:hover{color:#22c3be !important;background:transparent !important;}
+/* the bar runs the full width; the time sits under it on the left */
+.videoOsdBottom .osdControls > .flex.align-items-center{flex-wrap:wrap;}
+.videoOsdBottom .osdControls > .flex.align-items-center > .sliderContainer{order:0;flex:1 0 100% !important;margin:0 !important;}
+.videoOsdBottom .osdPositionText,.videoOsdBottom .osdDurationText{display:none !important;}
+.jn-osd-time{order:1;margin:.55em 0 .1em;font-size:.88rem;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.85);letter-spacing:.01em;}
+.jn-osd-time b{font-weight:600;color:#fff;}
+.videoOsdBottom .mdl-slider-background-flex{height:3px !important;margin-top:-1.5px !important;background:rgba(255,255,255,.25) !important;border-radius:2px;}
+.videoOsdBottom .mdl-slider-background-upper{background:rgba(255,255,255,.3) !important;}
+.videoOsdBottom .mdl-slider-background-lower,.mdl-slider-background-lower{background:#19a7a3 !important;}
+.mdl-slider::-webkit-slider-thumb{background:#fff !important;width:12px !important;height:12px !important;box-shadow:0 0 0 0 rgba(255,255,255,0) !important;}
+.mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;width:12px !important;height:12px !important;}
+.mdl-slider:hover::-webkit-slider-thumb,.mdl-slider:focus::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(255,255,255,.18) !important;}
+.videoOsdBottom .sliderMarker{width:2px !important;height:3px !important;background:rgba(11,19,21,.6) !important;transform:translateY(8px) !important;}
+.sliderBubble{background:#13242a !important;color:#fff !important;border-radius:3px !important;box-shadow:0 6px 18px rgba(0,0,0,.5) !important;}
+/* the buttons along the bottom: plain white icons, Light Teal on hover */
+.videoOsdBottom .paper-icon-button-light{color:rgba(255,255,255,.9) !important;transition:color .15s;}
+.videoOsdBottom .paper-icon-button-light:hover{color:#22c3be !important;background:transparent !important;}
+.videoOsdBottom .paper-icon-button-light:focus-visible,.jn-osd-play:focus-visible{outline:2px solid #19a7a3 !important;outline-offset:3px;}
+/* the big play/pause button in the middle */
+.jn-osd-play{position:fixed;left:50%;top:50%;z-index:1000;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;border-radius:50%;
+  background:#19a7a3;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:scale(.9);transition:opacity .25s ease,transform .25s ease,background .15s;}
+.jn-osd-play svg{width:40px;height:40px;fill:currentColor;}
+.jn-osd-play .jn-i-pause{display:none;}
+.jn-osd-play.is-playing .jn-i-play{display:none;}
+.jn-osd-play.is-playing .jn-i-pause{display:block;}
+.jn-osd-play .jn-i-play{margin-left:5px;}
+.jn-osd-play.is-shown{opacity:1;pointer-events:auto;transform:none;}
+.jn-osd-play:hover{background:#22c3be;}
+@media (max-width:800px){ .jn-osd-play{width:68px;height:68px;margin:-34px 0 0 -34px;} .jn-osd-play svg{width:32px;height:32px;} }
+@media (prefers-reduced-motion:reduce){ .jn-osd-play{transition:none;} }
+/* the "Up Next" card at the end of an episode */
+.upNextDialog{background:rgba(11,19,21,.94) !important;border-radius:4px !important;box-shadow:0 10px 30px rgba(0,0,0,.6) !important;}
+.upNextDialog .btnStartNow{background:#fff !important;color:#0b1315 !important;font-weight:700 !important;border-radius:3px !important;}
+.upNextDialog .btnHide{background:rgba(255,255,255,.12) !important;color:#fff !important;border-radius:3px !important;}
+.upNextDialog-countdownText{color:#22c3be !important;}
+`;
+    document.head.appendChild(s);
+  }
+
+  /* "1:02:03" or "-2:22:31" -> seconds */
+  function clockSecs(t) {
+    var neg = /^\s*-/.test(t || '');
+    var n = (t || '').replace(/[^0-9:]/g, '').split(':').reduce(function (a, x) { return a * 60 + (+x || 0); }, 0);
+    return neg ? -n : n;
+  }
+  function clockText(n) {
+    n = Math.max(0, Math.round(n));
+    var h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, sec = n % 60;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function playerTime() {
+    var p = document.querySelector('.videoOsdBottom .osdPositionText');
+    var d = document.querySelector('.videoOsdBottom .osdDurationText');
+    if (!PL.time || !p) return;
+    var pos = clockSecs(p.textContent), dur = clockSecs(d && d.textContent);
+    var total = dur < 0 ? pos - dur : dur;       // Jellyfin shows the time left (-) or the length
+    PL.time.innerHTML = '<b>' + clockText(pos) + '</b> / ' + clockText(total);
+  }
+
+  function playerState() {
+    if (!PL.btn) return;
+    var v = PL.video;
+    PL.btn.classList.toggle('is-playing', !!(v && !v.paused));
+    PL.btn.setAttribute('aria-label', v && !v.paused ? 'Pause' : 'Play');
+    var osd = document.querySelector('.videoOsdBottom');
+    PL.btn.classList.toggle('is-shown', !!(osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden')));
+  }
+
+  function playerCheck() {
+    var page = document.getElementById('videoOsdPage');
+    var osd = page && document.querySelector('.videoOsdBottom');
+    if (!CONFIG.nowPlayer || !osd || page.classList.contains('hide')) {
+      if (PL.btn) { PL.btn.remove(); PL.btn = null; }
+      if (PL.watch) { PL.watch.disconnect(); PL.watch = null; }
+      return;
+    }
+    addPlayerStyles();
+    if (!PL.btn || !PL.btn.isConnected) {
+      var b = el('button', 'jn-osd-play');
+      b.type = 'button';
+      b.innerHTML = '<svg class="jn-i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
+                    '<svg class="jn-i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var jb = document.querySelector('.videoOsdBottom .btnPause');
+        if (jb) jb.click();
+        setTimeout(playerState, 50);
+      });
+      page.appendChild(b);
+      PL.btn = b;
+    }
+    var row = osd.querySelector('.osdControls > .flex.align-items-center');
+    if (row && (!PL.time || !row.contains(PL.time))) {
+      PL.time = el('div', 'jn-osd-time');
+      row.appendChild(PL.time);
+    }
+    var v = document.querySelector('video.htmlvideoplayer');
+    if (v && v !== PL.video) {
+      PL.video = v;
+      ['play', 'pause', 'playing', 'ended'].forEach(function (ev) { v.addEventListener(ev, playerState); });
+      v.addEventListener('timeupdate', playerTime);
+    }
+    if (PL.watch && PL.osd !== osd) { PL.watch.disconnect(); PL.watch = null; }
+    if (!PL.watch) {
+      PL.osd = osd;
+      /* follow Jellyfin showing and hiding its controls, and its clock */
+      PL.watch = new MutationObserver(function () { playerState(); playerTime(); });
+      PL.watch.observe(osd, { attributes: true, attributeFilter: ['class'] });
+      var p = osd.querySelector('.osdPositionText');
+      if (p) PL.watch.observe(p, { childList: true, characterData: true, subtree: true });
+    }
+    playerState();
+    playerTime();
   }
 
 

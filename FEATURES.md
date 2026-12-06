@@ -126,6 +126,17 @@ built, for anyone making something similar.
   - after playback, the resume time and watched state update.
 - People keep Jellyfin's own page.
 
+## Video player
+
+- Soft Night shading at the top and bottom instead of flat bars, and the
+  title in bold.
+- A big round teal **play/pause** button in the middle while the controls
+  are showing.
+- A thin progress bar (teal, with a white dot) across the full width, and
+  the time as **"48:55 / 1:49:00"** under it.
+- The "Up Next" card at the end of an episode in the same style.
+- Jellyfin's own buttons stay underneath, so everything keeps working.
+
 ## Search
 
 - A search box with an **on-screen keyboard** (letters, numbers, Space,
