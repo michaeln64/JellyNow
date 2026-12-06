@@ -30,6 +30,9 @@ built, for anyone making something similar.
   a View All page.
 - **Classics:** well-rated films that came out 20 or more years ago,
   best first, with a View All page.
+- **Any library setup:** each Movies, Shows and Music library gets its own
+  row. Movie Collections, Networks, Binge Worthy and Classics appear once,
+  after the last library of their kind, and their pages cover every library.
 - **Instant start:** the home screen is kept on the device, so it appears at
   once and then refreshes quietly in the background.
 
