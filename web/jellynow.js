@@ -1750,7 +1750,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 #${DID} .nd-actions .nd-btn.nd-round::after{content:attr(title);}
 #${DID} .nd-actions .nd-btn.is-main{flex:0 0 auto;height:3em;padding:0 1.6em;margin-right:.6em;}
 /* one row: labels stay on one line, so every icon and label sits level */
-#${DID} .nd-actions{gap:.25em;flex-wrap:nowrap;align-items:flex-start;}
+#${DID} .nd-actions{gap:.25em;flex-wrap:wrap;align-items:flex-start;}   /* wraps only if there's truly no room */
 #${DID} .nd-actions .nd-btn.is-main{align-self:center;}
 #${DID} .nd-classic{font-size:.8rem;color:rgba(255,255,255,.45);text-decoration:none;margin-left:.5em;}
 #${DID} .nd-classic:hover,#${DID} .nd-classic:focus-visible{color:#fff;}
