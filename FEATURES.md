@@ -130,7 +130,7 @@ built, for anyone making something similar.
 ## Settings
 
 - A NOW-style page behind the cog with your picture and name. Then:
-  - Profile, Quick Connect, Remote Control;
+  - Profile, Quick Connect, and on phones Remote Control;
   - Playback, Subtitles, Display, Home, Controls;
   - for admins, Dashboard and Metadata Manager;
   - Updates;

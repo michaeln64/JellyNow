@@ -70,7 +70,7 @@ The full list, with notes on how it's built, is in [FEATURES.md](FEATURES.md).
   (Chrome, Android), and **Party** (SyncPlay, watch together), sit with the Play buttons on film,
   show and album pages instead of in the top bar.
 - **Settings page** behind the cog, in the same style: your picture and name,
-  then Profile, Quick Connect, Remote Control, Playback, Subtitles, Display,
+  then Profile, Quick Connect, Remote Control (phones only), Playback, Subtitles, Display,
   Home, Controls, and for admins Dashboard and Metadata Manager, each with a
   short description. Choosing one opens its settings on the right, beside
   the list, restyled to match (they're Jellyfin's own forms, so everything
