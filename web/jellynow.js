@@ -88,7 +88,7 @@
     var css = `
 #${ID}{position:relative;margin:0;padding:0;color:#fff;}
 /* banner */
-#${ID} .nh-hero{position:relative;height:64vh;min-height:380px;max-height:780px;cursor:pointer;}
+#${ID} .nh-hero{position:relative;height:70vh;min-height:400px;max-height:860px;cursor:pointer;}
 #${ID} .nh-slide{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity 1s ease,visibility 0s linear 1s;}
 #${ID} .nh-slide.is-active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1s ease;}
@@ -202,7 +202,7 @@ html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault{background:
   background:rgba(27,40,44,.45);border:1px dashed rgba(255,255,255,.18);color:rgba(255,255,255,.6);font-size:.85rem;line-height:1.35;}
 #${ID} .nh-empty::after,#${ID} .nh-empty::before{display:none;}
 /* banner runs up behind the top bar, like NOW */
-#${ID} .nh-hero{margin-top:calc(-56px - var(--nh-extra,0px));height:calc(64vh + 56px + var(--nh-extra,0px));}
+#${ID} .nh-hero{margin-top:calc(-56px - var(--nh-extra,0px));height:calc(70vh + 56px + var(--nh-extra,0px));}
 /* "DingleBongle" (first top-bar link) becomes a bold wordmark like the NOW logo */
 header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-child{
   font-weight:800 !important;font-size:1.45rem !important;letter-spacing:-.02em;color:#fff !important;margin-right:.8em;}
@@ -3822,7 +3822,7 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
   background:var(--now-bg,#0b1315);opacity:var(--nn-solid,0);}
 #now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;display:none;}
 @media (min-width:801px){
-  /* trial: one solid bar on every page (the phone bar's colour) */
+  /* one solid bar on every page (the phone bar's colour) */
   #now-nav::after{opacity:1 !important;}
   #now-nav::before{display:none !important;}
   /* Movies, Shows, Music: the side shading beside the posters carries on up
