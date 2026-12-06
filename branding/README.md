@@ -3,7 +3,7 @@
 <p align="center"><img src="logo/jellynow-icon-256.png" width="160" alt="JellyNow logo: a dark teal jellyfish in a teal jelly blob, on white"></p>
 
 The JellyNow logo is a hand-drawn jellyfish inside a teal **jelly blob**: a
-soft, wobbly circle with a drip falling from the bottom and a glossy shine.
+soft, wibbly-wobbly circle with a glossy shine.
 It grew out of the "o" in the JellyNow wordmark sketches. The colours step from
 light to dark: **white**, then **JellyNow Teal**, then **Dark Teal**.
 
@@ -15,7 +15,7 @@ light to dark: **white**, then **JellyNow Teal**, then **Dark Teal**.
 | `logo/jellynow-icon-1024.png`, `-512`, `-256` | The same as PNG pictures. |
 | [`logo/jellynow-mark.svg`](logo/jellynow-mark.svg) | The jelly blob and jellyfish only, with no background. For putting on a colour or photo of your own. |
 | `logo/jellynow-mark-1024.png`, `-512`, `-256` | The same as PNG pictures, with a transparent background. |
-| [`logo/jellynow-favicon.svg`](logo/jellynow-favicon.svg) | A simpler version for very small sizes (browser tabs, 16–32 px): no drip or shine, fewer and thicker tentacles, and a thin white rim so it shows on dark and light tabs. |
+| [`logo/jellynow-favicon.svg`](logo/jellynow-favicon.svg) | A simpler version for very small sizes (browser tabs, 16–32 px): no shine, fewer and thicker tentacles, and a thin white rim so it shows on dark and light tabs. |
 
 The app installs its own copies from [`web/icons/`](../web/icons). Those are
 the home-screen icons (180, 192 and 512 px) and the tab icon.
@@ -50,8 +50,8 @@ In `web/jellynow.css` the teal is `--now-focus` and the background is
 - Don't recolour the jellyfish or the blob, stretch the logo, or add shadows
   or outlines. On a dark background, use the mark on its own: the teal blob
   stands out without the white square.
-- Below about 48 px, use the favicon version, since the thin tentacles and the
-  drip blur at small sizes.
+- Below about 48 px, use the favicon version, since the thin tentacles blur at
+  small sizes.
 - JellyNow is an independent theme for [Jellyfin](https://jellyfin.org). It's
   inspired by NOW's look, and not made by or connected to Jellyfin or
   NOW/Sky.
