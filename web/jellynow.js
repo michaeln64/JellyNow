@@ -3785,6 +3785,9 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
     overflow-x:auto;scrollbar-width:none;background:var(--now-bg,#0b1315);border-bottom:1px solid rgba(255,255,255,.1);
     pointer-events:auto;}
   #now-nav .nn-tabs::-webkit-scrollbar{display:none;}
+  /* centred, but still scrolls from the first tab if there are too many to fit */
+  #now-nav .nn-tabs a:first-child{margin-left:auto;}
+  #now-nav .nn-tabs a:last-child{margin-right:auto;}
   #now-nav .nn-tabs a{position:relative;flex:0 0 auto;font-size:.98rem;line-height:44px;color:rgba(255,255,255,.62);}
   #now-nav .nn-tabs a.is-on{color:#fff;}
   #now-nav .nn-tabs a.is-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;}
