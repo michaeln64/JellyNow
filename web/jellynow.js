@@ -46,6 +46,9 @@
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
+    showClassicsRow: true,     // "Classics" row under Binge Worthy: well-rated shows from 20+ years ago
+    classicsYears: 20,         // how old a show must be (years since it first aired) to count as a classic
+    classicsMinRating: 7,      // lowest rating (out of 10) for Classics
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
     continueInNextUp: true,    // Next Up row and page start with part-watched films and episodes (the row skips the one in the first row's card)
     nextUpMidway: 3,           // home Next Up row: at most this many part-watched titles...
@@ -580,6 +583,14 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
              MinCommunityRating: CONFIG.bingeMinRating, SortBy: 'CommunityRating,SortName', SortOrder: 'Descending' };
   }
 
+  /* well-loved shows that first aired a good while ago, best first */
+  function classicsQuery() {
+    var d = new Date();
+    d.setFullYear(d.getFullYear() - (CONFIG.classicsYears || 20));
+    return { IncludeItemTypes: 'Series', Recursive: true, MaxPremiereDate: d.toISOString(),
+             MinCommunityRating: CONFIG.classicsMinRating, SortBy: 'CommunityRating,SortName', SortOrder: 'Descending' };
+  }
+
   function loadAll(userId) {
     var common = { Fields: FIELDS, EnableImageTypes: IMAGES, ImageTypeLimit: 1 };
     var hero = get('Users/' + userId + '/Items', Object.assign({
@@ -610,6 +621,8 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     /* Binge Worthy: best-rated shows you haven't finished */
     var binge = CONFIG.showBingeRow ? get('Users/' + userId + '/Items', Object.assign(bingeQuery(), {
       Limit: CONFIG.rowSize }, common)) : Promise.resolve(null);
+    var classics = CONFIG.showClassicsRow ? get('Users/' + userId + '/Items', Object.assign(classicsQuery(), {
+      Limit: CONFIG.rowSize }, common)) : Promise.resolve(null);
     /* every show with its studios/networks, newest content first */
     /* networks: one tiny request each - how many shows, plus the newest one for the picture */
     var series = Promise.all((CONFIG.showNetworks ? CONFIG.networks || [] : []).map(function (g) {
@@ -624,7 +637,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       }).catch(function () { return null; });
     }));
 
-    return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views, series, binge].map(function (p) {
+    return Promise.all([hero, latest, resumeMovies, resumeTv, nextUp, played, boxsets, views, series, binge, classics].map(function (p) {
       return p.catch(function (e) { console.warn('[now-home]', e); return null; });
     })).then(function (r) {
       var items = function (x) { return (x && x.Items) || []; };
@@ -636,6 +649,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
          studio ids, and filtering by id misses shows */
       res.networks = (r[8] || []).filter(function (g) { return g && g.ChildCount && g.show; });
       res.binge = items(r[9]);
+      res.classics = items(r[10]);
 
       /* one tile per album, in the order you last played them */
       var seen = {};
@@ -772,6 +786,10 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         var br = row(null, data.binge, { text: 'Binge Worthy', href: libraryHash(v, 'tvshows') + '&jnview=binge' }, { size: 'poster' });
         if (br) rows.appendChild(br);
       }
+      if (type === 'tvshows' && CONFIG.showClassicsRow && (data.classics || []).length) {
+        var cr = row(null, data.classics, { text: 'Classics', href: libraryHash(v, 'tvshows') + '&jnview=classics' }, { size: 'poster' });
+        if (cr) rows.appendChild(cr);
+      }
       if (type === 'movies' && CONFIG.showMovieCollections) {
         var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies') + '&jnview=collections',
           emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
@@ -883,7 +901,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       (a.ProductionYear || 9999) - (b.ProductionYear || 9999) ||
       (a.SortName || a.Name || '').localeCompare(b.SortName || b.Name || '', undefined, { numeric: true });
   }
-  function sortsFor(type, view) { return view === 'nextup' || view === 'networks' || view === 'binge' ? [] : type === 'music' ? MUSIC_SORTS : SORTS; }
+  function sortsFor(type, view) { return view === 'nextup' || view === 'networks' || view === 'binge' || view === 'classics' ? [] : type === 'music' ? MUSIC_SORTS : SORTS; }
   var LIBTYPE = { movies: 'Movie', tvshows: 'Series', music: 'MusicAlbum' };
 
   function addBrowseStyles() {
@@ -994,9 +1012,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     var view = q.get('jnview');
     return { id: id, type: m[1] === 'tv' ? 'tvshows' : m[1],
              studios: q.get('studios') || null, studioName: q.get('nhname') || null,
-             view: view === 'collections' || view === 'networks' || view === 'binge' ? view : null,
+             view: view === 'collections' || view === 'networks' || view === 'binge' || view === 'classics' ? view : null,
              title: view === 'collections' ? 'Movie Collections' : view === 'networks' ? 'Networks' :
-                    view === 'binge' ? 'Binge Worthy' : null };
+                    view === 'binge' ? 'Binge Worthy' : view === 'classics' ? 'Classics' : null };
   }
 
   function stars(r) {
@@ -1232,6 +1250,9 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: sort.by, SortOrder: sort.order, StartIndex: B.items.length,
       Limit: 60, Fields: 'ChildCount', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 });
     else if (t.view === 'binge') fetchPage = get('Users/' + uid() + '/Items', Object.assign(bingeQuery(), {
+      ParentId: t.id, StartIndex: B.items.length, Limit: 60, Fields: 'ChildCount',
+      EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 }));
+    else if (t.view === 'classics') fetchPage = get('Users/' + uid() + '/Items', Object.assign(classicsQuery(), {
       ParentId: t.id, StartIndex: B.items.length, Limit: 60, Fields: 'ChildCount',
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 }));
     else if (t.view === 'networks') fetchPage = B.items.length ? Promise.resolve({ Items: [], TotalRecordCount: B.total })

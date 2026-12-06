@@ -260,6 +260,9 @@ beside it always has the full, current list.
 | `showMusicRow`        | `false`         | Music row on the home screen (Music stays in the top menu) |
 | `showBingeRow`        | `true`          | "Binge Worthy" row under Networks: your top-rated shows with episodes left to watch |
 | `bingeMinRating`      | `7.5`           | Lowest rating (out of 10) a show needs for Binge Worthy |
+| `showClassicsRow`     | `true`          | "Classics" row under Binge Worthy: well-rated shows that first aired 20+ years ago |
+| `classicsYears`       | `20`            | How many years ago a show must have first aired to count as a classic |
+| `classicsMinRating`   | `7`             | Lowest rating (out of 10) a show needs for Classics |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
 | `continueInNextUp`    | `true`          | Next Up row and page start with what you're part-way through (with time left), then the next episodes |
 | `nextUpMidway`        | `3`             | Home Next Up row: most part-watched titles shown |

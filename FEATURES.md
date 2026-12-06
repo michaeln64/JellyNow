@@ -28,6 +28,8 @@ built, for anyone making something similar.
     changed.
 - **Binge Worthy:** your top-rated shows with episodes still to watch, with
   a View All page.
+- **Classics:** well-rated shows that first aired 20 or more years ago,
+  best first, with a View All page.
 - **Instant start:** the home screen is kept on the device, so it appears at
   once and then refreshes quietly in the background.
 
