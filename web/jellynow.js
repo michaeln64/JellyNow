@@ -40,6 +40,7 @@
     settingsBackdrop: false,   // Settings page: plain teal background (false) or the blurred banner picture (true)
     themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
+    addToHomeScreen: true,     // phones and iPads: offer to add JellyNow to the home screen (once; "Not now" waits 30 days)
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
@@ -4233,6 +4234,122 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     if (typeof settingsCheck === 'function') settingsCheck();
     if (typeof loginCheck === 'function') loginCheck();
     splashCheck();
+    a2hsCheck();
+  }
+
+
+  /* ---- "Add to Home Screen": on a phone or iPad in the browser, offer once
+     (on Home, after a few seconds) to add JellyNow to the home screen.
+     Android's Chrome can install with one tap; iPhone and iPad can't be
+     prompted by a page, so it shows the two taps (Share, Add to Home
+     Screen). Not shown in the Jellyfin apps, once added, or for 30 days
+     after "Not now". ---- */
+  var A2HS = { evt: null, shown: false, el: null };
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); A2HS.evt = e; });
+  window.addEventListener('appinstalled', function () { a2hsClose(true); });
+
+  function a2hsApple() {
+    return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPadOS says it's a Mac
+  }
+  function a2hsWanted() {
+    if (!CONFIG.addToHomeScreen || A2HS.shown) return false;
+    if (window.NativeShell || window.ExpoAppInfo) return false;             // a Jellyfin app
+    if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) return false;
+    var touch = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || navigator.maxTouchPoints > 1;
+    if (!touch || Math.min(screen.width, screen.height) > 1100) return false;   // phones and tablets only
+    if (!a2hsApple() && !A2HS.evt) return false;                            // no way to add here
+    try {
+      var until = +localStorage.getItem('jellynow-a2hs') || 0;
+      if (until && Date.now() < until) return false;
+    } catch (e) { /* storage off: just offer */ }
+    return true;
+  }
+  function a2hsCheck() {
+    if (!/^#\/(home)?(\?|$)/.test(location.hash) || !uid() || !a2hsWanted()) return;
+    A2HS.shown = true;                                    // once per visit
+    setTimeout(function () {
+      if (/^#\/(home)?(\?|$)/.test(location.hash) && !document.hidden) a2hsShow();   // still on Home
+    }, 4000);
+  }
+  function a2hsClose(forGood) {
+    try { localStorage.setItem('jellynow-a2hs', String(forGood ? 8640000000000000 : Date.now() + 30 * 864e5)); } catch (e) { /* fine */ }
+    if (!A2HS.el) return;
+    var el = A2HS.el; A2HS.el = null;
+    el.classList.remove('is-on');
+    setTimeout(function () { el.remove(); }, 300);
+  }
+  function a2hsShow() {
+    if (A2HS.el || document.getElementById('jn-a2hs')) return;
+    if (!document.getElementById('jn-a2hs-style')) {
+      var st = document.createElement('style');
+      st.id = 'jn-a2hs-style';
+      st.textContent = `
+#jn-a2hs{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:1300;max-width:460px;margin:0 auto;
+  background:#13242a;color:#fff;border-radius:6px;box-shadow:0 14px 40px rgba(0,0,0,.6);padding:16px 16px 14px;
+  font-family:var(--now-font,inherit);transform:translateY(20px);opacity:0;transition:opacity .25s ease,transform .25s ease;}
+#jn-a2hs.is-on{transform:none;opacity:1;}
+#jn-a2hs .a2-top{display:flex;gap:14px;align-items:center;}
+#jn-a2hs .a2-icon{width:56px;height:56px;border-radius:13px;flex:none;background:#0b1315 center/cover no-repeat;}
+#jn-a2hs h3{margin:0 0 .2em;font-size:1.05rem;font-weight:600;}
+#jn-a2hs p{margin:0;font-size:.86rem;line-height:1.4;color:rgba(255,255,255,.75);}
+#jn-a2hs ol{margin:.9em 0 0;padding:0;list-style:none;font-size:.9rem;line-height:1.5;}
+#jn-a2hs li{display:flex;align-items:center;gap:.5em;margin:.25em 0;}
+#jn-a2hs li b{font-weight:600;}
+#jn-a2hs .a2-n{width:1.45em;height:1.45em;border-radius:50%;background:var(--now-focus,#19a7a3);color:#0b1315;font-size:.78rem;
+  font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;}
+#jn-a2hs li svg{width:1.25em;height:1.25em;fill:#fff;flex:none;}
+#jn-a2hs .a2-btns{display:flex;justify-content:flex-end;gap:.5em;margin-top:14px;}
+#jn-a2hs button{font:inherit;font-size:.9rem;font-weight:600;border:0;border-radius:3px;padding:.6em 1.1em;cursor:pointer;
+  background:rgba(255,255,255,.12);color:#fff;}
+#jn-a2hs button.is-main{background:#fff;color:#0b1315;}
+#jn-a2hs button:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);outline:0;}
+@media (min-width:801px){#jn-a2hs{bottom:24px;}}`;
+      document.head.appendChild(st);
+    }
+    var box = el('div');
+    box.id = 'jn-a2hs';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Add JellyNow to your Home Screen');
+    var top = el('div', 'a2-top');
+    var icon = el('div', 'a2-icon');
+    icon.style.backgroundImage = 'url("' + SCRIPT_BASE + 'icons/apple-touch-icon.png")';
+    top.appendChild(icon);
+    var txt = el('div');
+    txt.appendChild(el('h3', null, 'Add JellyNow to your Home Screen'));
+    txt.appendChild(el('p', null, 'Opens full screen, like an app, straight from your home screen.'));
+    top.appendChild(txt);
+    box.appendChild(top);
+    var btns = el('div', 'a2-btns');
+    var later = el('button', null, 'Not now');
+    later.type = 'button';
+    later.addEventListener('click', function () { a2hsClose(false); });
+    btns.appendChild(later);
+    if (A2HS.evt) {
+      var add = el('button', 'is-main', 'Add');
+      add.type = 'button';
+      add.addEventListener('click', function () {
+        var e = A2HS.evt; A2HS.evt = null;
+        e.prompt();
+        (e.userChoice || Promise.resolve({})).then(function (c) { a2hsClose(c && c.outcome === 'accepted'); });
+      });
+      btns.appendChild(add);
+    } else {
+      var share = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l4.2 4.2-1.4 1.4-1.8-1.8V14h-2V6.3L9.2 8.1 7.8 6.7 12 2.5zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>';
+      var plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v14h14V5H5zm6 3h2v3h3v2h-3v3h-2v-3H8v-2h3V8z"/></svg>';
+      var ol = el('ol');
+      ol.innerHTML = '<li><span class="a2-n">1</span>Tap ' + share + ' <b>Share</b> in the browser bar</li>' +
+                     '<li><span class="a2-n">2</span>Choose ' + plus + ' <b>Add to Home Screen</b></li>';
+      box.insertBefore(ol, null);
+      var ok = el('button', 'is-main', 'Got it');
+      ok.type = 'button';
+      ok.addEventListener('click', function () { a2hsClose(false); });
+      btns.appendChild(ok);
+    }
+    box.appendChild(btns);
+    document.body.appendChild(box);
+    A2HS.el = box;
+    requestAnimationFrame(function () { box.classList.add('is-on'); });
   }
 
   function start() {
