@@ -4677,7 +4677,8 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     PL.awake = setInterval(function () {
       if (!PL.tracks || !PL.tracks.classList.contains('is-open')) { clearInterval(PL.awake); return; }
       n++;
-      document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 10 + (n % 2) * 20, clientY: 10 + (n % 2) * 20 }));
+      var at = { bubbles: true, clientX: 10 + (n % 2) * 30, clientY: 10 + (n % 2) * 30, pointerType: 'mouse' };
+      document.dispatchEvent(window.PointerEvent ? new PointerEvent('pointermove', at) : new MouseEvent('mousemove', at));
     }, 1500);
   }
 
