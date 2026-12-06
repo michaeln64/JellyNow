@@ -1706,7 +1706,7 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
   linear-gradient(180deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 18%);}
 #${DID} .nd-top{position:relative;z-index:2;min-height:80vh;display:flex;align-items:flex-end;
   padding:96px 3.3% 2.4em;box-sizing:border-box;}
-#${DID} .nd-info{width:min(64%,860px);}
+#${DID} .nd-info{width:min(max(64%,620px),860px,100%);}
 #${DID} .nd-meta,#${DID} .nd-credits{max-width:680px;}
 #${DID} .nd-logo{display:block;max-width:min(440px,85%);max-height:160px;object-fit:contain;object-position:left bottom;
   margin:0 0 1.1em;filter:drop-shadow(0 2px 10px rgba(0,0,0,.5));}
@@ -1740,16 +1740,18 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 #${DID} .nd-btn.nd-round{width:2.8em;padding:0;justify-content:center;}
 #${DID} .nd-btn.nd-round svg{width:1.3em;height:1.3em;}
 /* everything but Play: an icon with a small label under it, as in the NOW app */
-#${DID} .nd-actions .nd-btn:not(.is-main){flex-direction:column;justify-content:center;gap:.4em;height:auto;min-width:76px;
-  padding:.5em .55em .45em;background:none;font-size:.74rem;font-weight:500;color:rgba(255,255,255,.82);line-height:1.15;
-  white-space:nowrap;text-align:center;}
+#${DID} .nd-actions .nd-btn:not(.is-main){flex-direction:column;justify-content:flex-start;gap:.4em;height:auto;
+  flex:0 1 80px;min-width:52px;padding:.5em .3em .45em;background:none;font-size:.74rem;font-weight:500;
+  color:rgba(255,255,255,.82);line-height:1.15;white-space:normal;text-align:center;}
 #${DID} .nd-actions .nd-btn:not(.is-main):hover{background:rgba(255,255,255,.1);color:#fff;}
 #${DID} .nd-actions .nd-btn:not(.is-main) svg{width:1.55rem;height:1.55rem;}
 #${DID} .nd-actions .nd-btn.is-on:not(.is-main){background:none;color:var(--now-focus,#19a7a3);}
 #${DID} .nd-actions .nd-btn.nd-round{width:auto;}
 #${DID} .nd-actions .nd-btn.nd-round::after{content:attr(title);}
-#${DID} .nd-actions .nd-btn.is-main{height:3em;padding:0 1.6em;margin-right:.6em;}
-#${DID} .nd-actions{gap:.35em;}
+#${DID} .nd-actions .nd-btn.is-main{flex:0 0 auto;height:3em;padding:0 1.6em;margin-right:.6em;}
+/* one row at any size: the icons narrow (labels may wrap) rather than drop to a new line */
+#${DID} .nd-actions{gap:.25em;flex-wrap:nowrap;align-items:flex-start;}
+#${DID} .nd-actions .nd-btn.is-main{align-self:center;}
 #${DID} .nd-classic{font-size:.8rem;color:rgba(255,255,255,.45);text-decoration:none;margin-left:.5em;}
 #${DID} .nd-classic:hover,#${DID} .nd-classic:focus-visible{color:#fff;}
 #${DID} .nd-rows{position:relative;z-index:2;padding:0 0 4em 3.3%;}
