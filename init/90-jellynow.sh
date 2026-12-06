@@ -6,6 +6,8 @@
 #   1. removes the Abyss Spotlight and any older JellyNow/now-hero lines
 #   2. copies jellynow.js and jellynow.css into Jellyfin's web folder
 #   3. adds one <link> and one <script> line to index.html
+#   4. swaps Jellyfin's app and tab icons for JellyNow's (icons folder),
+#      so "Add to Home Screen" uses the JellyNow logo
 # Jellyfin updates replace the web folder, so redoing this at every
 # start keeps JellyNow in place.
 #
@@ -40,6 +42,7 @@ sed -i -E \
   -e 's#<script[^>]*now-hero\.js[^>]*></script>##g' \
   -e 's#<script[^>]*data-jellynow[^>]*></script>##g' \
   -e 's#<link[^>]*data-jellynow[^>]*>##g' \
+  -e 's#rel="jn-off-([a-z -]+)"#rel="\1"#g' \
   "$INDEX"
 rm -f "$WEB/ui/spotlight-loader.js" "$WEB/ui/spotlight.html" "$WEB/now-hero.js"
 rmdir "$WEB/ui" 2>/dev/null
@@ -66,6 +69,35 @@ fi
 if [ -f "$SRC/jellynow.json" ]; then
   cp "$SRC/jellynow.json" "$WEB/jellynow/jellynow.json"
   echo "[jellynow] your settings (jellynow.json) loaded"
+fi
+
+# 4. App and tab icons. Jellyfin's own icon lines are switched off by
+#    renaming them (rel="jn-off-..."), never deleted, and step 1 puts them
+#    back at every start, as uninstall does.
+if [ -d "$SRC/icons" ]; then
+  cp -r "$SRC/icons" "$WEB/jellynow/icons"
+  cat > "$WEB/jellynow/manifest.json" <<'MANIFEST'
+{
+  "name": "Jellyfin",
+  "short_name": "Jellyfin",
+  "description": "Jellyfin, with the JellyNow look",
+  "start_url": "../index.html#/home",
+  "scope": "../",
+  "display": "standalone",
+  "theme_color": "#0b1315",
+  "background_color": "#0b1315",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
+MANIFEST
+  sed -i -E \
+    -e 's#rel="(manifest|apple-touch-icon|shortcut icon|icon)"#rel="jn-off-\1"#g' \
+    "$INDEX"
+  sed -i "s#</head>#<link rel=\"manifest\" href=\"jellynow/manifest.json?v=$VER\" data-jellynow><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"jellynow/icons/apple-touch-icon.png?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/svg+xml\" href=\"jellynow/icons/favicon.svg?v=$VER\" data-jellynow><link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"jellynow/icons/favicon-32.png?v=$VER\" data-jellynow></head>#" "$INDEX"
+  echo "[jellynow] app and tab icons installed"
 fi
 
 chmod -R a+rX "$WEB/jellynow"
