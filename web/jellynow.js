@@ -199,7 +199,7 @@ html[data-theme="dark"] header.MuiAppBar-root.MuiAppBar-colorDefault{background:
   background:rgba(27,40,44,.45);border:1px dashed rgba(255,255,255,.18);color:rgba(255,255,255,.6);font-size:.85rem;line-height:1.35;}
 #${ID} .nh-empty::after,#${ID} .nh-empty::before{display:none;}
 /* banner runs up behind the top bar, like NOW */
-#${ID} .nh-hero{margin-top:-56px;height:calc(64vh + 56px);}
+#${ID} .nh-hero{margin-top:calc(-56px - var(--nh-extra,0px));height:calc(64vh + 56px + var(--nh-extra,0px));}
 /* "DingleBongle" (first top-bar link) becomes a bold wordmark like the NOW logo */
 header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type > a:first-child{
   font-weight:800 !important;font-size:1.45rem !important;letter-spacing:-.02em;color:#fff !important;margin-right:.8em;}
@@ -4132,9 +4132,22 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   function navSolid() {
     var d = document.documentElement.classList.contains('nd-on') && document.getElementById(DID);
     var hero = d ? d.querySelector('.nd-bg') : document.querySelector('#' + ID + ' .nh-hero');
-    var span = hero && hero.offsetHeight ? Math.max(120, hero.offsetHeight * (d ? 0.5 : 0.65)) : 200;
+    var span = hero && hero.offsetHeight ? Math.max(120, Math.min(220, hero.offsetHeight * 0.3)) : 160;
     var v = Math.max(0, Math.min(1, (d ? d.scrollTop : window.scrollY) / span));
     document.documentElement.style.setProperty('--nn-solid', v.toFixed(3));
+  }
+
+  /* the banner should start at the very top of the screen. In a home-screen
+     app on an iPad or iPhone, Jellyfin pushes the page down by the status
+     bar too, so measure how far it still is from the top and pull it up */
+  function heroPull() {
+    var h = document.querySelector('#' + ID + ' .nh-hero');
+    if (!h || !h.offsetParent || window.innerWidth <= 800) return;
+    var root = document.documentElement;
+    var cur = parseFloat(root.style.getPropertyValue('--nh-extra')) || 0;
+    var top = h.getBoundingClientRect().top + window.scrollY + cur;
+    var want = top > 1 && top < 160 ? Math.round(top) : 0;
+    if (want !== cur) root.style.setProperty('--nh-extra', want + 'px');
   }
 
   function placeNav() {
@@ -4170,6 +4183,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
       return;
     }
     addNavStyles();
+    heroPull();
     navSolid();
     if (!NAV.el) NAV.el = navBuild();
     if (!NAV.el.isConnected) document.body.appendChild(NAV.el);
