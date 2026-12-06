@@ -44,6 +44,9 @@ built, for anyone making something similar.
   - a row of tabs under it (Home and your libraries) on Home and the library
     pages, with a white bar under the one you're on;
   - **Home, Search and Next Up** along the bottom;
+  - on Home, the Continue Watching card has a full-width row to itself, and
+    the other rows have a heading with **View All** on the right instead of a
+    label tile, leaving more room for the titles;
   - Cast and Watch together stay as square buttons on title pages;
   - pop-up menus are square, teal-black and teal-highlighted.
 
