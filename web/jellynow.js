@@ -3776,6 +3776,8 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
    pages, and Home / Search / Next Up along the bottom. Jellyfin's own top
    bar is hidden. */
 @media (max-width:800px){
+  /* Figtree: free, and close to the NOW app's own (private) typeface */
+  :root{--now-font:'Figtree Variable',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
   html.nn-on header.MuiAppBar-root{visibility:hidden !important;pointer-events:none !important;}
   #now-nav{height:0;}
   #now-nav .nn-logo,#now-nav .nn-links{display:none;}
@@ -3824,6 +3826,14 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
     s.id = 'now-nav-style';
     s.textContent = css;
     document.head.appendChild(s);
+    /* the phone font (only downloaded where it's used) */
+    if (!document.getElementById('jn-font')) {
+      var f = document.createElement('link');
+      f.id = 'jn-font';
+      f.rel = 'stylesheet';
+      f.href = 'https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css';
+      document.head.appendChild(f);
+    }
   }
 
   /* admin pages keep Jellyfin's layout; only the colours change: NOW's
