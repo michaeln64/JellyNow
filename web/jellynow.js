@@ -2752,8 +2752,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
   }
   function updateBadges(u) {
     var on = u && u.state === 'update';
-    var cog = NAV.el && NAV.el.querySelector('.nn-cog');
-    if (cog) cog.classList.toggle('has-update', !!on);
+    if (NAV.el) NAV.el.querySelectorAll('.nn-cog').forEach(function (c) { c.classList.toggle('has-update', !!on); });
     var pill = ST.el && ST.el.querySelector('.nst-item[data-k="jellynow"] .nst-pill');
     if (pill) {
       pill.textContent = on ? 'Update' : u && u.state === 'current' ? 'Up to date' : '';
@@ -3638,11 +3637,9 @@ html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:fixed !
 /* SyncPlay and Cast leave the top bar: they're on film, show and album
    pages instead. Jellyfin's buttons stay (invisible) so their menus still
    work, moved under our button when it's pressed. */
-@media (min-width:801px){
-  html.nn-on header.MuiAppBar-root button:is([aria-label="SyncPlay"],[aria-label="Cast to Device"]){position:fixed !important;
-    top:var(--jn-anchor-y,-200px) !important;left:var(--jn-anchor-x,-200px) !important;width:var(--jn-anchor-w,40px) !important;
-    height:var(--jn-anchor-h,40px) !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;}
-}
+html.nn-on header.MuiAppBar-root button:is([aria-label="SyncPlay"],[aria-label="Cast to Device"]){position:fixed !important;
+  top:var(--jn-anchor-y,-200px) !important;left:var(--jn-anchor-x,-200px) !important;width:var(--jn-anchor-w,40px) !important;
+  height:var(--jn-anchor-h,40px) !important;opacity:0 !important;pointer-events:none !important;margin:0 !important;}
 /* Jellyfin's own top bar is invisible under the NOW menu, but it still caught
    clicks, including from its hidden second row (library tabs), which covers
    the top of the page after a refresh. Let clicks go through it. */
@@ -3705,13 +3702,48 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
 #now-nav .nn-cog.has-update::before{content:"";position:absolute;top:.2em;right:-.3em;width:8px;height:8px;border-radius:50%;
   background:var(--now-focus,#19a7a3);box-shadow:0 0 0 2px rgba(11,19,21,.9);}
 #now-nav .nn-links a:focus-visible,#now-nav .nn-links button:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
+#now-nav .nn-mtop,#now-nav .nn-tabs,#now-nav .nn-bottom{display:none;}
+/* phones, like the NOW app: wordmark in the middle and the cog on the right,
+   a row of tabs (Home and your libraries) under it on Home and the library
+   pages, and Home / Search / Next Up along the bottom. Jellyfin's own top
+   bar is hidden. */
 @media (max-width:800px){
-  #now-nav{display:none;}
-  .jn-share{display:none !important;}             /* phones keep them in Jellyfin's top bar */
-  html.nn-on header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type{visibility:visible !important;}
-  html.nn-on header.MuiAppBar-root a[href^="#/search"]{display:inline-flex !important;}
-  html.nn-on header.MuiAppBar-root button[aria-label="User Menu"]{position:static !important;width:auto;height:auto;
-    opacity:1 !important;pointer-events:auto !important;}
+  html.nn-on header.MuiAppBar-root{visibility:hidden !important;pointer-events:none !important;}
+  #now-nav{height:0;}
+  #now-nav .nn-logo,#now-nav .nn-links{display:none;}
+  #now-nav .nn-mtop{display:flex;position:fixed;top:0;left:0;right:0;height:52px;align-items:center;justify-content:center;
+    background:var(--now-bg,#0b1315);pointer-events:auto;}
+  #now-nav .nn-mlogo{font-weight:800;font-size:1.35rem;letter-spacing:-.02em;color:#fff;white-space:nowrap;
+    max-width:64vw;overflow:hidden;text-overflow:ellipsis;}
+  #now-nav .nn-mtop .nn-cog{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;padding:10px;
+    background:none;border:0;cursor:pointer;color:#fff;}
+  #now-nav .nn-mtop .nn-cog svg{width:23px;height:23px;}
+  #now-nav .nn-mtop .nn-cog.has-update::before{top:8px;right:7px;}
+  html.nd-on #now-nav .nn-mtop{background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,0));}
+  html.nn-tabs #now-nav .nn-tabs{display:flex;position:fixed;top:52px;left:0;right:0;height:44px;gap:1.7em;padding:0 16px;
+    overflow-x:auto;scrollbar-width:none;background:var(--now-bg,#0b1315);border-bottom:1px solid rgba(255,255,255,.1);
+    pointer-events:auto;}
+  #now-nav .nn-tabs::-webkit-scrollbar{display:none;}
+  #now-nav .nn-tabs a{position:relative;flex:0 0 auto;font-size:.98rem;line-height:44px;color:rgba(255,255,255,.62);}
+  #now-nav .nn-tabs a.is-on{color:#fff;}
+  #now-nav .nn-tabs a.is-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;}
+  #now-nav .nn-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom,0px));
+    padding-bottom:env(safe-area-inset-bottom,0px);background:#0f191b;border-top:1px solid rgba(255,255,255,.08);
+    pointer-events:auto;}
+  #now-nav .nn-bottom a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;font-size:.7rem;color:rgba(255,255,255,.55);}
+  #now-nav .nn-bottom svg{width:24px;height:24px;fill:currentColor;}
+  #now-nav .nn-bottom a.is-on{color:#fff;}
+  #now-nav .nn-bottom a.is-on::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;background:#fff;}
+  /* room for the bars */
+  html.nn-on.nn-tabs #${BID}{padding-top:96px;}
+  html.nn-on #${BID},html.nn-on #${STID}{padding-bottom:58px;}
+  html.nn-on #${STID}{padding-top:52px;}
+  html.nn-on #${SID}{padding-top:64px;padding-bottom:58px;}
+  html.nn-on #${DID}{padding-bottom:58px;}
+  html.nn-on.nn-tabs #${ID}{padding-top:96px;}
+  html.nn-on #${ID}{padding-bottom:70px;}
+  html.nn-on .skinBody{padding-bottom:58px;}
 }`;
     var s = document.createElement('style');
     s.id = 'now-nav-style';
@@ -3779,12 +3811,21 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     if (!NAV.el) return;
     var h = location.hash;
     var q = new URLSearchParams(h.split('?')[1] || '');
-    NAV.el.querySelectorAll('.nn-links [data-k]').forEach(function (a) {
+    NAV.el.querySelectorAll('[data-k]').forEach(function (a) {
       var k = a.getAttribute('data-k');
       var on = k === 'home' ? /^#\/(home)?(\?|$)/.test(h) && !q.get('tab')
              : k === 'search' ? h.indexOf('#/search') === 0
              : k === 'settings' ? /^#\/(mypreferences|userprofile)/.test(h)
              : q.get('topParentId') === k;
+      a.classList.toggle('is-on', !!on);
+    });
+    /* phones: the tab row shows on Home and the library pages; the bottom
+       bar's Home stays lit there, as in the NOW app */
+    var lib = /^#\/(home)?(\?|$)/.test(h) || (/^#\/(movies|tv|music)(\?|$)/.test(h) && !q.get('jnview'));
+    document.documentElement.classList.toggle('nn-tabs', lib);
+    NAV.el.querySelectorAll('[data-b]').forEach(function (a) {
+      var k = a.getAttribute('data-b');
+      var on = k === 'home' ? lib : k === 'search' ? h.indexOf('#/search') === 0 : /^#\/list\?type=nextup/.test(h);
       a.classList.toggle('is-on', !!on);
     });
   }
@@ -3884,6 +3925,32 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     cog.addEventListener('click', openUserMenu);
     links.appendChild(cog);
     nav.appendChild(links);
+
+    /* phones */
+    var mtop = el('div', 'nn-mtop');
+    mtop.appendChild(navLink('#/home', NAV.name || 'Home', 'nn-mlogo'));
+    var mcog = cog.cloneNode(true);
+    mcog.removeAttribute('data-k');
+    mcog.addEventListener('click', openUserMenu);
+    mtop.appendChild(mcog);
+    nav.appendChild(mtop);
+    var tabs = el('div', 'nn-tabs');
+    links.querySelectorAll('a[data-k]').forEach(function (a) {
+      if (a.getAttribute('data-k') === 'search') return;
+      tabs.appendChild(a.cloneNode(true));
+    });
+    nav.appendChild(tabs);
+    var bottom = el('div', 'nn-bottom');
+    [['home', '#/home', 'Home', svgIcon('home')],
+     ['search', '#/search', 'Search', ICON_SEARCH],
+     ['nextup', '#/list?type=nextup&serverId=' + encodeURIComponent(api().serverId()), 'Next Up', svgIcon('playback')]
+    ].forEach(function (x) {
+      var a = navLink(x[1], x[2], null, x[3] + '<span>' + x[2] + '</span>');
+      a.removeAttribute('title');
+      a.setAttribute('data-b', x[0]);
+      bottom.appendChild(a);
+    });
+    nav.appendChild(bottom);
     return nav;
   }
 
