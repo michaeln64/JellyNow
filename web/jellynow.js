@@ -220,6 +220,14 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   #${ID} .nh-mfeat .nh-fpanel strong{font-size:1rem;}
   #${ID} .nh-mfeat{margin-bottom:1.2em;}
   #${ID} .nh-row--big .nh-track > .nh-feature{display:none;}
+  /* wide tiles get the Continue Watching card's look: the picture, then a
+     dark-teal strip with the title, so nothing is written over the picture */
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person){display:flex;flex-direction:column;aspect-ratio:auto;height:auto;background-color:#122226;
+    background-size:100% auto;background-position:center top;background-repeat:no-repeat;}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{content:"";position:static;order:-2;flex:0 0 auto;display:block;aspect-ratio:16/9;height:auto;background:none;}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-prog{position:relative;order:-1;flex:0 0 3px;align-self:flex-start;margin-top:-3px;}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{position:static;padding:.5em .75em .6em;background:#122226;}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.9rem;font-weight:500;}
 }
 @media (max-width:700px){
   #${ID} .nh-hero{height:56vh;}
