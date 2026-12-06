@@ -3889,8 +3889,8 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
   #now-nav .nn-tabs a:first-child{margin-left:auto;}
   #now-nav .nn-tabs a:last-child{margin-right:auto;}
   #now-nav .nn-tabs a{position:relative;flex:0 0 auto;font-size:.98rem;line-height:44px;color:rgba(255,255,255,.62);}
-  #now-nav .nn-tabs a.is-on{color:#fff;}
-  #now-nav .nn-tabs a.is-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;}
+  #now-nav .nn-tabs a.is-on{color:#22c3be;font-weight:700;}     /* Light Teal, like the desktop bar */
+  #now-nav .nn-tabs a.is-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#22c3be;}
   /* on an iPhone home screen the page reaches the bottom edge: the bar keeps
      its 56px and adds the home-indicator space underneath (border-box, so
      that space isn't added twice) */
@@ -3900,8 +3900,8 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
   #now-nav .nn-bottom a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:4px;font-size:.7rem;color:rgba(255,255,255,.55);}
   #now-nav .nn-bottom svg{width:24px;height:24px;fill:currentColor;}
-  #now-nav .nn-bottom a.is-on{color:#fff;}
-  #now-nav .nn-bottom a.is-on::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;background:#fff;}
+  #now-nav .nn-bottom a.is-on{color:#22c3be;}
+  #now-nav .nn-bottom a.is-on::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;background:#22c3be;}
   /* room for the bars */
   html.nn-on.nn-tabs #${BID}{padding-top:calc(96px + env(safe-area-inset-top,0px));}
   html.nn-on #${BID},html.nn-on #${STID}{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
