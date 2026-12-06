@@ -103,7 +103,8 @@ MANIFEST
 fi
 
 # 5. Jellyfin's start-up page ("Jellyfin is still starting..." while the
-#    server boots) in JellyNow's look: the jelly logo and name, Night and teal.
+#    server boots) gets the jelly logo and the JellyNow name, in Night and
+#    teal. Its messages stay as Jellyfin wrote them.
 #    It's a file beside Jellyfin's program. The original is kept as
 #    index.mstemplate.html.jellyfin and put back first every start; a new
 #    Jellyfin version brings a new original, which becomes the backup.
@@ -130,9 +131,6 @@ LOGO
     -e 's#--jf-primary-dark: \#00729a;#--jf-primary-dark: \#0f7d7a;#' \
     -e 's#name="theme-color" content="\#202020"#name="theme-color" content="\#0b1315"#' \
     -e 's#^\( *\)Jellyfin$#\1JellyNow#' \
-    -e 's#Jellyfin is still starting#JellyNow is still starting#' \
-    -e "s#'Jellyfin started successfully.'#'JellyNow started successfully.'#" \
-    -e "s#'Continue to Jellyfin'#'Continue to JellyNow'#" \
     "$T"
   chmod a+r "$T"
   echo "[jellynow] start-up page restyled"
