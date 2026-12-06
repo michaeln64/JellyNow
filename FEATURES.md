@@ -197,6 +197,11 @@ built, for anyone making something similar.
   (iPhone). Jellyfin's own icon lines are switched off, not deleted, and come
   back on uninstall. `JELLYNOW_NO_ICONS=1` on the install command keeps
   Jellyfin's icons.
+- **Start-up page:** while the server boots, Jellyfin's "still starting"
+  page shows the jelly logo and **JellyNow** on Night with a teal spinner, and
+  says "JellyNow started successfully". Errors still name Jellyfin, since
+  that's what failed. Jellyfin's original is kept beside it and put back on
+  uninstall; `JELLYNOW_NO_STARTUP=1` on the install command leaves it alone.
 
 ## Install and updates
 

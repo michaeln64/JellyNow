@@ -213,6 +213,10 @@ it too. The logo files and colour codes are in [`branding/`](branding/). If you
 added it before, remove the old icon and add it again: phones keep the old
 picture. To keep Jellyfin's own icons, install with `JELLYNOW_NO_ICONS=1`.
 
+The page Jellyfin shows while it starts up ("still starting… started
+successfully") gets the JellyNow logo, name and colours too. To keep
+Jellyfin's own start-up page, install with `JELLYNOW_NO_STARTUP=1`.
+
 ## Settings
 
 Your settings live in **`jellynow.json`**, next to `jellynow.js` (usually
