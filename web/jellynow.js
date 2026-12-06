@@ -4534,7 +4534,9 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     var on = !!(osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden'));
     if (PL.info) PL.info.classList.toggle('is-shown', on);
     if (PL.band) PL.band.classList.toggle('is-shown', on);
-    if (!on && !document.documentElement.classList.contains('jn-picking')) tracksClose();
+    /* (not straight after a choice: pressing Jellyfin's menu for it can
+       flicker the controls) */
+    if (!on && !document.documentElement.classList.contains('jn-picking') && Date.now() - (PL.pickedAt || 0) > 2500) tracksClose();
   }
 
   /* where things sit: the title block just right of the back arrow, the
@@ -4660,7 +4662,16 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
         } else setTimeout(look, 80);
       })();
     }).then(function (ok) {
-      setTimeout(function () { h.remove('jn-picking'); }, 450);
+      PL.pickedAt = Date.now();
+      setTimeout(function () {
+        h.remove('jn-picking');
+        /* bring the controls back up if Jellyfin dropped them, panel and all */
+        if (PL.tracks && PL.tracks.classList.contains('is-open')) {
+          document.dispatchEvent(window.PointerEvent
+            ? new PointerEvent('pointermove', { bubbles: true, clientX: 60, clientY: 60, pointerType: 'mouse' })
+            : new MouseEvent('mousemove', { bubbles: true, clientX: 60, clientY: 60 }));
+        }
+      }, 450);
       return ok;
     });
   }
