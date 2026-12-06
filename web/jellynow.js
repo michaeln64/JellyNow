@@ -4133,8 +4133,17 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     var d = document.documentElement.classList.contains('nd-on') && document.getElementById(DID);
     var hero = d ? d.querySelector('.nd-bg') : document.querySelector('#' + ID + ' .nh-hero');
     var span = hero && hero.offsetHeight ? Math.max(120, Math.min(220, hero.offsetHeight * 0.3)) : 160;
-    var v = Math.max(0, Math.min(1, (d ? d.scrollTop : window.scrollY) / span));
+    var v = Math.max(0, Math.min(1, (d ? d.scrollTop : pageScrollY()) / span));
     document.documentElement.style.setProperty('--nn-solid', v.toFixed(3));
+  }
+
+  /* how far the page has scrolled. Usually the window, but in a home-screen
+     app on an iPad Jellyfin's page scrolls inside its own box instead */
+  var scrollBox = null;
+  function pageScrollY() {
+    var y = Math.max(window.scrollY || 0, document.body.scrollTop || 0);
+    if (scrollBox && scrollBox.isConnected) y = Math.max(y, scrollBox.scrollTop || 0);
+    return y;
   }
 
   /* the banner should start at the very top of the screen. In a home-screen
@@ -4145,7 +4154,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     if (!h || !h.offsetParent || window.innerWidth <= 800) return;
     var root = document.documentElement;
     var cur = parseFloat(root.style.getPropertyValue('--nh-extra')) || 0;
-    var top = h.getBoundingClientRect().top + window.scrollY + cur;
+    var top = h.getBoundingClientRect().top + pageScrollY() + cur;
     var want = top > 1 && top < 160 ? Math.round(top) : 0;
     if (want !== cur) root.style.setProperty('--nh-extra', want + 'px');
   }
@@ -4435,11 +4444,16 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('hashchange', runAll);
     var solidTick = false;
-    window.addEventListener('scroll', function () {
+    document.addEventListener('scroll', function (e) {
+      var t = e.target;
+      if (t && t.nodeType === 1 && t !== document.documentElement) {
+        var home = document.getElementById(ID);
+        if (home && t.contains(home)) scrollBox = t;     // (not a row sliding sideways)
+      }
       if (solidTick) return;
       solidTick = true;
       requestAnimationFrame(function () { solidTick = false; navSolid(); });
-    }, { passive: true });
+    }, { passive: true, capture: true });
     /* react the moment the address changes. A link click fires popstate
        straight away, but hashchange only after Jellyfin has spent ~0.25 s
        drawing (and showing) its own page, which is what flashed through.
