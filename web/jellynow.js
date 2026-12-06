@@ -3777,12 +3777,23 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiMenuItem-root.Mui-selected{
 html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiListItemIcon-root{color:rgba(255,255,255,.85);}
 html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:rgba(255,255,255,.08);}
 /* logo on the left, the rest of the menu centred across the bar, like NOW */
-#now-nav{position:fixed;top:0;left:0;right:0;height:64px;z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
+/* The bar draws its own background: a soft fade at the top of a page,
+   solid Night once you scroll. It reaches up under the status bar of an
+   iPad or iPhone home-screen app, and lays out without transforms (iPad
+   Safari can redraw transformed text blurry after fullscreen video). */
+#now-nav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(64px + env(safe-area-inset-top,0px));
+  padding-top:env(safe-area-inset-top,0px);z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
+#now-nav::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(11,19,21,.9),rgba(11,19,21,.55) 60%,rgba(11,19,21,0));transition:background .25s ease;}
+html.nn-solid #now-nav::before,html.nd-scrolled #now-nav::before{bottom:0;background:rgba(11,19,21,.97);}
+@media (min-width:801px){
+  html.nn-on header.MuiAppBar-root{background:none !important;}     /* the NOW bar has its own */
+}
 #now-nav a,#now-nav button{pointer-events:auto;color:rgba(255,255,255,.8);text-decoration:none;}
-#now-nav .nn-logo{position:absolute;left:3.3%;top:50%;transform:translateY(-50%);
+#now-nav .nn-logo{position:absolute;left:3.3%;top:env(safe-area-inset-top,0px);height:64px;display:flex;align-items:center;
   font-weight:800;font-size:1.6rem;letter-spacing:-.02em;color:#fff;white-space:nowrap;}
-#now-nav .nn-links{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  display:flex;align-items:center;gap:clamp(1.1em,2.4vw,2.4em);}
+#now-nav .nn-links{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:64px;pointer-events:none;
+  display:flex;justify-content:center;align-items:center;gap:clamp(1.1em,2.4vw,2.4em);}
 #now-nav .nn-links a,#now-nav .nn-links button{position:relative;font-size:.92rem;font-weight:400;padding:.45em 0;
   white-space:nowrap;background:none;border:0;font-family:inherit;cursor:pointer;}
 #now-nav .nn-links a:hover,#now-nav .nn-links button:hover{color:#fff;}
@@ -3801,17 +3812,18 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
   /* Figtree: free, and close to the NOW app's own (private) typeface */
   :root{--now-font:'Figtree Variable',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
   html.nn-on header.MuiAppBar-root{visibility:hidden !important;pointer-events:none !important;}
-  #now-nav{height:0;}
+  #now-nav{height:0;padding:0;}
+  #now-nav::before{display:none;}                 /* phones: the top bar has its own background */
   #now-nav .nn-logo,#now-nav .nn-links{display:none;}
   #now-nav .nn-mtop{display:flex;position:fixed;top:0;left:0;right:0;height:52px;align-items:center;justify-content:center;
     background:var(--now-bg,#0b1315);pointer-events:auto;}
   #now-nav .nn-mlogo{font-weight:800;font-size:1.35rem;letter-spacing:-.02em;color:#fff;white-space:nowrap;
     max-width:64vw;overflow:hidden;text-overflow:ellipsis;}
-  #now-nav .nn-mtop .nn-cog{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;padding:10px;
+  #now-nav .nn-mtop .nn-cog{position:absolute;right:10px;top:0;bottom:0;margin:auto 0;height:44px;box-sizing:border-box;display:flex;padding:10px;
     background:none;border:0;cursor:pointer;color:#fff;}
   #now-nav .nn-mtop .nn-cog svg{width:23px;height:23px;}
   #now-nav .nn-mtop .nn-cog.has-update::before{top:8px;right:7px;}
-  #now-nav .nn-mback{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;padding:10px;
+  #now-nav .nn-mback{position:absolute;left:6px;top:0;bottom:0;margin:auto 0;height:44px;box-sizing:border-box;display:flex;padding:10px;
     background:none;border:0;cursor:pointer;color:#fff;}
   #now-nav .nn-mback svg{width:24px;height:24px;fill:currentColor;}
   html.nn-root #now-nav .nn-mback{display:none;}
@@ -4385,6 +4397,15 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
       pending = setTimeout(function () { pending = null; runAll(); }, 120);
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     window.addEventListener('hashchange', runAll);
+    var solidTick = false;
+    window.addEventListener('scroll', function () {
+      if (solidTick) return;
+      solidTick = true;
+      requestAnimationFrame(function () {
+        solidTick = false;
+        document.documentElement.classList.toggle('nn-solid', window.scrollY > 40);
+      });
+    }, { passive: true });
     /* react the moment the address changes. A link click fires popstate
        straight away, but hashchange only after Jellyfin has spent ~0.25 s
        drawing (and showing) its own page, which is what flashed through.
