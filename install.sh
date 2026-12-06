@@ -119,6 +119,9 @@ else
 fi
 cp "$TMP/web/jellynow.example.json" "$FILES_DIR/jellynow.example.json"   # current list of settings, for reference
 
+# Jellyfin's start-up page in JellyNow's look, unless JELLYNOW_NO_STARTUP=1
+if [ "${JELLYNOW_NO_STARTUP:-0}" = "1" ]; then touch "$FILES_DIR/no-startup"; else rm -f "$FILES_DIR/no-startup"; fi
+
 # app and tab icons (the JellyNow logo), used for "Add to Home Screen".
 # JELLYNOW_NO_ICONS=1 keeps Jellyfin's own icons.
 rm -rf "$FILES_DIR/icons"
