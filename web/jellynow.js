@@ -3813,10 +3813,6 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
    solid Night once you scroll. It reaches up under the status bar of an
    iPad or iPhone home-screen app, and lays out without transforms (iPad
    Safari can redraw transformed text blurry after fullscreen video). */
-/* Figtree: free, and close to the NOW app's own (private) typeface. The
-   whole site's font, Jellyfin's own pages and menus included */
-:root{--now-font:'Figtree Variable',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
-html body{font-family:var(--now-font) !important;}
 #now-nav{position:fixed;top:0;left:0;right:0;box-sizing:border-box;height:calc(64px + env(safe-area-inset-top,0px));
   padding-top:env(safe-area-inset-top,0px);z-index:1101;font-family:var(--now-font,inherit);pointer-events:none;}
 /* the bar's own background. Home and title pages: none, the picture runs up
@@ -3920,14 +3916,23 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
     s.id = 'now-nav-style';
     s.textContent = css;
     document.head.appendChild(s);
-    /* the font (Figtree) */
-    if (!document.getElementById('jn-font')) {
-      var f = document.createElement('link');
-      f.id = 'jn-font';
-      f.rel = 'stylesheet';
-      f.href = 'https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css';
-      document.head.appendChild(f);
-    }
+  }
+
+  /* Figtree: free, and close to the NOW app's own (private) typeface. The
+     whole site's font, signed in or not (the sign-in page too), Jellyfin's
+     own pages and menus included */
+  function addFont() {
+    if (document.getElementById('jn-font')) return;
+    var f = document.createElement('link');
+    f.id = 'jn-font';
+    f.rel = 'stylesheet';
+    f.href = 'https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css';
+    document.head.appendChild(f);
+    var s = document.createElement('style');
+    s.id = 'jn-font-style';
+    s.textContent = ':root{--now-font:\'Figtree Variable\',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}' +
+      'html body{font-family:var(--now-font) !important;}';
+    document.head.appendChild(s);
   }
 
   /* admin pages keep Jellyfin's layout; only the colours change: NOW's
@@ -4526,6 +4531,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     runAll();
   }
 
+  addFont();
   addStyles();
   document.documentElement.classList.add('nh-replace');   // no flash of Jellyfin's rows while settings load
   var saved = savedSettings();
