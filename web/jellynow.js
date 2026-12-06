@@ -3813,8 +3813,11 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
   #now-nav .nn-tabs a{position:relative;flex:0 0 auto;font-size:.98rem;line-height:44px;color:rgba(255,255,255,.62);}
   #now-nav .nn-tabs a.is-on{color:#fff;}
   #now-nav .nn-tabs a.is-on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;}
-  #now-nav .nn-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;height:calc(58px + env(safe-area-inset-bottom,0px));
-    padding-bottom:env(safe-area-inset-bottom,0px);background:#0f191b;border-top:1px solid rgba(255,255,255,.08);
+  /* on an iPhone home screen the page reaches the bottom edge: the bar keeps
+     its 56px and adds the home-indicator space underneath (border-box, so
+     that space isn't added twice) */
+  #now-nav .nn-bottom{display:flex;position:fixed;left:0;right:0;bottom:0;box-sizing:border-box;
+    height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#0f191b;border-top:1px solid rgba(255,255,255,.08);
     pointer-events:auto;}
   #now-nav .nn-bottom a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:4px;font-size:.7rem;color:rgba(255,255,255,.55);}
@@ -3823,13 +3826,13 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
   #now-nav .nn-bottom a.is-on::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:2px;background:#fff;}
   /* room for the bars */
   html.nn-on.nn-tabs #${BID}{padding-top:96px;}
-  html.nn-on #${BID},html.nn-on #${STID}{padding-bottom:58px;}
+  html.nn-on #${BID},html.nn-on #${STID}{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
   html.nn-on #${STID}{padding-top:52px;}
-  html.nn-on #${SID}{padding-top:64px;padding-bottom:58px;}
-  html.nn-on #${DID}{padding-bottom:58px;}
+  html.nn-on #${SID}{padding-top:64px;padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
+  html.nn-on #${DID}{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
   html.nn-on.nn-tabs #${ID}{padding-top:96px;}
-  html.nn-on #${ID}{padding-bottom:70px;}
-  html.nn-on .skinBody{padding-bottom:58px;}
+  html.nn-on #${ID}{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px));}
+  html.nn-on .skinBody{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px));}
 }`;
     var s = document.createElement('style');
     s.id = 'now-nav-style';
