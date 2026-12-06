@@ -767,35 +767,45 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
        portrait posters, music square covers. Movie Collections (small tiles,
        the same height as the music row) sits straight under the films row. */
     var ORDER = { movies: 0, tvshows: 1, music: 2 };
-    (data.libRows || []).slice().sort(function (a, b) {
+    var libs = (data.libRows || []).slice().sort(function (a, b) {
       return ORDER[a.view.CollectionType] - ORDER[b.view.CollectionType];
-    }).forEach(function (lr) {
+    });
+    /* the extra rows (Movie Collections, Networks, Binge Worthy, Classics)
+       come once, after the last library of their kind, however many
+       libraries of that kind there are. Classics goes with the shows' extras
+       when there are shows (as before), otherwise after the films */
+    var last = {};
+    libs.forEach(function (lr, i) { last[lr.view.CollectionType] = i; });
+    var tvFirst = libs.filter(function (lr) { return lr.view.CollectionType === 'tvshows'; })[0];
+    var add = function (r) { if (r) rows.appendChild(r); };
+    var classicsRow = function () {
+      if (!CONFIG.showClassicsRow || !(data.classics || []).length) return;
+      add(row(null, data.classics, { text: 'Classics', href: libraryHash(v, 'movies') + '&jnview=classics' }, { size: 'poster' }));
+    };
+    libs.forEach(function (lr, i) {
       var type = lr.view.CollectionType;
-      var r = row(null, lr.items, { text: lr.view.Name, href: libraryHash(v, type) },
-        { size: type === 'movies' || type === 'tvshows' ? 'poster' : null });
-      if (r) rows.appendChild(r);
-      if (type === 'tvshows' && CONFIG.showNetworks && (data.networks || []).length) {
+      add(row(null, lr.items, { text: lr.view.Name, href: libraryHash([lr.view], type) },
+        { size: type === 'movies' || type === 'tvshows' ? 'poster' : null }));
+      if (i !== last[type]) return;
+      if (type === 'movies' && CONFIG.showMovieCollections) {
+        add(row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies') + '&jnview=collections',
+          emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
+                     '"Automatically add to collection" in the Movies library settings.' }));
+      }
+      if (type === 'movies' && last.tvshows == null) classicsRow();
+      if (type !== 'tvshows') return;
+      if (CONFIG.showNetworks && (data.networks || []).length) {
+        /* a network's page lists its shows from every TV library */
         data.networks.forEach(function (n) {
-          n.href = '#/tv?topParentId=' + encodeURIComponent(lr.view.Id) + '&collectionType=tvshows' +
+          n.href = '#/tv?topParentId=' + encodeURIComponent(tvFirst.view.Id) + '&collectionType=tvshows' +
                    '&studios=' + encodeURIComponent(n.studios) + '&nhname=' + encodeURIComponent(n.Name);
         });
-        var nr = row(null, data.networks, { text: 'Networks', href: libraryHash(v, 'tvshows') + '&jnview=networks' });
-        if (nr) rows.appendChild(nr);
+        add(row(null, data.networks, { text: 'Networks', href: libraryHash(v, 'tvshows') + '&jnview=networks' }));
       }
-      if (type === 'tvshows' && CONFIG.showBingeRow && (data.binge || []).length) {
-        var br = row(null, data.binge, { text: 'Binge Worthy', href: libraryHash(v, 'tvshows') + '&jnview=binge' }, { size: 'poster' });
-        if (br) rows.appendChild(br);
+      if (CONFIG.showBingeRow && (data.binge || []).length) {
+        add(row(null, data.binge, { text: 'Binge Worthy', href: libraryHash(v, 'tvshows') + '&jnview=binge' }, { size: 'poster' }));
       }
-      if (type === 'tvshows' && CONFIG.showClassicsRow && (data.classics || []).length) {
-        var cr = row(null, data.classics, { text: 'Classics', href: libraryHash(v, 'movies') + '&jnview=classics' }, { size: 'poster' });
-        if (cr) rows.appendChild(cr);
-      }
-      if (type === 'movies' && CONFIG.showMovieCollections) {
-        var c = row(null, data.movieCollections, { text: 'Movie Collections', href: libraryHash(v, 'movies') + '&jnview=collections',
-          emptyText: 'No movie collections yet. In a film’s ⋮ menu choose "Add to collection", or turn on ' +
-                     '"Automatically add to collection" in the Movies library settings.' });
-        if (c) rows.appendChild(c);
-      }
+      classicsRow();
     });
     root.appendChild(rows);
 
@@ -1249,11 +1259,12 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
     else if (t.view === 'collections') fetchPage = get('Users/' + uid() + '/Items', {
       IncludeItemTypes: 'BoxSet', Recursive: true, SortBy: sort.by, SortOrder: sort.order, StartIndex: B.items.length,
       Limit: 60, Fields: 'ChildCount', EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 });
+    /* Binge Worthy, Classics and a network's page cover every library of their kind */
     else if (t.view === 'binge') fetchPage = get('Users/' + uid() + '/Items', Object.assign(bingeQuery(), {
-      ParentId: t.id, StartIndex: B.items.length, Limit: 60, Fields: 'ChildCount',
+      StartIndex: B.items.length, Limit: 60, Fields: 'ChildCount',
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 }));
     else if (t.view === 'classics') fetchPage = get('Users/' + uid() + '/Items', Object.assign(classicsQuery(), {
-      ParentId: t.id, StartIndex: B.items.length, Limit: 60, Fields: 'ChildCount',
+      StartIndex: B.items.length, Limit: 60, Fields: 'ChildCount',
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1 }));
     else if (t.view === 'networks') fetchPage = B.items.length ? Promise.resolve({ Items: [], TotalRecordCount: B.total })
       : Promise.all((CONFIG.networks || []).map(function (g) {
@@ -1272,7 +1283,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
           return { Items: nets, TotalRecordCount: nets.length };
         });
     (fetchPage || get('Users/' + uid() + '/Items', {
-      ParentId: t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, Studios: t.studios || undefined,
+      ParentId: t.studios ? undefined : t.id, IncludeItemTypes: LIBTYPE[t.type], Recursive: true, Studios: t.studios || undefined,
       SortBy: t.type === 'tvshows' && B.sort === 0 ? 'DateLastContentAdded,DateCreated' : sort.by, SortOrder: sort.order, StartIndex: B.items.length, Limit: 60,
       Fields: 'ChildCount',                        // the rest is fetched for the title you select
       EnableImageTypes: 'Primary,Backdrop,Thumb', ImageTypeLimit: 1
