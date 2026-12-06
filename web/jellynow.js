@@ -4369,7 +4369,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
        "0:18 / 51:16" under it.
      These are Jellyfin's own buttons, moved into place with CSS, so every
      one keeps working (and keyboards and remotes still reach them). ---- */
-  var PL = { info: null, time: null, video: null, watch: null, osd: null, itemId: null, seq: 0, streams: [], tracks: null, tbtn: null, picked: {} };
+  var PL = { band: null, wait: null, info: null, time: null, video: null, watch: null, osd: null, itemId: null, seq: 0, streams: [], tracks: null, tbtn: null, picked: {} };
 
   function addPlayerStyles() {
     if (document.getElementById('jn-player-style')) return;
@@ -4378,15 +4378,28 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     s.textContent = `
 html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 96px);}
 /* the two solid bands */
-html.jn-player .osdHeader,html.jn-player .osdHeader.skinHeader-withBackground,html.jn-player .osdHeader.skinHeader-blurred{
+.osdHeader,.osdHeader.skinHeader-withBackground,.osdHeader.skinHeader-blurred{
   background:#0b1315 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
-html.jn-player .videoOsd-appBar{min-height:96px !important;align-items:center;padding-left:calc(3.3% - 12px) !important;padding-right:3.3% !important;}
-html.jn-player .videoOsd-appBar > .MuiTypography-root{visibility:hidden;}          /* our title block takes its place */
-html.jn-player .videoOsd-appBar .MuiIconButton-root{color:#fff !important;}
-html.jn-player .videoOsd-appBar .MuiIconButton-root:hover{color:#22c3be !important;background:transparent !important;}
-html.jn-player .videoOsdBottom{background:#0b1315 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+.videoOsd-appBar{min-height:96px !important;align-items:center;padding-left:calc(3.3% - 12px) !important;padding-right:3.3% !important;}
+.videoOsd-appBar > .MuiTypography-root{visibility:hidden;}          /* our title block takes its place */
+.videoOsd-appBar .MuiIconButton-root{color:#fff !important;}
+.videoOsd-appBar .MuiIconButton-root:hover{color:#22c3be !important;background:transparent !important;}
+.videoOsdBottom{background:#0b1315 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
   padding:1.3em 3.3% calc(1em + env(safe-area-inset-bottom,0px)) !important;}
-html.jn-player .videoOsdBottom .osdMainTextContainer,html.jn-player .videoOsdBottom .osdSecondaryMediaInfo{display:none !important;}
+.videoOsdBottom .osdMainTextContainer,.videoOsdBottom .osdSecondaryMediaInfo{display:none !important;}
+/* our own top band, shown together with the controls (Jellyfin's top bar
+   comes and goes on its own timing) */
+.jn-osd-band{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 96px);z-index:1001;background:#0b1315;
+  pointer-events:none;opacity:0;transition:opacity .25s ease;}
+.jn-osd-band.is-shown{opacity:1;}
+.videoOsd-appBar{position:relative;z-index:1003;}
+/* while a video is getting ready: Night and a teal spinner, not Jellyfin's
+   own top bar and blue spinner */
+.jn-player-wait{position:fixed;inset:0;z-index:99990;background:#0b1315;display:flex;align-items:center;justify-content:center;}
+.jn-player-wait i{width:54px;height:54px;border-radius:50%;border:4px solid rgba(25,167,163,.22);border-top-color:#19a7a3;
+  animation:jn-spin .9s linear infinite;}
+@keyframes jn-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .jn-player-wait i{animation-duration:2.5s;} }
 /* title block, top left */
 .jn-osd-info{position:fixed;top:env(safe-area-inset-top,0px);left:var(--jn-info-left,calc(3.3% + 48px));height:96px;z-index:1002;
   display:flex;flex-direction:column;justify-content:center;gap:.3em;pointer-events:none;opacity:0;transition:opacity .25s ease;
@@ -4397,69 +4410,70 @@ html.jn-player .videoOsdBottom .osdMainTextContainer,html.jn-player .videoOsdBot
 .jn-osd-info .jn-t span{overflow:hidden;text-overflow:ellipsis;}
 .jn-osd-info .jn-b{flex:none;font-size:.7rem;font-weight:700;line-height:1;padding:.4em .55em;border-radius:3px;background:rgba(255,255,255,.14);color:#fff;}
 /* the buttons: top right, in the band */
-html.jn-player .videoOsdBottom .buttons{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 24px);right:var(--jn-osd-right,3.3%);
+.videoOsdBottom .buttons{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 24px);right:var(--jn-osd-right,3.3%);
   height:48px;z-index:1002;display:flex !important;align-items:center;gap:.25em;margin:0 !important;padding:0 !important;}
-html.jn-player .videoOsdBottom .osdTimeText,html.jn-player .videoOsdBottom .btnUserRating,
-html.jn-player .videoOsdBottom .btnRecord,html.jn-player .videoOsdBottom .btnPreviousChapter,html.jn-player .videoOsdBottom .btnNextChapter{display:none !important;}
-html.jn-player .videoOsdBottom .volumeButtons{order:-1;display:flex !important;flex-direction:row-reverse;align-items:center;gap:.5em;margin-right:.6em;}
-html.jn-player .videoOsdBottom .osdVolumeSliderContainer,html.jn-player .videoOsdBottom .volumeButtons .sliderContainer{width:150px !important;}
-html.jn-player .videoOsdBottom .volumeButtons .mdl-slider-background-lower{background:#fff !important;}
-html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{color:#fff !important;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;
+.videoOsdBottom .osdTimeText,.videoOsdBottom .btnUserRating,
+.videoOsdBottom .btnRecord,.videoOsdBottom .btnPreviousChapter,.videoOsdBottom .btnNextChapter{display:none !important;}
+.videoOsdBottom .volumeButtons{order:-1;display:flex !important;flex-direction:row-reverse;align-items:center;gap:.5em;margin-right:.6em;}
+.videoOsdBottom .osdVolumeSliderContainer,.videoOsdBottom .volumeButtons .sliderContainer{width:150px !important;}
+.videoOsdBottom .volumeButtons .mdl-slider-background-lower{background:#fff !important;}
+.videoOsdBottom .buttons .paper-icon-button-light{color:#fff !important;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;
   border-radius:50%;transition:color .15s,background .15s;}
-html.jn-player .videoOsdBottom .buttons .paper-icon-button-light:hover{color:#fff !important;background:#19a7a3 !important;}
-html.jn-player .videoOsdBottom .buttons .xlargePaperIconButton{font-size:1.7rem !important;}
+.videoOsdBottom .buttons .paper-icon-button-light:hover{color:#fff !important;background:#19a7a3 !important;}
+.videoOsdBottom .buttons .xlargePaperIconButton{font-size:1.7rem !important;}
 /* the middle: skip back, play/pause, skip forward */
-html.jn-player .videoOsdBottom .buttons > div:first-child{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+.videoOsdBottom .buttons > div:first-child{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
   display:flex !important;align-items:center;gap:clamp(2.5em,9vw,8em);}
-html.jn-player .videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:88px;height:88px;background:rgba(0,0,0,.28);}
-html.jn-player .videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:3.2rem !important;}
-html.jn-player .videoOsdBottom .buttons .btnPause{width:120px !important;height:120px !important;}
-html.jn-player .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:4.6rem !important;}
-html.jn-player .videoOsdBottom .buttons > div:first-child .paper-icon-button-light:hover{background:rgba(25,167,163,.85) !important;}
-html.jn-player.jn-skip-b10 .btnRewind .material-icons::before{content:"\\e059";}
-html.jn-player.jn-skip-b30 .btnRewind .material-icons::before{content:"\\e05a";}
-html.jn-player.jn-skip-b5 .btnRewind .material-icons::before{content:"\\e05b";}
-html.jn-player.jn-skip-f10 .btnFastForward .material-icons::before{content:"\\e056";}
-html.jn-player.jn-skip-f30 .btnFastForward .material-icons::before{content:"\\e057";}
-html.jn-player.jn-skip-f5 .btnFastForward .material-icons::before{content:"\\e058";}
+.videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:88px;height:88px;background:rgba(0,0,0,.28);}
+.videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:3.2rem !important;}
+.videoOsdBottom .buttons .btnPause{width:120px !important;height:120px !important;}
+.videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:4.6rem !important;}
+.videoOsdBottom .buttons > div:first-child .paper-icon-button-light:hover{background:rgba(25,167,163,.85) !important;}
+html.jn-skip-b10 .videoOsdBottom .btnRewind .material-icons::before{content:"\\e059";}
+html.jn-skip-b30 .videoOsdBottom .btnRewind .material-icons::before{content:"\\e05a";}
+html.jn-skip-b5 .videoOsdBottom .btnRewind .material-icons::before{content:"\\e05b";}
+html.jn-skip-f10 .videoOsdBottom .btnFastForward .material-icons::before{content:"\\e056";}
+html.jn-skip-f30 .videoOsdBottom .btnFastForward .material-icons::before{content:"\\e057";}
+html.jn-skip-f5 .videoOsdBottom .btnFastForward .material-icons::before{content:"\\e058";}
 /* the bar: full width, the time under it */
-html.jn-player .videoOsdBottom .osdControls > .flex.align-items-center{flex-wrap:wrap;}
-html.jn-player .videoOsdBottom .osdControls > .flex.align-items-center > .sliderContainer{order:0;flex:1 0 100% !important;margin:0 !important;}
-html.jn-player .videoOsdBottom .osdPositionText,html.jn-player .videoOsdBottom .osdDurationText{display:none !important;}
+.videoOsdBottom .osdControls > .flex.align-items-center{flex-wrap:wrap;}
+.videoOsdBottom .osdControls > .flex.align-items-center > .sliderContainer{order:0;flex:1 0 100% !important;margin:0 !important;}
+.videoOsdBottom .osdPositionText,.videoOsdBottom .osdDurationText{display:none !important;}
 .jn-osd-time{order:1;margin:.7em 0 0;font-size:1rem;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.01em;}
-html.jn-player .videoOsdBottom .mdl-slider-background-flex{height:4px !important;margin-top:-2px !important;background:rgba(255,255,255,.25) !important;border-radius:2px;}
-html.jn-player .videoOsdBottom .mdl-slider-background-upper{background:rgba(255,255,255,.32) !important;}
-html.jn-player .videoOsdBottom .sliderContainer:not(.osdVolumeSliderContainer) .mdl-slider-background-lower{background:#19a7a3 !important;}
-html.jn-player .mdl-slider::-webkit-slider-thumb{background:#fff !important;width:16px !important;height:16px !important;}
-html.jn-player .mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;width:16px !important;height:16px !important;}
-html.jn-player .mdl-slider:hover::-webkit-slider-thumb,html.jn-player .mdl-slider:focus::-webkit-slider-thumb{box-shadow:0 0 0 7px rgba(255,255,255,.18) !important;}
-html.jn-player .videoOsdBottom .sliderMarker{width:2px !important;height:4px !important;background:rgba(11,19,21,.6) !important;transform:translateY(9px) !important;}
-html.jn-player .sliderBubble{background:#13242a !important;color:#fff !important;border-radius:3px !important;box-shadow:0 6px 18px rgba(0,0,0,.5) !important;}
-html.jn-player .videoOsdBottom .paper-icon-button-light:focus-visible{outline:2px solid #22c3be !important;outline-offset:2px;}
+.videoOsdBottom .mdl-slider-background-flex{height:4px !important;margin-top:-2px !important;background:rgba(255,255,255,.25) !important;border-radius:2px;}
+.videoOsdBottom .mdl-slider-background-upper{background:rgba(255,255,255,.32) !important;}
+.videoOsdBottom .sliderContainer:not(.osdVolumeSliderContainer) .mdl-slider-background-lower{background:#19a7a3 !important;}
+.videoOsdBottom .mdl-slider::-webkit-slider-thumb{background:#fff !important;width:16px !important;height:16px !important;}
+.videoOsdBottom .mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;width:16px !important;height:16px !important;}
+.videoOsdBottom .mdl-slider:hover::-webkit-slider-thumb,.videoOsdBottom .mdl-slider:focus::-webkit-slider-thumb{box-shadow:0 0 0 7px rgba(255,255,255,.18) !important;}
+.videoOsdBottom .sliderMarker{width:2px !important;height:4px !important;background:rgba(11,19,21,.6) !important;transform:translateY(9px) !important;}
+#videoOsdPage .sliderBubble, .videoOsdBottom .sliderBubble{background:#13242a !important;color:#fff !important;border-radius:3px !important;box-shadow:0 6px 18px rgba(0,0,0,.5) !important;}
+.videoOsdBottom .paper-icon-button-light:focus-visible{outline:2px solid #22c3be !important;outline-offset:2px;}
 /* the menus that open from the buttons (subtitles, audio, settings) */
 html.jn-player .actionSheet{background:#13242a !important;border-radius:4px !important;box-shadow:0 12px 34px rgba(0,0,0,.55) !important;}
 html.jn-player .actionSheet .actionSheetMenuItem:hover,html.jn-player .actionSheet .actionSheetMenuItem:focus{background:#19a7a3 !important;color:#fff !important;}
 html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
-html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !important;}
-@media (max-width:1100px){ html.jn-player .videoOsdBottom .osdVolumeSliderContainer,html.jn-player .videoOsdBottom .volumeButtons .sliderContainer{width:90px !important;} }
+.videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !important;}
+@media (max-width:1100px){ .videoOsdBottom .osdVolumeSliderContainer,.videoOsdBottom .volumeButtons .sliderContainer{width:90px !important;} }
 /* phones: a smaller top band, fewer buttons, smaller middle */
 @media (max-width:800px){
   html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 76px);}
-  html.jn-player .videoOsd-appBar{min-height:76px !important;}
+  .videoOsd-appBar{min-height:76px !important;}
   .jn-osd-info{height:76px;}
+  .jn-osd-band{height:calc(env(safe-area-inset-top,0px) + 76px);}
   .jn-osd-info .jn-w{font-size:1.25rem;}
   .jn-osd-info .jn-t{font-size:.9rem;}
-  html.jn-player .videoOsdBottom .buttons{top:calc(env(safe-area-inset-top,0px) + 14px);}
-  html.jn-player .videoOsdBottom .volumeButtons,html.jn-player .videoOsdBottom .btnPip{display:none !important;}
-  html.jn-player .videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:64px;height:64px;}
-  html.jn-player .videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:2.4rem !important;}
-  html.jn-player .videoOsdBottom .buttons .btnPause{width:88px !important;height:88px !important;}
-  html.jn-player .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:3.4rem !important;}
+  .videoOsdBottom .buttons{top:calc(env(safe-area-inset-top,0px) + 14px);}
+  .videoOsdBottom .volumeButtons,.videoOsdBottom .btnPip{display:none !important;}
+  .videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:64px;height:64px;}
+  .videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:2.4rem !important;}
+  .videoOsdBottom .buttons .btnPause{width:88px !important;height:88px !important;}
+  .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:3.4rem !important;}
 }
 /* subtitles and audio together in one panel, like NOW's: Jellyfin's own
    two buttons stay hidden and are pressed for us */
-html.jn-player .videoOsdBottom .btnSubtitles,html.jn-player .videoOsdBottom .btnAudio{display:none !important;}
-html.jn-player .videoOsdBottom .buttons .jn-btn-tracks.is-on{background:#19a7a3 !important;}
+.videoOsdBottom .btnSubtitles,.videoOsdBottom .btnAudio{display:none !important;}
+.videoOsdBottom .buttons .jn-btn-tracks.is-on{background:#19a7a3 !important;}
 .jn-tracks{position:fixed;top:calc(env(safe-area-inset-top,0px) + 84px);right:var(--jn-tracks-right,3.3%);z-index:1003;
   display:none;gap:2.2em;padding:1.3em 1.6em 1.5em;background:#13242a;border-radius:4px;box-shadow:0 14px 40px rgba(0,0,0,.55);
   max-height:calc(100vh - 200px);overflow:auto;}
@@ -4511,6 +4525,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     var osd = document.querySelector('.videoOsdBottom');
     var on = !!(osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden'));
     if (PL.info) PL.info.classList.toggle('is-shown', on);
+    if (PL.band) PL.band.classList.toggle('is-shown', on);
     if (!on && !document.documentElement.classList.contains('jn-picking')) tracksClose();
   }
 
@@ -4720,20 +4735,49 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     }
   }
 
+  /* between pressing Play and the player opening */
+  function playerWait(on) {
+    if (on && !PL.wait) {
+      PL.wait = el('div', 'jn-player-wait');
+      PL.wait.appendChild(el('i'));
+      document.body.appendChild(PL.wait);
+      PL.waitTimer = setInterval(runAll, 400);      // keep checking until the player opens
+    } else if (!on && PL.wait) {
+      var w = PL.wait;
+      PL.wait = null;
+      clearInterval(PL.waitTimer);
+      w.remove();
+    }
+  }
+
   function playerCheck() {
+    if (!CONFIG.nowPlayer) { playerWait(false); return; }
+    addPlayerStyles();              // ready before any player shows, so Jellyfin's own look never flashes
+    playerSkips();
     var page = document.getElementById('videoOsdPage');
     var osd = page && document.querySelector('.videoOsdBottom');
     var root = document.documentElement;
-    if (!CONFIG.nowPlayer || !osd || page.classList.contains('hide')) {
+    var vp = document.querySelector('.videoPlayerContainer');
+    var loading = !!(vp && !vp.classList.contains('hide') && vp.getClientRects().length) &&
+      !(osd && !page.classList.contains('hide') && /^#\/video/.test(location.hash)) &&
+      !document.querySelector('.dialogContainer .dialog');   // an error or a question from Jellyfin stays in sight
+    if (loading && !PL.waitStart) PL.waitStart = Date.now();
+    if (!loading) PL.waitStart = 0;
+    playerWait(loading && Date.now() - PL.waitStart < 20000);   // (gives up after 20 s, in case the player never opens)
+    if (!osd || page.classList.contains('hide')) {
       root.classList.remove('jn-player');
+      if (PL.band) { PL.band.remove(); PL.band = null; }
       if (PL.info) { PL.info.remove(); PL.info = null; PL.itemId = null; }
       if (PL.tracks) { PL.tracks.remove(); PL.tracks = null; }
       if (PL.watch) { PL.watch.disconnect(); PL.watch = null; }
       return;
     }
-    addPlayerStyles();
     root.classList.add('jn-player');
     playerSkips();
+    if (!PL.band || !PL.band.isConnected) {
+      PL.band = el('div', 'jn-osd-band');
+      page.appendChild(PL.band);
+    }
     if (!PL.info || !PL.info.isConnected) {
       PL.info = el('div', 'jn-osd-info');
       PL.info.appendChild(el('div', 'jn-w', NAV.name || 'JellyNow'));
