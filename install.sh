@@ -49,7 +49,13 @@ if [ -n "$HERE" ] && [ -f "$HERE/web/jellynow.js" ]; then
   say "Using files from $HERE"
   for f in $FILES; do mkdir -p "$TMP/$(dirname "$f")"; cp "$HERE/$f" "$TMP/$f"; done
 else
-  say "Downloading JellyNow (${JELLYNOW_REF:-main})"
+  # Look up the exact version first and download that. GitHub can serve a
+  # branch's files a few minutes stale after a change, but never a version's.
+  JN_API=$(curl -fsSL "https://api.github.com/repos/michaeln64/JellyNow/commits/${JELLYNOW_REF:-main}" 2>/dev/null || true)
+  JN_SHA=$(printf '%s\n' "$JN_API" | grep -m1 '"sha"' | sed 's/.*"sha": *"\([0-9a-f]*\)".*/\1/' || true)
+  JN_DATE=$(printf '%s\n' "$JN_API" | grep -m1 '"date"' | sed 's/.*"date": *"\([^"]*\)".*/\1/' || true)
+  [ -n "$JN_SHA" ] && REPO_RAW="https://raw.githubusercontent.com/michaeln64/JellyNow/$JN_SHA"
+  say "Downloading JellyNow (${JELLYNOW_REF:-main}${JN_SHA:+ @ ${JN_SHA:0:7}})"
   for f in $FILES; do
     mkdir -p "$TMP/$(dirname "$f")"
     curl -fsSL "$REPO_RAW/$f" -o "$TMP/$f" || die "Couldn't download $f.
@@ -132,15 +138,11 @@ if [ "${JELLYNOW_NO_ICONS:-0}" != "1" ]; then
 fi
 
 # which version this is, so JellyNow's Settings page can tell you when there's an update
-JN_REF="${JELLYNOW_REF:-main}" JN_SHA="" JN_DATE=""
+JN_REF="${JELLYNOW_REF:-main}" JN_SHA="${JN_SHA:-}" JN_DATE="${JN_DATE:-}"
 if [ -n "$HERE" ] && [ -f "$HERE/web/jellynow.js" ] && command -v git >/dev/null 2>&1 \
    && git -C "$HERE" rev-parse HEAD >/dev/null 2>&1; then
   JN_SHA=$(git -C "$HERE" rev-parse HEAD); JN_DATE=$(git -C "$HERE" log -1 --format=%cI)
-else
-  JN_API=$(curl -fsSL "https://api.github.com/repos/michaeln64/JellyNow/commits/$JN_REF" 2>/dev/null || true)
-  JN_SHA=$(printf '%s\n' "$JN_API" | grep -m1 '"sha"' | sed 's/.*"sha": *"\([0-9a-f]*\)".*/\1/' || true)
-  JN_DATE=$(printf '%s\n' "$JN_API" | grep -m1 '"date"' | sed 's/.*"date": *"\([^"]*\)".*/\1/' || true)
-fi
+fi   # (downloaded: JN_SHA and JN_DATE were looked up before the download)
 JN_CSS=true; [ "${JELLYNOW_NO_CSS:-0}" = "1" ] && JN_CSS=false
 printf '{"sha":"%s","ref":"%s","date":"%s","css":%s,"installed":"%s"}\n' \
   "$JN_SHA" "$JN_REF" "$JN_DATE" "$JN_CSS" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$FILES_DIR/jellynow-version.json"
