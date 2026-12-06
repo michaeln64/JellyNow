@@ -4395,6 +4395,10 @@ html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 96px);}
 .jn-osd-band.is-shown{opacity:1;}
 .videoOsdBottom{z-index:2 !important;}
 .osdHeader{z-index:3 !important;}
+/* Jellyfin's top bar stretches across the whole top: let presses through
+   to the buttons we moved up there, except on its own icons */
+.osdHeader,.osdHeader .videoOsd-appBar,.osdHeader .videoOsd-appBar > *{pointer-events:none !important;}
+.osdHeader button,.osdHeader a{pointer-events:auto !important;}
 /* while a video is getting ready: Night and a teal spinner, not Jellyfin's
    own top bar and blue spinner */
 .jn-player-wait{position:fixed;inset:0;z-index:99990;background:#0b1315;display:flex;align-items:center;justify-content:center;}
