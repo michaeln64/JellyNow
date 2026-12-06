@@ -896,8 +896,8 @@ html.nb-on .alphaPicker,
 html.nb-on header.MuiAppBar-root .MuiToolbar-root ~ .MuiToolbar-root,
 html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;
-  background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
-#${BID} .nb-bg{position:absolute;top:0;right:0;width:70%;height:100%;background:#0b1315 center 20%/cover no-repeat;
+  background:linear-gradient(var(--now-bg,#0b1315),var(--now-bg,#0b1315));color:#fff;overflow:hidden;}
+#${BID} .nb-bg{position:absolute;top:0;right:0;width:70%;height:100%;background:transparent center 20%/cover no-repeat;
   transition:opacity .35s ease;}
 #${BID} .nb-bg.is-blur{filter:blur(28px) brightness(.55);transform:scale(1.15);}
 #${BID} .nb-bg.is-new{opacity:0;}
@@ -1370,7 +1370,7 @@ html.ns-on body{overflow:hidden !important;}
 html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(11,19,21,.97) !important;}
 /* keyboard column on the left (always there, like NOW), results on the right */
 #${SID}{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:clamp(280px,25vw,360px) minmax(0,1fr);
-  padding-top:calc(84px + env(safe-area-inset-top,0px));box-sizing:border-box;background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
+  padding-top:calc(84px + env(safe-area-inset-top,0px));box-sizing:border-box;background:linear-gradient(var(--now-bg,#0b1315),var(--now-bg,#0b1315));color:#fff;overflow:hidden;}
 #${SID} .ns-side{padding:0 1.8em 2em 3.3vw;overflow-y:auto;scrollbar-width:none;}
 #${SID} .ns-main{overflow-y:auto;padding:0 0 4em 0;scrollbar-width:thin;scrollbar-color:#333 transparent;}
 #${SID}.no-kb{grid-template-columns:minmax(0,1fr);}
@@ -1698,9 +1698,9 @@ html.nd-on .skinBody .mainAnimatedPage:not(.hide),html.nd-wait .skinBody .mainAn
 html.nd-on .backdropContainer,html.nd-wait .backdropContainer,
 html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hidden !important;}
 /* top bar turns solid once the page scrolls under it */
-#${DID}{position:fixed;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;background:var(--now-bg,#0b1315);color:#fff;
+#${DID}{position:fixed;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;background:linear-gradient(var(--now-bg,#0b1315),var(--now-bg,#0b1315));color:#fff;
   scrollbar-width:thin;scrollbar-color:#333 transparent;}
-#${DID} .nd-bg{position:absolute;top:0;right:0;width:78%;height:92vh;background:#0b1315 center 20%/cover no-repeat;}
+#${DID} .nd-bg{position:absolute;top:0;right:0;width:78%;height:92vh;background:transparent center 20%/cover no-repeat;}
 #${DID} .nd-bg::after{content:"";position:absolute;inset:0;background:
   linear-gradient(90deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.7) 25%,rgba(11,19,21,0) 60%),
   linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.4) 30%,rgba(11,19,21,0) 55%),
@@ -1825,7 +1825,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
 }
 /* "Starting..." while a show's next episode opens */
 .nd-starting{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
-  background:rgba(11,19,21,.92);color:#fff;font-size:1.1rem;letter-spacing:.04em;}
+  background:linear-gradient(rgba(11,19,21,.92),rgba(11,19,21,.92));color:#fff;font-size:1.1rem;letter-spacing:.04em;}
 /* phones, like the NOW app: the picture across the top, then the title,
    one line of details, a full-width Play button, the other actions as a
    row of icons with labels, and a short description (tap for the rest) */
@@ -2593,8 +2593,8 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
 html.nst-on body{overflow:hidden !important;}
 html.nst-on .skinBody .mainAnimatedPage:not(.hide){visibility:hidden !important;}
 #${STID}{position:fixed;inset:0;z-index:5;display:flex;padding-top:calc(64px + env(safe-area-inset-top,0px));box-sizing:border-box;
-  background:var(--now-bg,#0b1315);color:#fff;overflow:hidden;}
-#${STID} .nst-bg{position:absolute;inset:-60px;background:#0b1315 center/cover no-repeat;
+  background:linear-gradient(var(--now-bg,#0b1315),var(--now-bg,#0b1315));color:#fff;overflow:hidden;}
+#${STID} .nst-bg{position:absolute;inset:-60px;background:transparent center/cover no-repeat;
   filter:blur(40px) brightness(.32) saturate(1.2);opacity:0;transition:opacity .6s ease;}
 #${STID} .nst-bg.is-on{opacity:1;}
 /* plain: NOW's background with a soft teal glow, no picture, no fades (quicker on TVs) */
@@ -3117,7 +3117,7 @@ html.nl-on body{overflow:hidden !important;}
 html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{visibility:hidden !important;}
 #${LID}{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:80px 4% 40px;box-sizing:border-box;overflow:auto;color:#fff;
-  background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(25,167,163,.17),rgba(25,167,163,0) 70%),var(--now-bg,#0b1315);}
+  background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(25,167,163,.17),rgba(25,167,163,0) 70%),linear-gradient(var(--now-bg,#0b1315),var(--now-bg,#0b1315));}
 #${LID} .nl-logo{position:absolute;top:18px;left:3.3%;font-weight:800;font-size:1.6rem;letter-spacing:-.02em;}
 #${LID} .nl-h{font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:300;letter-spacing:.02em;text-transform:uppercase;
   margin:0 0 1.3em;text-align:center;}
@@ -3792,6 +3792,10 @@ html.nn-on :is(.MuiMenu-paper,.MuiPopover-paper) .MuiDivider-root{border-color:r
 /* home-screen apps run under the status bar (iPad, iPhone): Jellyfin's own
    top bar steps down below it too */
 header.MuiAppBar-root{padding-top:env(safe-area-inset-top,0px) !important;}
+/* Safari 26 (iPad, iPhone) paints the status bar solid in the colour of any
+   pinned full-screen layer with a background colour. Full-screen layers draw
+   their background as an image instead, so the picture shows through there */
+html.nn-on .backgroundContainer{background-color:transparent !important;background-image:linear-gradient(var(--now-bg,#0b1315),var(--now-bg,#0b1315)) !important;}
 @media (min-width:801px){
   /* the NOW bar has its own background. (Stronger than the theme file's
      rules, which make Jellyfin's 54px header solid once you scroll.) */
@@ -4349,7 +4353,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   font-family:var(--now-font,inherit);transform:translateY(20px);opacity:0;transition:opacity .25s ease,transform .25s ease;}
 #jn-a2hs.is-on{transform:none;opacity:1;}
 #jn-a2hs .a2-top{display:flex;gap:14px;align-items:center;}
-#jn-a2hs .a2-icon{width:56px;height:56px;border-radius:13px;flex:none;background:#0b1315 center/cover no-repeat;}
+#jn-a2hs .a2-icon{width:56px;height:56px;border-radius:13px;flex:none;background:transparent center/cover no-repeat;}
 #jn-a2hs h3{margin:0 0 .2em;font-size:1.05rem;font-weight:600;}
 #jn-a2hs p{margin:0;font-size:.86rem;line-height:1.4;color:rgba(255,255,255,.75);}
 #jn-a2hs ol{margin:.9em 0 0;padding:0;list-style:none;font-size:.9rem;line-height:1.5;}
