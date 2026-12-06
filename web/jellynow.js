@@ -46,7 +46,7 @@
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
-    nowPlayer: true,           // the video player in the JellyNow look: big round play button, thin teal bar, "time / length"
+    nowPlayer: true,           // the video player laid out like NOW's: title band on top, skip/play/skip in the middle, a thin teal bar and "time / length"
     showClassicsRow: true,     // "Classics" row under Binge Worthy: well-rated films from 20+ years ago
     classicsYears: 20,         // how old a film must be (years since it came out) to count as a classic
     classicsMinRating: 7,      // lowest rating (out of 10) for Classics
@@ -4360,60 +4360,102 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     playerCheck();
   }
 
-  /* ---- the video player, JellyNow style: soft Night shading top and bottom,
-     the title in bold, a thin teal progress bar with a white dot, the time
-     as "48:55 / 1:49:00" under it, and a big round teal play/pause button in
-     the middle while the controls are showing. Jellyfin's own buttons stay
-     underneath (they're pressed for us), so everything keeps working. ---- */
-  var PL = { btn: null, time: null, video: null, watch: null, osd: null };
+  /* ---- the video player, laid out like the NOW/Sky player:
+     top band (solid Night): your server's wordmark, and under it the title
+       with its age rating and a CC badge; volume, subtitles, audio,
+       settings and full screen on the right
+     middle: skip back, a big play/pause, skip forward
+     bottom band (solid Night): a thin teal bar with a white dot, and
+       "0:18 / 51:16" under it.
+     These are Jellyfin's own buttons, moved into place with CSS, so every
+     one keeps working (and keyboards and remotes still reach them). ---- */
+  var PL = { info: null, time: null, video: null, watch: null, osd: null, itemId: null, seq: 0 };
 
   function addPlayerStyles() {
     if (document.getElementById('jn-player-style')) return;
     var s = document.createElement('style');
     s.id = 'jn-player-style';
     s.textContent = `
-.videoOsdBottom{background:linear-gradient(0deg,rgba(11,19,21,.96) 0%,rgba(11,19,21,.72) 50%,rgba(11,19,21,0) 100%) !important;
-  padding:3.4em 3.3% calc(.9em + env(safe-area-inset-bottom,0px)) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
-.osdHeader,.osdHeader.skinHeader-withBackground,.osdHeader.skinHeader-blurred{
-  background:linear-gradient(180deg,rgba(11,19,21,.9) 0%,rgba(11,19,21,0) 100%) !important;
-  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding-bottom:2.4em !important;}
-.videoOsd-appBar{min-height:64px !important;padding-left:3.3% !important;padding-right:3.3% !important;}
-.videoOsd-appBar .MuiTypography-root{font-family:var(--now-font) !important;font-size:1.2rem !important;font-weight:700 !important;letter-spacing:-.01em;}
-.videoOsd-appBar .MuiIconButton-root{color:#fff !important;}
-.videoOsd-appBar .MuiIconButton-root:hover{color:#22c3be !important;background:transparent !important;}
-/* the bar runs the full width; the time sits under it on the left */
-.videoOsdBottom .osdControls > .flex.align-items-center{flex-wrap:wrap;}
-.videoOsdBottom .osdControls > .flex.align-items-center > .sliderContainer{order:0;flex:1 0 100% !important;margin:0 !important;}
-.videoOsdBottom .osdPositionText,.videoOsdBottom .osdDurationText{display:none !important;}
-.jn-osd-time{order:1;margin:.55em 0 .1em;font-size:.88rem;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.85);letter-spacing:.01em;}
-.jn-osd-time b{font-weight:600;color:#fff;}
-.videoOsdBottom .mdl-slider-background-flex{height:3px !important;margin-top:-1.5px !important;background:rgba(255,255,255,.25) !important;border-radius:2px;}
-.videoOsdBottom .mdl-slider-background-upper{background:rgba(255,255,255,.3) !important;}
-.videoOsdBottom .mdl-slider-background-lower,.mdl-slider-background-lower{background:#19a7a3 !important;}
-.mdl-slider::-webkit-slider-thumb{background:#fff !important;width:12px !important;height:12px !important;box-shadow:0 0 0 0 rgba(255,255,255,0) !important;}
-.mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;width:12px !important;height:12px !important;}
-.mdl-slider:hover::-webkit-slider-thumb,.mdl-slider:focus::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(255,255,255,.18) !important;}
-.videoOsdBottom .sliderMarker{width:2px !important;height:3px !important;background:rgba(11,19,21,.6) !important;transform:translateY(8px) !important;}
-.sliderBubble{background:#13242a !important;color:#fff !important;border-radius:3px !important;box-shadow:0 6px 18px rgba(0,0,0,.5) !important;}
-/* the buttons along the bottom: plain white icons, Light Teal on hover */
-.videoOsdBottom .paper-icon-button-light{color:rgba(255,255,255,.9) !important;transition:color .15s;}
-.videoOsdBottom .paper-icon-button-light:hover{color:#22c3be !important;background:transparent !important;}
-.videoOsdBottom .paper-icon-button-light:focus-visible,.jn-osd-play:focus-visible{outline:2px solid #19a7a3 !important;outline-offset:3px;}
-/* the big play/pause button in the middle */
-.jn-osd-play{position:fixed;left:50%;top:50%;z-index:1000;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;border-radius:50%;
-  background:#19a7a3;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
-  box-shadow:0 8px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:scale(.9);transition:opacity .25s ease,transform .25s ease,background .15s;}
-.jn-osd-play svg{width:40px;height:40px;fill:currentColor;}
-.jn-osd-play .jn-i-pause{display:none;}
-.jn-osd-play.is-playing .jn-i-play{display:none;}
-.jn-osd-play.is-playing .jn-i-pause{display:block;}
-.jn-osd-play .jn-i-play{margin-left:5px;}
-.jn-osd-play.is-shown{opacity:1;pointer-events:auto;transform:none;}
-.jn-osd-play:hover{background:#22c3be;}
-@media (max-width:800px){ .jn-osd-play{width:68px;height:68px;margin:-34px 0 0 -34px;} .jn-osd-play svg{width:32px;height:32px;} }
-@media (prefers-reduced-motion:reduce){ .jn-osd-play{transition:none;} }
+html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 96px);}
+/* the two solid bands */
+html.jn-player .osdHeader,html.jn-player .osdHeader.skinHeader-withBackground,html.jn-player .osdHeader.skinHeader-blurred{
+  background:#0b1315 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+html.jn-player .videoOsd-appBar{min-height:96px !important;align-items:center;padding-left:calc(3.3% - 12px) !important;padding-right:3.3% !important;}
+html.jn-player .videoOsd-appBar > .MuiTypography-root{visibility:hidden;}          /* our title block takes its place */
+html.jn-player .videoOsd-appBar .MuiIconButton-root{color:#fff !important;}
+html.jn-player .videoOsd-appBar .MuiIconButton-root:hover{color:#22c3be !important;background:transparent !important;}
+html.jn-player .videoOsdBottom{background:#0b1315 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  padding:1.3em 3.3% calc(1em + env(safe-area-inset-bottom,0px)) !important;}
+html.jn-player .videoOsdBottom .osdMainTextContainer,html.jn-player .videoOsdBottom .osdSecondaryMediaInfo{display:none !important;}
+/* title block, top left */
+.jn-osd-info{position:fixed;top:env(safe-area-inset-top,0px);left:var(--jn-info-left,calc(3.3% + 48px));height:96px;z-index:1002;
+  display:flex;flex-direction:column;justify-content:center;gap:.3em;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  max-width:calc(100% - var(--jn-info-left,60px) - var(--jn-osd-right-w,420px) - 4%);}
+.jn-osd-info.is-shown{opacity:1;}
+.jn-osd-info .jn-w{font-weight:800;font-size:1.6rem;letter-spacing:-.02em;line-height:1;color:#fff;}
+.jn-osd-info .jn-t{display:flex;align-items:center;gap:.55em;font-size:1.05rem;color:rgba(255,255,255,.9);white-space:nowrap;min-width:0;}
+.jn-osd-info .jn-t span{overflow:hidden;text-overflow:ellipsis;}
+.jn-osd-info .jn-b{flex:none;font-size:.7rem;font-weight:700;line-height:1;padding:.4em .55em;border-radius:3px;background:rgba(255,255,255,.14);color:#fff;}
+/* the buttons: top right, in the band */
+html.jn-player .videoOsdBottom .buttons{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 24px);right:var(--jn-osd-right,3.3%);
+  height:48px;z-index:1002;display:flex !important;align-items:center;gap:.25em;margin:0 !important;padding:0 !important;}
+html.jn-player .videoOsdBottom .osdTimeText,html.jn-player .videoOsdBottom .btnUserRating,
+html.jn-player .videoOsdBottom .btnRecord,html.jn-player .videoOsdBottom .btnPreviousChapter,html.jn-player .videoOsdBottom .btnNextChapter{display:none !important;}
+html.jn-player .videoOsdBottom .volumeButtons{order:-1;display:flex !important;flex-direction:row-reverse;align-items:center;gap:.5em;margin-right:.6em;}
+html.jn-player .videoOsdBottom .osdVolumeSliderContainer,html.jn-player .videoOsdBottom .volumeButtons .sliderContainer{width:150px !important;}
+html.jn-player .videoOsdBottom .volumeButtons .mdl-slider-background-lower{background:#fff !important;}
+html.jn-player .videoOsdBottom .buttons .paper-icon-button-light{color:#fff !important;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;transition:color .15s,background .15s;}
+html.jn-player .videoOsdBottom .buttons .paper-icon-button-light:hover{color:#fff !important;background:#19a7a3 !important;}
+html.jn-player .videoOsdBottom .buttons .xlargePaperIconButton{font-size:1.7rem !important;}
+/* the middle: skip back, play/pause, skip forward */
+html.jn-player .videoOsdBottom .buttons > div:first-child{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:flex !important;align-items:center;gap:clamp(2.5em,9vw,8em);}
+html.jn-player .videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:88px;height:88px;background:rgba(0,0,0,.28);}
+html.jn-player .videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:3.2rem !important;}
+html.jn-player .videoOsdBottom .buttons .btnPause{width:120px !important;height:120px !important;}
+html.jn-player .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:4.6rem !important;}
+html.jn-player .videoOsdBottom .buttons > div:first-child .paper-icon-button-light:hover{background:rgba(25,167,163,.85) !important;}
+html.jn-player.jn-skip-b10 .btnRewind .material-icons::before{content:"\\e059";}
+html.jn-player.jn-skip-b30 .btnRewind .material-icons::before{content:"\\e05a";}
+html.jn-player.jn-skip-b5 .btnRewind .material-icons::before{content:"\\e05b";}
+html.jn-player.jn-skip-f10 .btnFastForward .material-icons::before{content:"\\e056";}
+html.jn-player.jn-skip-f30 .btnFastForward .material-icons::before{content:"\\e057";}
+html.jn-player.jn-skip-f5 .btnFastForward .material-icons::before{content:"\\e058";}
+/* the bar: full width, the time under it */
+html.jn-player .videoOsdBottom .osdControls > .flex.align-items-center{flex-wrap:wrap;}
+html.jn-player .videoOsdBottom .osdControls > .flex.align-items-center > .sliderContainer{order:0;flex:1 0 100% !important;margin:0 !important;}
+html.jn-player .videoOsdBottom .osdPositionText,html.jn-player .videoOsdBottom .osdDurationText{display:none !important;}
+.jn-osd-time{order:1;margin:.7em 0 0;font-size:1rem;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.01em;}
+html.jn-player .videoOsdBottom .mdl-slider-background-flex{height:4px !important;margin-top:-2px !important;background:rgba(255,255,255,.25) !important;border-radius:2px;}
+html.jn-player .videoOsdBottom .mdl-slider-background-upper{background:rgba(255,255,255,.32) !important;}
+html.jn-player .videoOsdBottom .sliderContainer:not(.osdVolumeSliderContainer) .mdl-slider-background-lower{background:#19a7a3 !important;}
+html.jn-player .mdl-slider::-webkit-slider-thumb{background:#fff !important;width:16px !important;height:16px !important;}
+html.jn-player .mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;width:16px !important;height:16px !important;}
+html.jn-player .mdl-slider:hover::-webkit-slider-thumb,html.jn-player .mdl-slider:focus::-webkit-slider-thumb{box-shadow:0 0 0 7px rgba(255,255,255,.18) !important;}
+html.jn-player .videoOsdBottom .sliderMarker{width:2px !important;height:4px !important;background:rgba(11,19,21,.6) !important;transform:translateY(9px) !important;}
+html.jn-player .sliderBubble{background:#13242a !important;color:#fff !important;border-radius:3px !important;box-shadow:0 6px 18px rgba(0,0,0,.5) !important;}
+html.jn-player .videoOsdBottom .paper-icon-button-light:focus-visible{outline:2px solid #22c3be !important;outline-offset:2px;}
+/* the menus that open from the buttons (subtitles, audio, settings) */
+html.jn-player .actionSheet{background:#13242a !important;border-radius:4px !important;box-shadow:0 12px 34px rgba(0,0,0,.55) !important;}
+html.jn-player .actionSheet .actionSheetMenuItem:hover,html.jn-player .actionSheet .actionSheetMenuItem:focus{background:#19a7a3 !important;color:#fff !important;}
+html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
+/* phones: a smaller top band, fewer buttons, smaller middle */
+@media (max-width:800px){
+  html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 76px);}
+  html.jn-player .videoOsd-appBar{min-height:76px !important;}
+  .jn-osd-info{height:76px;}
+  .jn-osd-info .jn-w{font-size:1.25rem;}
+  .jn-osd-info .jn-t{font-size:.9rem;}
+  html.jn-player .videoOsdBottom .buttons{top:calc(env(safe-area-inset-top,0px) + 14px);}
+  html.jn-player .videoOsdBottom .volumeButtons,html.jn-player .videoOsdBottom .btnPip{display:none !important;}
+  html.jn-player .videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:64px;height:64px;}
+  html.jn-player .videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:2.4rem !important;}
+  html.jn-player .videoOsdBottom .buttons .btnPause{width:88px !important;height:88px !important;}
+  html.jn-player .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:3.4rem !important;}
+}
 /* the "Up Next" card at the end of an episode */
-.upNextDialog{background:rgba(11,19,21,.94) !important;border-radius:4px !important;box-shadow:0 10px 30px rgba(0,0,0,.6) !important;}
+.upNextDialog{background:#0b1315 !important;border-radius:4px !important;box-shadow:0 10px 30px rgba(0,0,0,.6) !important;}
 .upNextDialog .btnStartNow{background:#fff !important;color:#0b1315 !important;font-weight:700 !important;border-radius:3px !important;}
 .upNextDialog .btnHide{background:rgba(255,255,255,.12) !important;color:#fff !important;border-radius:3px !important;}
 .upNextDialog-countdownText{color:#22c3be !important;}
@@ -4421,63 +4463,106 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     document.head.appendChild(s);
   }
 
-  /* "1:02:03" or "-2:22:31" -> seconds */
-  function clockSecs(t) {
+  /* "1:02:03" or "-2:22:31" -> seconds, and back */
+  function durSecs(t) {
     var neg = /^\s*-/.test(t || '');
     var n = (t || '').replace(/[^0-9:]/g, '').split(':').reduce(function (a, x) { return a * 60 + (+x || 0); }, 0);
     return neg ? -n : n;
   }
-  function clockText(n) {
+  function durText(n) {
     n = Math.max(0, Math.round(n));
     var h = Math.floor(n / 3600), m = Math.floor(n / 60) % 60, sec = n % 60;
-    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + (h || m > 9 ? '' : '0') + m + ':' + (sec < 10 ? '0' : '') + sec;
   }
 
   function playerTime() {
     var p = document.querySelector('.videoOsdBottom .osdPositionText');
     var d = document.querySelector('.videoOsdBottom .osdDurationText');
     if (!PL.time || !p) return;
-    var pos = clockSecs(p.textContent), dur = clockSecs(d && d.textContent);
+    var pos = durSecs(p.textContent), dur = durSecs(d && d.textContent);
     var total = dur < 0 ? pos - dur : dur;       // Jellyfin shows the time left (-) or the length
-    PL.time.innerHTML = '<b>' + clockText(pos) + '</b> / ' + clockText(total);
+    var t = durText(pos) + ' / ' + durText(total);
+    if (PL.time.textContent !== t) PL.time.textContent = t;
   }
 
-  function playerState() {
-    if (!PL.btn) return;
-    var v = PL.video;
-    PL.btn.classList.toggle('is-playing', !!(v && !v.paused));
-    PL.btn.setAttribute('aria-label', v && !v.paused ? 'Pause' : 'Play');
+  function playerShown() {
     var osd = document.querySelector('.videoOsdBottom');
-    PL.btn.classList.toggle('is-shown', !!(osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden')));
+    var on = !!(osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden'));
+    if (PL.info) PL.info.classList.toggle('is-shown', on);
+  }
+
+  /* where things sit: the title block just right of the back arrow, the
+     buttons just left of Jellyfin's own Cast and SyncPlay icons */
+  function playerPlace() {
+    var bar = document.querySelector('.videoOsd-appBar');
+    if (!bar) return;
+    var root = document.documentElement;
+    var back = bar.querySelector(':scope > .MuiIconButton-root');
+    var right = bar.querySelector(':scope > .MuiBox-root');
+    if (back && back.getClientRects().length) root.style.setProperty('--jn-info-left', Math.round(back.getBoundingClientRect().right + 10) + 'px');
+    var rw = right && right.getClientRects().length ? Math.round(window.innerWidth - right.getBoundingClientRect().left + 8) : 0;
+    root.style.setProperty('--jn-osd-right', rw ? rw + 'px' : '3.3%');
+    var btns = document.querySelector('.videoOsdBottom .buttons');
+    if (btns) root.style.setProperty('--jn-osd-right-w', Math.round(btns.getBoundingClientRect().width + rw) + 'px');
+  }
+
+  /* what's playing on this device: the title line and its badges */
+  function playerInfo() {
+    if (!PL.info || !api() || !uid()) return;
+    var seq = ++PL.seq;
+    get('Sessions', { DeviceId: api().deviceId() }).then(function (ss) {
+      var now = ss && ss[0] && ss[0].NowPlayingItem;
+      if (!now || seq !== PL.seq) return;
+      if (now.Id === PL.itemId && PL.info.querySelector('.jn-t')) return;
+      PL.itemId = now.Id;
+      return get('Users/' + uid() + '/Items/' + now.Id, { Fields: 'MediaStreams' }).then(function (it) {
+        if (seq !== PL.seq || !it) return;
+        var name = it.Type === 'Episode'
+          ? (it.SeriesName || '') + (it.ParentIndexNumber != null ? ' S' + it.ParentIndexNumber : '') +
+            (it.IndexNumber != null ? ', Ep ' + it.IndexNumber : '') + ' ' + (it.Name || '')
+          : (it.Name || '') + (it.ProductionYear ? ' (' + it.ProductionYear + ')' : '');
+        var t = el('div', 'jn-t');
+        t.appendChild(el('span', null, name.trim()));
+        var rating = (it.OfficialRating || '').replace(/^[A-Z]{2}-/, '');
+        if (rating) t.appendChild(el('b', 'jn-b', rating));
+        var subs = (it.MediaStreams || []).some(function (m) { return m.Type === 'Subtitle'; });
+        if (subs) t.appendChild(el('b', 'jn-b', 'CC'));
+        var old = PL.info.querySelector('.jn-t');
+        if (old) old.replaceWith(t); else PL.info.appendChild(t);
+      });
+    }).catch(function () {});
+  }
+
+  /* the skip buttons show how far they jump (10s back, 30s on, by default) */
+  function playerSkips() {
+    if (PL.skips || !api() || !uid()) return;
+    PL.skips = api().getDisplayPreferences('usersettings', uid(), 'emby').then(function (p) {
+      var c = (p && p.CustomPrefs) || {};
+      var b = Math.round((+c.skipBackLength || 10000) / 1000), f = Math.round((+c.skipForwardLength || 30000) / 1000);
+      var h = document.documentElement.classList;
+      if ([5, 10, 30].indexOf(b) >= 0) h.add('jn-skip-b' + b);
+      if ([5, 10, 30].indexOf(f) >= 0) h.add('jn-skip-f' + f);
+    }).catch(function () {});
   }
 
   function playerCheck() {
     var page = document.getElementById('videoOsdPage');
     var osd = page && document.querySelector('.videoOsdBottom');
+    var root = document.documentElement;
     if (!CONFIG.nowPlayer || !osd || page.classList.contains('hide')) {
-      if (PL.btn) { PL.btn.remove(); PL.btn = null; }
+      root.classList.remove('jn-player');
+      if (PL.info) { PL.info.remove(); PL.info = null; PL.itemId = null; }
       if (PL.watch) { PL.watch.disconnect(); PL.watch = null; }
       return;
     }
     addPlayerStyles();
-    if (!PL.btn || !PL.btn.isConnected) {
-      var b = el('button', 'jn-osd-play');
-      b.type = 'button';
-      b.innerHTML = '<svg class="jn-i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>' +
-                    '<svg class="jn-i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
-      /* Jellyfin pauses/plays on any press of the video too: keep this
-         button's presses to itself, or the two cancel out */
-      ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick'].forEach(function (ev) {
-        b.addEventListener(ev, function (e) { e.stopPropagation(); });
-      });
-      b.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var jb = document.querySelector('.videoOsdBottom .btnPause');
-        if (jb) jb.click();
-        setTimeout(playerState, 50);
-      });
-      page.appendChild(b);
-      PL.btn = b;
+    root.classList.add('jn-player');
+    playerSkips();
+    if (!PL.info || !PL.info.isConnected) {
+      PL.info = el('div', 'jn-osd-info');
+      PL.info.appendChild(el('div', 'jn-w', NAV.name || 'JellyNow'));
+      page.appendChild(PL.info);
+      PL.itemId = null;
     }
     var row = osd.querySelector('.osdControls > .flex.align-items-center');
     if (row && (!PL.time || !row.contains(PL.time))) {
@@ -4487,21 +4572,24 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     var v = document.querySelector('video.htmlvideoplayer');
     if (v && v !== PL.video) {
       PL.video = v;
-      ['play', 'pause', 'playing', 'ended'].forEach(function (ev) { v.addEventListener(ev, playerState); });
       v.addEventListener('timeupdate', playerTime);
+      v.addEventListener('loadedmetadata', playerInfo);     // the next episode
     }
     if (PL.watch && PL.osd !== osd) { PL.watch.disconnect(); PL.watch = null; }
     if (!PL.watch) {
       PL.osd = osd;
       /* follow Jellyfin showing and hiding its controls, and its clock */
-      PL.watch = new MutationObserver(function () { playerState(); playerTime(); });
+      PL.watch = new MutationObserver(function () { playerShown(); playerTime(); playerPlace(); });
       PL.watch.observe(osd, { attributes: true, attributeFilter: ['class'] });
       var p = osd.querySelector('.osdPositionText');
       if (p) PL.watch.observe(p, { childList: true, characterData: true, subtree: true });
     }
-    playerState();
+    if (!PL.itemId) playerInfo();
+    playerShown();
     playerTime();
+    playerPlace();
   }
+
 
 
   /* ---- "Add to Home Screen": on a phone or iPad in the browser, offer once

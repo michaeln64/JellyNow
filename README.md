@@ -260,7 +260,7 @@ beside it always has the full, current list.
 | `showMusicRow`        | `false`         | Music row on the home screen (Music stays in the top menu) |
 | `showBingeRow`        | `true`          | "Binge Worthy" row under Networks: your top-rated shows with episodes left to watch |
 | `bingeMinRating`      | `7.5`           | Lowest rating (out of 10) a show needs for Binge Worthy |
-| `nowPlayer`           | `true`          | The video player in the JellyNow look: big round play button in the middle, thin teal progress bar, "time / length" under it |
+| `nowPlayer`           | `true`          | The video player laid out like NOW's: title band on top, skip back / play / skip on in the middle, a thin teal bar with "time / length" at the bottom |
 | `showClassicsRow`     | `true`          | "Classics" row under Binge Worthy: well-rated films that came out 20+ years ago |
 | `classicsYears`       | `20`            | How many years ago a film must have come out to count as a classic |
 | `classicsMinRating`   | `7`             | Lowest rating (out of 10) a film needs for Classics |

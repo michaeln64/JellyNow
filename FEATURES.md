@@ -128,14 +128,19 @@ built, for anyone making something similar.
 
 ## Video player
 
-- Soft Night shading at the top and bottom instead of flat bars, and the
-  title in bold.
-- A big round teal **play/pause** button in the middle while the controls
-  are showing.
-- A thin progress bar (teal, with a white dot) across the full width, and
-  the time as **"48:55 / 1:49:00"** under it.
-- The "Up Next" card at the end of an episode in the same style.
-- Jellyfin's own buttons stay underneath, so everything keeps working.
+Laid out like the NOW player:
+
+- **Top band** (solid Night): your server's name as a wordmark, and under it
+  the title ("Show S1, Ep 1 Title" for episodes) with its age rating and a
+  CC badge when there are subtitles. Volume, subtitles, audio, settings,
+  picture-in-picture and full screen sit on the right.
+- **Middle:** skip back, a big play/pause, skip forward. The skip icons show
+  how far they jump (10s back and 30s on by default, from your settings).
+- **Bottom band** (solid Night): a thin teal progress bar with a white dot,
+  and the time as **"0:18 / 51:16"** under it.
+- The subtitle, audio and settings menus and the "Up Next" card match.
+- They're Jellyfin's own buttons, moved into place, so everything keeps
+  working, keyboards and remotes included.
 
 ## Search
 
