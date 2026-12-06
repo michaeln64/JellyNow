@@ -3547,7 +3547,10 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
     if (!area || area === SR.el || (typeof L !== 'undefined' && area === L.el)) return;
     var t = document.activeElement;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-    if (document.querySelector('.MuiPopover-root, .MuiModal-root, .dialogContainer .dialog, [role=listbox], [role=menu]')) return;
+    /* (Jellyfin keeps its closed menus in the page, hidden) */
+    var open = [].some.call(document.querySelectorAll('.MuiPopover-root, .MuiModal-root, .dialogContainer .dialog, [role=listbox], [role=menu]'),
+      function (m) { return m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden' && m.getAttribute('aria-hidden') !== 'true'; });
+    if (open) return;
     if (/^#\/home/.test(location.hash) || history.length < 2) return;
     e.preventDefault();
     e.stopPropagation();                            // so Jellyfin doesn't go back a second time
