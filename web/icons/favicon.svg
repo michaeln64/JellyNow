@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <!-- JellyNow tab icon (logo D, simplified for small sizes) -->
-  <circle cx="60" cy="60" r="58" fill="#19a7a3"/>
-  <path d="M26 58 C24 34 44 22 62 23 C80 24 96 38 93 58 Q86 64 78 59 Q70 66 61 59 Q52 66 43 59 Q34 65 26 58 Z" fill="#0b1315"/>
-  <path d="M40 70 C37 80 45 88 40 98 M61 70 C64 82 56 92 62 104 M81 68 C84 78 78 84 82 93" fill="none" stroke="#0b1315" stroke-width="9" stroke-linecap="round"/>
+  <!-- JellyNow tab icon: the teal circle and dark teal jellyfish, simplified
+       for small sizes, with a white ring so it shows on dark and light tabs -->
+  <circle cx="60" cy="60" r="58" fill="#ffffff"/>
+  <circle cx="60" cy="60" r="51" fill="#19a7a3"/>
+  <path d="M30 59 C28 38 46 27 62 28 C78 29 92 41 89 59 Q83 64 76 60 Q69 66 61 60 Q53 66 45 60 Q37 65 30 59 Z" fill="#13242a"/>
+  <path d="M42 70 C39 79 46 86 42 95 M61 70 C64 81 57 90 62 101 M79 68 C82 77 77 83 80 91" fill="none" stroke="#13242a" stroke-width="8.5" stroke-linecap="round"/>
 </svg>
