@@ -1670,6 +1670,7 @@ html.ns-on[data-theme] body header.MuiAppBar-root.MuiPaper-root{background:rgba(
   var ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>';
   var ICON_FILM = '<svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4z"/></svg>';
+  var ICON_TV = '<svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5v2h8v-2h5a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14H3V5h18v12z"/></svg>';
   var ICON_TICK = '<svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>';
 
   function addDetailsStyles() {
@@ -1796,10 +1797,32 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
 /* "Starting..." while a show's next episode opens */
 .nd-starting{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
   background:rgba(11,19,21,.92);color:#fff;font-size:1.1rem;letter-spacing:.04em;}
+/* phones, like the NOW app: the picture across the top, then the title,
+   one line of details, a full-width Play button, the other actions as a
+   row of icons with labels, and a short description (tap for the rest) */
 @media (max-width:800px){
-  #${DID} .nd-info{width:100%;}
-  #${DID} .nd-bg{width:100%;height:62vh;}
-  #${DID} .nd-top{min-height:70vh;}
+  #${DID} .nd-bg{width:100%;height:calc(56.25vw + 52px);background-position:center 25%;}
+  #${DID} .nd-bg::after{background:linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.55) 22%,rgba(11,19,21,0) 50%),
+    linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 22%);}
+  #${DID} .nd-top{display:block;min-height:0;padding:calc(56.25vw + 52px - 3.2em) 16px 1.2em;}
+  #${DID} .nd-info{width:100%;display:flex;flex-direction:column;}
+  #${DID} .nd-logo{max-width:72%;max-height:84px;margin:0 0 .7em;}
+  #${DID} .nd-title{font-size:1.9rem;}
+  #${DID} .nd-eptitle{font-size:1.05rem;margin:-.2em 0 .45em;}
+  #${DID} .nd-meta{font-size:.82rem;gap:.45em;margin:0 0 1em;color:rgba(255,255,255,.7);}
+  #${DID} .nd-stars,#${DID} .nd-stars + .nd-sep,#${DID} .nd-badge.is-q{display:none;}
+  #${DID} .nd-credits{display:none;}
+  #${DID} .nd-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:.3em;margin:0 0 1.1em;}
+  #${DID} .nd-actions .nd-btn.is-main{grid-column:1/-1;justify-content:center;height:3em;font-size:1rem;margin-bottom:.6em;}
+  #${DID} .nd-actions .nd-btn:not(.is-main){flex-direction:column;justify-content:flex-start;gap:.45em;height:auto;
+    padding:.5em .2em;background:none;font-size:.7rem;font-weight:500;color:rgba(255,255,255,.8);white-space:normal;
+    text-align:center;line-height:1.2;width:auto;}
+  #${DID} .nd-actions .nd-btn:not(.is-main) svg{width:1.6rem;height:1.6rem;}
+  #${DID} .nd-actions .nd-btn.is-on{background:none;color:var(--now-focus,#19a7a3);}
+  #${DID} .nd-actions .nd-btn.nd-round::after{content:attr(title);}
+  #${DID} .nd-overview{order:9;font-size:.92rem;line-height:1.45;-webkit-line-clamp:3;margin:0;cursor:pointer;}
+  #${DID} .nd-overview.is-open{-webkit-line-clamp:unset;display:block;}
+  #${DID} .nd-rows{padding-left:16px;}
 }`;
     var s = document.createElement('style');
     s.id = DID + '-style';
@@ -1839,6 +1862,12 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     b.addEventListener('click', onClick);
     return b;
   }
+
+  /* phones: the description shows three lines; tap it for the rest */
+  document.addEventListener('click', function (e) {
+    var ov = e.target && e.target.closest && e.target.closest('#' + DID + ' .nd-overview');
+    if (ov) ov.classList.toggle('is-open');
+  });
 
   function busy(b, on) { b.classList.toggle('is-busy', !!on); }
 
@@ -2006,7 +2035,8 @@ html.nd-on.nd-scrolled header.MuiAppBar-root{background:rgba(11,19,21,.97) !impo
     });
     acts.appendChild(seen);
     if (item.Type === 'Episode' && item.SeriesId) {
-      var show = el('a', 'nd-btn', 'Go to show');
+      var show = el('a', 'nd-btn');
+      show.innerHTML = ICON_TV + '<span>Go to show</span>';
       show.href = detailsHash({ Id: item.SeriesId });
       acts.appendChild(show);
     }
