@@ -77,6 +77,12 @@ if [ -f "$SRC/jellynow-sw.js" ] && [ -f "$SRC/offline.html" ]; then
   echo "[jellynow] offline page installed"
 fi
 
+# the font (Figtree)
+if [ -d "$SRC/fonts" ]; then
+  cp -r "$SRC/fonts" "$WEB/jellynow/fonts"
+  echo "[jellynow] font installed"
+fi
+
 [ -f "$SRC/jellynow-version.json" ] && cp "$SRC/jellynow-version.json" "$WEB/jellynow/jellynow-version.json"
 
 if [ -f "$SRC/jellynow.json" ]; then
@@ -143,6 +149,16 @@ LOGO
     -e 's#name="theme-color" content="\#202020"#name="theme-color" content="\#0b1315"#' \
     -e 's#^\( *\)Jellyfin$#\1JellyNow#' \
     "$T"
+  # Figtree, built into the page (the web folder isn't served while Jellyfin starts)
+  F="$SRC/fonts/figtree-latin-wght-normal.woff2"
+  if [ -f "$F" ] && command -v base64 >/dev/null 2>&1; then
+    { printf '<style data-jellynow>@font-face{font-family:"Figtree Variable";font-style:normal;font-weight:300 900;src:url(data:font/woff2;base64,'
+      base64 -w0 "$F"
+      printf ') format("woff2");}html,body{font-family:"Figtree Variable",-apple-system,"Segoe UI",Roboto,Arial,sans-serif !important;}</style>\n'
+    } > /tmp/jellynow-font.html
+    awk '/<\/head>/ && !done { while ((getline l < "/tmp/jellynow-font.html") > 0) print l; done=1 } { print }' "$T" > "$T.new" && mv "$T.new" "$T"
+    rm -f /tmp/jellynow-font.html
+  fi
   chmod a+r "$T"
   echo "[jellynow] start-up page restyled"
   break

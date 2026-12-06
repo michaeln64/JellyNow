@@ -44,7 +44,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
 
 FILES="web/jellynow.js web/jellynow.css web/jellynow.example.json init/90-jellynow.sh
        web/icons/apple-touch-icon.png web/icons/icon-192.png web/icons/icon-512.png
-       web/icons/favicon.svg web/icons/favicon-32.png web/jellynow-sw.js web/offline.html"
+       web/icons/favicon.svg web/icons/favicon-32.png web/jellynow-sw.js web/offline.html
+       web/fonts/figtree-latin-wght-normal.woff2 web/fonts/figtree-latin-ext-wght-normal.woff2 web/fonts/OFL.txt"
 if [ -n "$HERE" ] && [ -f "$HERE/web/jellynow.js" ]; then
   say "Using files from $HERE"
   for f in $FILES; do mkdir -p "$TMP/$(dirname "$f")"; cp "$HERE/$f" "$TMP/$f"; done
@@ -141,6 +142,13 @@ if [ "${JELLYNOW_NO_ICONS:-0}" != "1" ]; then
   cp "$TMP"/web/icons/* "$FILES_DIR/icons/"
   chmod 644 "$FILES_DIR"/icons/*
 fi
+
+# the font (Figtree, free under the SIL Open Font License), so nothing has
+# to be fetched from the internet
+rm -rf "$FILES_DIR/fonts"
+mkdir -p "$FILES_DIR/fonts"
+cp "$TMP"/web/fonts/* "$FILES_DIR/fonts/"
+chmod 644 "$FILES_DIR"/fonts/*
 
 # which version this is, so JellyNow's Settings page can tell you when there's an update
 JN_REF="${JELLYNOW_REF:-main}" JN_SHA="${JN_SHA:-}" JN_DATE="${JN_DATE:-}"

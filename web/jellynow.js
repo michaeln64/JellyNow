@@ -3922,15 +3922,20 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
      whole site's font, signed in or not (the sign-in page too), Jellyfin's
      own pages and menus included */
   function addFont() {
-    if (document.getElementById('jn-font')) return;
-    var f = document.createElement('link');
-    f.id = 'jn-font';
-    f.rel = 'stylesheet';
-    f.href = 'https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/index.css';
-    document.head.appendChild(f);
+    if (document.getElementById('jn-font-style')) return;
+    /* the font files come with the install (jellynow/fonts); the copy online
+       is only used if they're missing */
+    var face = function (file, range) {
+      return '@font-face{font-family:\'Figtree Variable\';font-style:normal;font-display:swap;font-weight:300 900;' +
+        'src:url(jellynow/fonts/' + file + ') format(\'woff2\'),' +
+        'url(https://cdn.jsdelivr.net/npm/@fontsource-variable/figtree@5/files/' + file + ') format(\'woff2\');' +
+        'unicode-range:' + range + ';}';
+    };
     var s = document.createElement('style');
     s.id = 'jn-font-style';
-    s.textContent = ':root{--now-font:\'Figtree Variable\',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}' +
+    s.textContent = face('figtree-latin-ext-wght-normal.woff2', 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF') +
+      face('figtree-latin-wght-normal.woff2', 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD') +
+      ':root{--now-font:\'Figtree Variable\',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}' +
       'html body{font-family:var(--now-font) !important;}';
     document.head.appendChild(s);
   }
