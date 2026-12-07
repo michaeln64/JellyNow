@@ -1884,6 +1884,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
    row of icons with labels, and a short description (tap for the rest) */
 @media (max-width:800px){
   #${DID} .nd-bg{width:100%;height:calc(56.25vw + 52px + env(safe-area-inset-top,0px));background-position:center 25%;}
+  #${DID}.is-album .nd-bg.is-wide{width:100%;height:100vh;}   /* artist pages: the picture across the whole width, no hard edge on the left */
   #${DID} .nd-bg::after{background:linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.55) 22%,rgba(11,19,21,0) 50%),
     linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 22%);}
   #${DID} .nd-top{display:block;min-height:0;padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
