@@ -170,6 +170,13 @@ Laid out like the NOW player:
   and dark teal previous/next. The queue below has rounded rows, and the song
   playing now is dark teal with teal text. On phones the art sits on top.
 
+## Mark as watched
+
+- **Press and hold** any film, show or episode tile (right-click on a
+  computer): a small menu says **Mark as watched** or **Mark as unwatched**,
+  whichever fits. It works on the home screen, library pages, search and a
+  show's episode list, and the tile updates straight away.
+
 ## Search
 
 - A search box with an **on-screen keyboard** (letters, numbers, Space,

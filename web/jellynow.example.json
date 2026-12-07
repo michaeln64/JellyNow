@@ -28,6 +28,7 @@
   "searchKeyboard": true,
   "showMusicRow": false,
   "desktopMusic": false,
+  "holdToMark": true,
   "navNetworks": true,
   "showBingeRow": true,
   "bingeMinRating": 7.5,

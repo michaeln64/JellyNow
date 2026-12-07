@@ -263,6 +263,7 @@ beside it always has the full, current list.
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showMusicRow`        | `false`         | Music row on the home screen (Music stays in the top menu) |
 | `desktopMusic`        | `false`         | Music in the top menu on computers and tablets. Phones always have it |
+| `holdToMark`          | `true`          | Press and hold a film, show or episode (right-click on a computer) to mark it watched or unwatched |
 | `navNetworks`         | `true`          | Networks in the top menu after Shows, on computers and tablets |
 | `showBingeRow`        | `true`          | "Binge Worthy" row under Networks: your top-rated shows with episodes left to watch |
 | `bingeMinRating`      | `7.5`           | Lowest rating (out of 10) a show needs for Binge Worthy |
