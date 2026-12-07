@@ -4515,9 +4515,10 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 .nowPlayingBar a:focus-visible,#nowPlayingPage a:focus-visible{outline:2px solid #22c3be !important;outline-offset:2px;}
 #nowPlayingPage .playlist .listItem:focus-visible{outline:none !important;background:rgba(255,255,255,.1) !important;box-shadow:inset 3px 0 0 #22c3be !important;}
 #nowPlayingPage .playlist .listItem:focus{outline:none;}
-.nowPlayingBar .nowPlayingBarInfoContainer{border-radius:4px;}
-.nowPlayingBar .nowPlayingBarInfoContainer:focus{outline:none;}
-.nowPlayingBar .nowPlayingBarInfoContainer:focus-visible{box-shadow:0 0 0 3px #22c3be;}
+.nowPlayingBar .nowPlayingBarInfoContainer:focus,.nowPlayingBar .nowPlayingBarInfoContainer:focus-visible{outline:none !important;box-shadow:none !important;}
+.nowPlayingBar .nowPlayingBarInfoContainer:focus-visible .nowPlayingImage{box-shadow:0 0 0 3px #22c3be !important;}
+.nowPlayingBar .nowPlayingBarInfoContainer:focus-visible .nowPlayingBarText > div:first-child,
+.nowPlayingBar .nowPlayingBarInfoContainer:focus-visible .nowPlayingBarText > div:first-child a{color:#22c3be !important;}
 /* while music plays, library pages stop above the bar so nothing sits under it */
 html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76px;}
 /* Now Playing page */
