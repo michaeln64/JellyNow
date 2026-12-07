@@ -133,29 +133,21 @@
 #${ID} .nh-tile .nh-t i{display:block;font-style:normal;font-size:.74rem;color:rgba(255,255,255,.75);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${ID} .nh-tile .nh-prog{position:absolute;left:0;bottom:0;height:3px;background:var(--now-focus,#19a7a3);z-index:2;}
-/* wide tiles: the title on a solid dark-teal strip along the bottom of the
-   picture, like the Continue Watching card's panel (phones put it under the
-   picture instead, further down) */
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:none;}
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:0;right:0;bottom:0;padding:.32em .65em .36em;background:#122226;
-  /* the same height with one line or two */
-  box-sizing:border-box;height:2.75rem;display:flex;flex-direction:column;justify-content:center;}
-/* Next Up: a little bigger than the other rows */
 @media (min-width:801px){
-  #${ID} .nh-row--nextup .nh-tile{width:clamp(234px,23vw,390px);}
-  /* Next Up: the title as a teal label (like the banner's studio label) on
-     the picture, and the time left under it; no strip */
-  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:block;height:45%;
+  #${ID} .nh-row--nextup .nh-tile{width:clamp(234px,23vw,390px);}     /* Next Up: a little bigger */
+  /* wide tiles: the title as a teal label (like the banner's studio label)
+     on the picture, the detail (year, time left...) under it in white, over a
+     soft shadow. Phones put the title in a strip under the picture instead. */
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:block;height:45%;
     background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0));}
-  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{height:auto;background:none;left:.7em;right:.7em;bottom:.7em;padding:0;
-    display:flex;flex-direction:column;align-items:flex-start;gap:.3em;}
-  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{display:inline-block;max-width:100%;box-sizing:border-box;
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:.7em;right:.7em;bottom:.7em;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:.3em;}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{display:inline-block;max-width:100%;box-sizing:border-box;
     font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;
     background:var(--now-focus,#19a7a3);padding:.2em .5em;border-radius:2px;}
-  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+  #${ID} .nh-row--big.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.74rem;}
+  #${ID} .nh-row--big.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.8rem;}
 }
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.68rem;color:rgba(255,255,255,.65);}
 #${ID} .nh-label{flex:0 0 auto;width:clamp(120px,9vw,170px);aspect-ratio:auto;display:flex;flex-direction:column;
   justify-content:center;padding:0 1em;background:rgba(27,40,44,.85);border-radius:2px;color:#fff;text-decoration:none;}
 #${ID} .nh-label small{font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:.25em;}
