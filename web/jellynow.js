@@ -4415,13 +4415,15 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 .nowPlayingBar .mediaButton.repeatButton-active,.nowPlayingBar .mediaButton.shuffleQueue-active,.nowPlayingBar .btnShuffleQueue.active,
 .nowPlayingBar .toggleRepeatButton.repeatActive{color:#22c3be !important;}
 /* Now Playing page */
-#nowPlayingPage{background:transparent !important;}
-.jn-np-bg{position:fixed;inset:-60px;z-index:-1;background:#0b1315 center/cover no-repeat;filter:blur(48px) saturate(1.1);opacity:.55;pointer-events:none;}
+#nowPlayingPage{background:transparent !important;z-index:1;}
+.jn-np-bg{position:fixed;inset:-60px;z-index:0;background:#0b1315 center/cover no-repeat;filter:blur(48px) saturate(1.1);opacity:.55;pointer-events:none;}
 .jn-np-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,21,.55),rgba(11,19,21,.92) 70%);}
 #nowPlayingPage .remoteControlContent{padding-top:calc(env(safe-area-inset-top,0px) + 96px) !important;max-width:1180px;margin:0 auto;}
 #nowPlayingPage .nowPlayingInfoContainer{align-items:center;gap:3em;}
-#nowPlayingPage .nowPlayingPageImageContainer{flex:0 0 auto;}
-#nowPlayingPage .nowPlayingPageImage{border-radius:4px !important;box-shadow:0 18px 50px rgba(0,0,0,.55) !important;width:min(360px,34vw) !important;height:auto !important;}
+#nowPlayingPage .nowPlayingPageImageContainer{flex:0 0 auto;width:min(360px,34vw) !important;height:auto !important;margin:0 !important;position:relative;}
+#nowPlayingPage .nowPlayingPageImage{position:static !important;display:block;border-radius:4px !important;box-shadow:0 18px 50px rgba(0,0,0,.55) !important;
+  width:100% !important;height:auto !important;max-width:none !important;max-height:none !important;}
+#nowPlayingPage .nowPlayingInfoControls{flex:1 1 auto;min-width:0;}
 #nowPlayingPage .nowPlayingSongName,#nowPlayingPage .nowPlayingSongName a{font-size:clamp(1.6rem,2.6vw,2.4rem) !important;font-weight:700 !important;color:#fff !important;line-height:1.1;letter-spacing:-.01em;}
 #nowPlayingPage .nowPlayingArtist,#nowPlayingPage .nowPlayingArtist a{color:#22c3be !important;font-size:1.1rem !important;font-weight:600 !important;}
 #nowPlayingPage .nowPlayingAlbum,#nowPlayingPage .nowPlayingAlbum a{color:rgba(255,255,255,.7) !important;font-size:1rem !important;}
@@ -4458,7 +4460,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 @media (max-width:800px){
   #nowPlayingPage .remoteControlContent{padding-top:calc(env(safe-area-inset-top,0px) + 70px) !important;}
   #nowPlayingPage .nowPlayingInfoContainer{flex-direction:column;gap:1.4em;}
-  #nowPlayingPage .nowPlayingPageImage{width:min(320px,78vw) !important;}
+  #nowPlayingPage .nowPlayingPageImageContainer{width:min(320px,78vw) !important;}
   .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu){display:none !important;}
   .nowPlayingBar .nowPlayingBarVolumeSliderContainer{display:none !important;}
 }
