@@ -4473,7 +4473,8 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
   #nowPlayingPage .nowPlayingPageImageContainer{width:min(320px,78vw) !important;}
   .nowPlayingBar .nowPlayingBarCenter{display:none !important;}
   /* sit on top of our bottom tab bar, not over it */
-  html.nn-on .appfooter{bottom:calc(56px + env(safe-area-inset-bottom,0px)) !important;}
+  /* (its own home-bar padding would show as a grey strip: our tab bar already has it) */
+  html.nn-on .appfooter{bottom:calc(56px + env(safe-area-inset-bottom,0px)) !important;padding-bottom:0 !important;background:transparent !important;}
   html.nn-on .nowPlayingBar{height:64px !important;}
   html.nn-on:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:64px;}
   html.nn-on .nowPlayingBar .nowPlayingImage{width:44px !important;height:44px !important;}
