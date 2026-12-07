@@ -684,7 +684,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
           var score = {};
           good.forEach(function (i, n) {
             var g = (i.Genres || []).reduce(function (t, x) { return t + (w[x] || 0); }, 0);
-            score[i.Id] = (1 - n / good.length) * 0.6 + Math.min(1, g / best);
+            score[i.Id] = (1 - n / good.length) + Math.min(1, g / best) * 0.8;
           });
           good.sort(function (a, b) { return score[b.Id] - score[a.Id]; });
         }
