@@ -145,14 +145,14 @@
   #${ID} .nh-row--nextup .nh-tile{width:clamp(234px,23vw,390px);}
   /* Next Up: the title as a teal label (like the banner's studio label) on
      the picture, and the time left under it; no strip */
-  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty)::after{display:block;height:45%;
+  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:block;height:45%;
     background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0));}
-  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty) .nh-t{height:auto;background:none;left:.7em;right:.7em;bottom:.7em;padding:0;
+  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{height:auto;background:none;left:.7em;right:.7em;bottom:.7em;padding:0;
     display:flex;flex-direction:column;align-items:flex-start;gap:.3em;}
-  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty) .nh-t b{display:inline-block;max-width:100%;box-sizing:border-box;
+  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{display:inline-block;max-width:100%;box-sizing:border-box;
     font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;
     background:var(--now-focus,#19a7a3);padding:.2em .5em;border-radius:2px;}
-  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty) .nh-t i{font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+  #${ID} .nh-row--nextup.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
 }
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.68rem;color:rgba(255,255,255,.65);}
