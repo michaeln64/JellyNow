@@ -49,6 +49,7 @@
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     desktopMusic: false,
+    holdToMark: true,          // press and hold (or right-click) a film, show or episode: Mark as watched / unwatched
     navNetworks: true,         // Networks in the top menu after Shows (computers and tablets)       // Music in the top menu on computers and tablets (phones always have it)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
@@ -5496,11 +5497,155 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     }
   }
 
+  /* ---- press and hold a film, show or episode (right-click on a computer):
+     a small menu to mark it watched or unwatched ---- */
+  var HOLD = { t: null, x: 0, y: 0, a: null, fired: false, menu: null };
+  var HOLD_TYPES = { Movie: 1, Series: 1, Season: 1, Episode: 1, Video: 1 };
+  var HOLD_AREAS = '#' + ID + ', #' + BID + ', #' + DID + ', #' + SID;
+
+  function holdTarget(t) {
+    var a = t && t.closest && t.closest('a[href*="#/details?id="]');
+    if (!a || !a.closest(HOLD_AREAS)) return null;
+    if (a.classList.contains('nh-net') || a.classList.contains('nh-person') || a.classList.contains('is-net')) return null;
+    return a;
+  }
+  function holdId(a) { var m = a.getAttribute('href').match(/[?&]id=([^&]+)/); return m ? decodeURIComponent(m[1]) : null; }
+
+  function setupHold() {
+    addHoldStyles();
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      var a = holdTarget(e.target);
+      if (!a) return;
+      clearTimeout(HOLD.t);
+      HOLD.a = a; HOLD.x = e.clientX; HOLD.y = e.clientY; HOLD.fired = false;
+      HOLD.t = setTimeout(function () {
+        HOLD.fired = true;
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) { /* fine */ }
+        holdMenu(a);
+      }, 520);
+    }, true);
+    var cancel = function () { clearTimeout(HOLD.t); };
+    document.addEventListener('pointermove', function (e) {
+      if (HOLD.a && (Math.abs(e.clientX - HOLD.x) > 10 || Math.abs(e.clientY - HOLD.y) > 10)) cancel();
+    }, true);
+    ['pointerup', 'pointercancel', 'scroll'].forEach(function (ev) { document.addEventListener(ev, cancel, true); });
+    /* the tap that ends a hold doesn't also open the title */
+    document.addEventListener('click', function (e) {
+      if (HOLD.fired && holdTarget(e.target) === HOLD.a) { e.preventDefault(); e.stopImmediatePropagation(); HOLD.fired = false; }
+    }, true);
+    /* right-click on a computer; and the phone's own long-press menu is replaced */
+    document.addEventListener('contextmenu', function (e) {
+      var a = holdTarget(e.target);
+      if (!a) return;
+      e.preventDefault();
+      clearTimeout(HOLD.t);
+      if (!HOLD.fired) holdMenu(a);
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (HOLD.menu && (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack')) {
+        e.preventDefault(); e.stopImmediatePropagation(); holdClose();
+      }
+    }, true);
+  }
+
+  function holdClose() {
+    var m = HOLD.menu;
+    HOLD.menu = null;
+    if (!m) return;
+    m.classList.remove('is-on');
+    setTimeout(function () { m.remove(); }, 160);
+    if (HOLD.a && HOLD.a.isConnected) HOLD.a.focus({ preventScroll: true });
+  }
+
+  function holdMenu(a) {
+    var id = holdId(a);
+    if (!id) return;
+    holdClose();
+    var m = el('div', 'jn-hold');
+    var box = el('div', 'jn-hold-box');
+    box.setAttribute('role', 'dialog');
+    var title = el('div', 'jn-hold-title', a.title || '');
+    box.appendChild(title);
+    var btn = el('button', 'jn-hold-btn is-main', '…');
+    btn.type = 'button';
+    btn.disabled = true;
+    box.appendChild(btn);
+    var no = el('button', 'jn-hold-btn', 'Cancel');
+    no.type = 'button';
+    no.addEventListener('click', holdClose);
+    box.appendChild(no);
+    m.appendChild(box);
+    m.addEventListener('click', function (e) { if (e.target === m) holdClose(); });
+    document.body.appendChild(m);
+    HOLD.menu = m;
+    requestAnimationFrame(function () { m.classList.add('is-on'); });
+
+    var u = uid();
+    get('Users/' + u + '/Items/' + id).then(function (it) {
+      if (HOLD.menu !== m) return;
+      if (!it || !HOLD_TYPES[it.Type]) { holdClose(); return; }
+      var name = it.Type === 'Episode' ? (it.SeriesName ? it.SeriesName + ' · ' : '') +
+        'S' + (it.ParentIndexNumber || 0) + ':E' + (it.IndexNumber || 0) + ' ' + (it.Name || '') : it.Name;
+      title.textContent = name;
+      var played = !!(it.UserData && it.UserData.Played);
+      btn.textContent = played ? 'Mark as unwatched' : 'Mark as watched';
+      btn.disabled = false;
+      btn.focus({ preventScroll: true });
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        var call = played ? api().markUnplayed(u, id) : api().markPlayed(u, id, new Date());
+        Promise.resolve(call).then(function () {
+          holdMarked(a, !played);
+          holdClose();
+        }).catch(function () { btn.textContent = 'Couldn’t save. Try again'; btn.disabled = false; });
+      });
+    }).catch(function () { holdClose(); });
+  }
+
+  /* show the change straight away, and refresh the rows in the background */
+  function holdMarked(a, played) {
+    [].forEach.call(a.querySelectorAll('.nh-prog, .nh-fprog, .nb-prog, .nd-seen'), function (n) { n.remove(); });
+    if (played && a.classList.contains('nd-ep')) {
+      var pic = a.querySelector('.nd-epimg');
+      if (pic) { var t = el('span', 'nd-seen'); t.innerHTML = ICON_TICK; pic.appendChild(t); }
+    }
+    S.builtAt = 0;                                   // the home screen picks up the change next time
+    if (S.root && S.root.isConnected && !S.building && uid()) refresh(uid());
+  }
+
+  function addHoldStyles() {
+    if (document.getElementById('jn-hold-style')) return;
+    var s = document.createElement('style');
+    s.id = 'jn-hold-style';
+    s.textContent = `
+#${ID} a.nh-tile,#${BID} a.nb-card,#${DID} a.nd-ep,#${DID} a.nh-tile,#${SID} a.nh-tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+.jn-hold{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0);
+  transition:background .16s;-webkit-tap-highlight-color:transparent;}
+.jn-hold.is-on{background:rgba(0,0,0,.55);}
+.jn-hold-box{width:min(360px,88vw);background:#13242a;border-radius:4px;padding:1.2em;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  display:flex;flex-direction:column;gap:.6em;transform:translateY(10px);opacity:0;transition:transform .16s,opacity .16s;}
+.jn-hold.is-on .jn-hold-box{transform:none;opacity:1;}
+.jn-hold-title{color:#fff;font-weight:700;font-size:1.05rem;line-height:1.3;margin:0 0 .4em;}
+.jn-hold-btn{height:2.9em;border:0;border-radius:2px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:600;font-size:.98rem;cursor:pointer;}
+.jn-hold-btn.is-main{background:#22c3be;}
+.jn-hold-btn:hover{background:rgba(255,255,255,.2);}
+.jn-hold-btn.is-main:hover{background:#19a7a3;}
+.jn-hold-btn:focus-visible{outline:none;box-shadow:0 0 0 3px #fff;}
+.jn-hold-btn:disabled{opacity:.6;cursor:default;}
+@media (max-width:800px){
+  .jn-hold{align-items:flex-end;}
+  .jn-hold-box{width:100%;border-radius:12px 12px 0 0;padding:1.2em 1.2em calc(1.2em + env(safe-area-inset-bottom,0px));transform:translateY(100%);opacity:1;}
+}`;
+    document.head.appendChild(s);
+  }
+
   function start() {
     setTimeout(offlineSetup, 3000);                      // after the first page, so it never slows start-up
     if (!CONFIG.replaceJellyfinRows) document.documentElement.classList.remove('nh-replace');
     if (CONFIG.hideFavourites) document.documentElement.classList.add('nh-hide-fav');
     if (typeof setupRemote === 'function') setupRemote();
+    if (CONFIG.holdToMark) setupHold();
     /* watch the page lightly: changes are grouped and checked at most
        every 120 ms, and not at all while the tab is in the background */
     var pending = null;
