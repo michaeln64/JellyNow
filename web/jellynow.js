@@ -141,8 +141,20 @@
   /* the same height with one line or two */
   box-sizing:border-box;height:2.75rem;display:flex;flex-direction:column;justify-content:center;}
 /* Next Up: a little bigger than the other rows */
-@media (min-width:801px){ #${ID} .nh-row--nextup .nh-tile{width:clamp(234px,23vw,390px);} }
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;color:#22c3be;}     /* Light Teal titles */
+@media (min-width:801px){
+  #${ID} .nh-row--nextup .nh-tile{width:clamp(234px,23vw,390px);}
+  /* Next Up: the title as a teal label (like the banner's studio label) on
+     the picture, and the time left under it; no strip */
+  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty)::after{display:block;height:45%;
+    background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0));}
+  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty) .nh-t{height:auto;background:none;left:.7em;right:.7em;bottom:.7em;padding:0;
+    display:flex;flex-direction:column;align-items:flex-start;gap:.3em;}
+  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty) .nh-t b{display:inline-block;max-width:100%;box-sizing:border-box;
+    font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;
+    background:var(--now-focus,#19a7a3);padding:.2em .5em;border-radius:2px;}
+  #${ID} .nh-row--nextup .nh-track > .nh-tile:not(.nh-empty) .nh-t i{font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+}
+#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.68rem;color:rgba(255,255,255,.65);}
 #${ID} .nh-label{flex:0 0 auto;width:clamp(120px,9vw,170px);aspect-ratio:auto;display:flex;flex-direction:column;
   justify-content:center;padding:0 1em;background:rgba(27,40,44,.85);border-radius:2px;color:#fff;text-decoration:none;}
@@ -420,8 +432,6 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
 
   function posterImage(item) {
     var t = item.ImageTags || {};
-    /* an episode's own picture is a wide still: use its show's poster */
-    if (item.Type === 'Episode' && item.SeriesId && item.SeriesPrimaryImageTag) return img(item.SeriesId, 'Primary', item.SeriesPrimaryImageTag, 360);
     if (t.Primary) return img(item.Id, 'Primary', t.Primary, 360);
     if (item.SeriesId && item.SeriesPrimaryImageTag) return img(item.SeriesId, 'Primary', item.SeriesPrimaryImageTag, 360);
     return null;
@@ -770,7 +780,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         emptyText: 'Nothing on the go. Start a film, an episode or an album and it will appear here.' }),
       hasLib('tvshows') && row(null, nextUpRow, { text: 'Next Up',
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
-        emptyText: 'Watch an episode of a show and the next one will wait here.' }, { size: 'poster' })
+        emptyText: 'Watch an episode of a show and the next one will wait here.' }, { size: 'nextup' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
 
