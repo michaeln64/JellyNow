@@ -3591,14 +3591,87 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
 
   /* the last thing selected on a page (to come back to from the menu) */
   function lastIn(area) {
-    return area === B.el ? B.lastFocus : area === S.root ? S.lastFocus
+    return area === npPage() ? MB.npLast : area === B.el ? B.lastFocus : area === S.root ? S.lastFocus
          : (typeof D !== 'undefined' && area === D.el) ? D.lastFocus
          : (typeof ST !== 'undefined' && area === ST.el) ? ST.lastFocus : (area === SR.el ? SR.lastFocus : null);
+  }
+
+  /* ---- music and a remote ----
+     the Now Playing page is a page like ours: arrows move between its
+     buttons and queue rows, starting on play/pause. The music bar at the
+     bottom is reached with Down from the bottom of any page and left with
+     Up. On the progress and volume sliders left/right move the slider. */
+  var MB = { npLast: null, back: null };
+  function npPage() {
+    if (!CONFIG.nowMusic || !/^#\/(queue|nowplaying)/.test(location.hash)) return null;
+    var p = document.getElementById('nowPlayingPage');
+    return p && !p.classList.contains('hide') ? p : null;
+  }
+  function musicBar() {
+    if (!CONFIG.nowMusic) return null;
+    var b = document.querySelector('.nowPlayingBar');
+    return b && !b.classList.contains('hide') && !b.classList.contains('nowPlayingBar-hidden') && b.getClientRects().length ? b : null;
+  }
+  function barFirst() {
+    var b = musicBar();
+    if (!b) return null;
+    var c = [].slice.call(b.querySelectorAll('.playPauseButton')).filter(usable)[0];
+    if (c) MB.back = document.activeElement;
+    return c || null;
+  }
+  function musicKey(e, dir, area, cur) {
+    if (!cur || !cur.closest) return false;
+    var bar = musicBar(), np = npPage();
+    var inBar = bar && bar.contains(cur), inNp = np && np.contains(cur);
+    if (!inBar && !inNp) return false;
+    var stop = function (c) { e.preventDefault(); e.stopPropagation(); if (c) focusEl(c); return true; };
+    /* sliders: left/right move them */
+    if (cur.tagName === 'INPUT' && cur.type === 'range' && (dir === 'left' || dir === 'right')) return true;
+    if (inBar) {
+      if (dir === 'up') {
+        var back = MB.back && MB.back.isConnected && usable(MB.back) && !bar.contains(MB.back) ? MB.back
+                 : (area && (lastIn(area) && lastIn(area).isConnected && usable(lastIn(area)) ? lastIn(area) : firstFocus(area)));
+        return stop(back);
+      }
+      if (dir === 'down') return stop(null);
+      return stop(spatialMove([bar], cur, dir));
+    }
+    /* a queue row: right to its buttons, left from them back to the row */
+    var row = cur.closest('.playlist .listItem');
+    if (row) {
+      if (dir === 'right' && cur === row) return stop([].slice.call(row.querySelectorAll(FOCUSABLE)).filter(usable)[0]);
+      if (dir === 'left' && cur !== row) {
+        var to = spatialMove([row], cur, 'left');
+        return stop(to && to !== row ? to : row);
+      }
+      if ((dir === 'up' || dir === 'down') && cur !== row) {
+        /* buttons in a row: up/down go row to row */
+        var rows = [].slice.call(np.querySelectorAll('.playlist .listItem')), i = rows.indexOf(row);
+        var next = rows[i + (dir === 'down' ? 1 : -1)];
+        if (next) return stop(next);
+      }
+    }
+    return false;
+  }
+  function musicFocusCheck(np) {
+    /* queue rows can be selected with a remote, and OK plays that song */
+    [].forEach.call(np.querySelectorAll('.playlist .listItem:not([tabindex])'), function (li) { li.setAttribute('tabindex', '0'); });
+    /* arriving with a remote: start on play/pause */
+    if (np !== MB.shown) {
+      MB.shown = np;
+      MB.npLast = null;
+      if (REMOTE.used || isTv()) setTimeout(function () {
+        var a = document.activeElement;
+        if (!a || a === document.body || !np.contains(a)) { var c = np.querySelector('.btnPlayPause'); if (c && usable(c)) focusEl(c); }
+      }, 120);
+    }
   }
 
   /* the NOW page on screen right now, if any */
   function activeArea() {
     var h = document.documentElement.classList;
+    var np = npPage();
+    if (np) return np;
     if (h.contains('nl-on') && typeof L !== 'undefined') return L.el;
     if (h.contains('ns-on')) return SR.el;
     if (typeof D !== 'undefined' && h.contains('nd-on')) return D.el;
@@ -3610,7 +3683,8 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
 
   function firstFocus(area) {
     if (!area) return null;
-    var pick = area === SR.el ? '.ns-key, .ns-input'
+    var pick = area === npPage() ? '.btnPlayPause'
+             : area === SR.el ? '.ns-key, .ns-input'
              : area === B.el ? '.nb-card'
              : (typeof D !== 'undefined' && area === D.el) ? '.nd-btn'
              : (typeof ST !== 'undefined' && area === ST.el) ? '.nst-item'
@@ -3640,6 +3714,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
     REMOTE.used = true;
     var cur = document.activeElement;
     if (cur && cur.closest && cur.closest('[role=listbox],[role=menu],.MuiPopover-root,.MuiModal-root,.dialogContainer')) return;
+    if (musicKey(e, dir, area, cur)) return;
     /* settings with a form on the right: the form counts as part of the page */
     var form = (typeof ST !== 'undefined' && area === ST.el && document.documentElement.classList.contains('nst-side'))
       ? document.querySelector('.skinBody .page:not(.hide)') : null;
@@ -3669,6 +3744,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
       best = spatialMove([area], cur, dir);
       if (!best && dir === 'up' && NAV.el) best = NAV.el.querySelector('.is-on') || NAV.el.querySelector(FOCUSABLE);
     }
+    if (!best && dir === 'down' && !onNav) best = barFirst();      // bottom of the page: into the music bar
     if (!best) { if (onNav || dir === 'up' || dir === 'down') { e.preventDefault(); e.stopPropagation(); } return; }
     e.preventDefault();
     e.stopPropagation();                            // don't let Jellyfin move focus as well
@@ -3710,6 +3786,8 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
   /* remember the last thing selected on each page, to return to it after Back */
   function rememberFocus(e) {
     var t = e.target;
+    var np = npPage();
+    if (np && np.contains(t)) MB.npLast = t;
     if (S.root && S.root.contains(t)) S.lastFocus = t;
     if (B.el && B.el.contains(t)) B.lastFocus = t;
     if (SR.el && SR.el.contains(t)) SR.lastFocus = t;
@@ -4415,6 +4493,17 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 @media (min-width:801px){.nowPlayingBar .nowPlayingBarRight .playPauseButton{display:none !important;}}
 .nowPlayingBar .mediaButton.repeatButton-active,.nowPlayingBar .mediaButton.shuffleQueue-active,.nowPlayingBar .btnShuffleQueue.active,
 .nowPlayingBar .toggleRepeatButton.repeatActive{color:#22c3be !important;}
+/* selected with a remote or keyboard: a teal ring */
+.nowPlayingBar .mediaButton:focus-visible,.nowPlayingBar .paper-icon-button-light:focus-visible,
+#nowPlayingPage .paper-icon-button-light:focus-visible,#nowPlayingPage .listItemButton:focus-visible,#nowPlayingPage button:focus-visible{
+  outline:none !important;box-shadow:0 0 0 3px #22c3be !important;}
+.nowPlayingBar .playPauseButton:focus-visible,#nowPlayingPage .btnPlayPause:focus-visible{box-shadow:0 0 0 3px #0b1315,0 0 0 6px #fff !important;}
+.nowPlayingBar .mdl-slider:focus-visible,#nowPlayingPage .mdl-slider:focus-visible{outline:none !important;}
+.nowPlayingBar .sliderContainer:focus-within .mdl-slider-background-flex,#nowPlayingPage .sliderContainer:focus-within .mdl-slider-background-flex{box-shadow:0 0 0 2px #22c3be;border-radius:2px;}
+.nowPlayingBar .sliderContainer:focus-within .mdl-slider::-webkit-slider-thumb,#nowPlayingPage .sliderContainer:focus-within .mdl-slider::-webkit-slider-thumb{opacity:1 !important;transform:scale(1.3);}
+.nowPlayingBar a:focus-visible,#nowPlayingPage a:focus-visible{outline:2px solid #22c3be !important;outline-offset:2px;}
+#nowPlayingPage .playlist .listItem:focus-visible{outline:none !important;background:rgba(255,255,255,.1) !important;box-shadow:inset 3px 0 0 #22c3be !important;}
+#nowPlayingPage .playlist .listItem:focus{outline:none;}
 /* while music plays, library pages stop above the bar so nothing sits under it */
 html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76px;}
 /* Now Playing page */
@@ -4485,7 +4574,8 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
     var page = document.getElementById('nowPlayingPage');
     var on = page && !page.classList.contains('hide') && /^#\/(queue|nowplaying)/.test(location.hash);
     var bg = document.querySelector('.jn-np-bg');
-    if (!on) { if (bg) bg.remove(); return; }
+    if (!on) { MB.shown = null; if (bg) bg.remove(); return; }
+    musicFocusCheck(page);
     if (!bg) { bg = el('div', 'jn-np-bg'); document.body.appendChild(bg); }
     var im = page.querySelector('.nowPlayingPageImage');
     var src = im && im.getAttribute('src');
