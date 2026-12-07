@@ -6,6 +6,7 @@
   "heroMaxRating": "GB-15",
   "heroMinWidth": 1800,
   "trendingMinRating": 7,
+  "trendingMaxRating": "GB-15",
   "rowSize": 16,
   "showEmptyRows": true,
   "showClock": false,

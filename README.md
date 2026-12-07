@@ -241,6 +241,7 @@ beside it always has the full, current list.
 | `heroMaxRating`       | `"GB-15"`       | Banner titles rated no higher than this (UK 15, US PG-13, TV-14), and rated at all (`""` for any) |
 | `heroMinWidth`        | `1800`          | Banner pictures at least this many pixels wide, so they're sharp (`0` for any) |
 | `trendingMinRating`   | `7`             | "New and Trending": the newest films and shows rated at least this, newest first (`0` for plain newest) |
+| `trendingMaxRating`   | `"GB-15"`       | "New and Trending": age rating no higher than this, and rated at all (`""` for any) |
 | `rowSize`             | `16`            | Tiles per row                                 |
 | `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
 | `showClock`           | `false`         | Clock at the right of the top bar             |

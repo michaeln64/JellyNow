@@ -26,7 +26,8 @@
     heroTypes: 'Movie,Series',
     heroMaxRating: 'GB-15',    // banner: age rating no higher than this ('' for any)
     heroMinWidth: 1800,
-    trendingMinRating: 7,      // "New and Trending": newest films and shows rated at least this (0 for any)        // banner: pictures at least this wide, so they're sharp (0 for any)
+    trendingMinRating: 7,
+    trendingMaxRating: 'GB-15',// "New and Trending": age rating no higher than this ('' for any)      // "New and Trending": newest films and shows rated at least this (0 for any)        // banner: pictures at least this wide, so they're sharp (0 for any)
     rowSize: 16,               // tiles per row
     showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
     showClock: false,          // clock at the right of the top bar
@@ -644,18 +645,24 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
      with the kinds of thing you've been watching lifted to the front. Topped up with the
      newest of the rest if there aren't enough. */
   function trendingQuery(userId, common) {
-    var plain = get('Users/' + userId + '/Items/Latest', Object.assign({
-      IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true, IsPlayed: false
-    }, common));
-    if (!CONFIG.trendingMinRating) return plain;
     var pool = CONFIG.rowSize * 3;
-    var q = function (type, sort) {
-      return get('Users/' + userId + '/Items', Object.assign({
-        IncludeItemTypes: type, Recursive: true, SortBy: sort, SortOrder: 'Descending', Limit: pool,
-        MinCommunityRating: CONFIG.trendingMinRating, IsPlayed: false      // nothing you've already watched
-      }, common, { Fields: FIELDS + ',DateCreated,DateLastContentAdded' })).then(function (x) { return (x && x.Items) || []; });
+    var q = function (type, sort, rated) {
+      var p = { IncludeItemTypes: type, Recursive: true, SortBy: sort, SortOrder: 'Descending', Limit: rated ? pool : CONFIG.rowSize,
+                IsPlayed: false };                                    // nothing you've already watched
+      if (rated) p.MinCommunityRating = CONFIG.trendingMinRating;
+      if (CONFIG.trendingMaxRating) { p.MaxOfficialRating = CONFIG.trendingMaxRating; p.HasOfficialRating = true; }
+      return get('Users/' + userId + '/Items', Object.assign(p, common, { Fields: FIELDS + ',DateCreated,DateLastContentAdded' }))
+        .then(function (x) {
+          return ((x && x.Items) || []).filter(function (i) { return !CONFIG.trendingMaxRating || !HERO_UNSURE.test(i.OfficialRating || ''); });
+        });
     };
     var when = function (i) { return Date.parse(i.Type === 'Series' ? (i.DateLastContentAdded || i.DateCreated) : i.DateCreated) || 0; };
+    var newest = function (rated) {
+      return Promise.all([q('Movie', 'DateCreated,SortName', rated), q('Series', 'DateLastContentAdded,DateCreated', rated)])
+        .then(function (r) { return r[0].concat(r[1]).sort(function (a, b) { return when(b) - when(a); }); });
+    };
+    var plain = newest(false).then(function (l) { return l.slice(0, CONFIG.rowSize); });
+    if (!CONFIG.trendingMinRating) return plain;
     /* what you've been watching lately: one vote per film or show, recent ones
        counting more, spread over their genres */
     var taste = get('Users/' + userId + '/Items', {
@@ -673,9 +680,9 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       });
       return w;
     }).catch(function () { return {}; });
-    return Promise.all([q('Movie', 'DateCreated,SortName'), q('Series', 'DateLastContentAdded,DateCreated'), plain.catch(function () { return []; }), taste])
+    return Promise.all([newest(true), Promise.resolve(), plain.catch(function () { return []; }), taste])
       .then(function (r) {
-        var good = r[0].concat(r[1]).sort(function (a, b) { return when(b) - when(a); });
+        var good = r[0];
         /* newest first, nudged towards the kinds of thing you watch: a title
            just as new as another but in your genres goes first */
         var w = r[3], top = Object.keys(w).map(function (g) { return w[g]; }).sort(function (a, b) { return b - a; });
