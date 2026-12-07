@@ -4464,7 +4464,8 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   #nowPlayingPage .nowPlayingPageImageContainer{width:min(320px,78vw) !important;}
   .nowPlayingBar .nowPlayingBarCenter{display:none !important;}
   /* sit on top of our bottom tab bar, not over it */
-  html.nn-on .nowPlayingBar{bottom:calc(56px + env(safe-area-inset-bottom,0px)) !important;height:64px !important;}
+  html.nn-on .appfooter{bottom:calc(56px + env(safe-area-inset-bottom,0px)) !important;}
+  html.nn-on .nowPlayingBar{height:64px !important;}
   html.nn-on .nowPlayingBar .nowPlayingImage{width:44px !important;height:44px !important;}
   html.nn-on .nowPlayingBar .playPauseButton{width:40px !important;height:40px !important;}
   .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu):not(.playPauseButton){display:none !important;}
