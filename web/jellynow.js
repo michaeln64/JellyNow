@@ -4467,6 +4467,7 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
 #nowPlayingPage .jn-np-cast svg{width:24px;height:24px;fill:currentColor;}
 @media (max-width:800px){
   #nowPlayingPage .nowPlayingSecondaryButtons:has(.jn-np-cast) .volumecontrol{display:none !important;}
+  html.nn-on #nowPlayingPage{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px)) !important;}   /* clear of the tab bar */
   #nowPlayingPage .remoteControlContent{padding-top:calc(env(safe-area-inset-top,0px) + 70px) !important;}
   #nowPlayingPage .nowPlayingInfoContainer{flex-direction:column;gap:1.4em;}
   #nowPlayingPage .nowPlayingPageImageContainer{width:min(320px,78vw) !important;}
