@@ -258,6 +258,7 @@ beside it always has the full, current list.
 | `offlinePage`         | `true`          | With no internet, or the server off, show JellyNow's offline page instead of the browser's error |
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showMusicRow`        | `false`         | Music row on the home screen (Music stays in the top menu) |
+| `desktopMusic`        | `false`         | Music in the top menu on computers and tablets. Phones always have it |
 | `showBingeRow`        | `true`          | "Binge Worthy" row under Networks: your top-rated shows with episodes left to watch |
 | `bingeMinRating`      | `7.5`           | Lowest rating (out of 10) a show needs for Binge Worthy |
 | `nowPlayer`           | `true`          | The video player laid out like NOW's: title band on top, skip back / play / skip on in the middle, a thin teal bar with "time / length" at the bottom |

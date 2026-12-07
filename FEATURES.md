@@ -156,6 +156,9 @@ Laid out like the NOW player:
 
 ## Music player
 
+- **Phones only for now:** Music is in the phone tab row, but not in the top
+  menu on computers and tablets while it's being polished (turn it on with
+  `desktopMusic`).
 - **Music bar** (shows at the bottom while music plays): solid Night, a thin
   teal progress line along its top edge, rounded album art, and one light teal
   play/pause between previous and next. On phones it sits just above the tab

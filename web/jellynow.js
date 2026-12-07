@@ -44,6 +44,7 @@
     offlinePage: true,         // with no internet (or the server off), show JellyNow's offline page, not the browser's error
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
+    desktopMusic: false,       // Music in the top menu on computers and tablets (phones always have it)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
     nowMusic: true,            // the music player (the bar along the bottom and the Now Playing page) in the JellyNow look
@@ -3878,6 +3879,7 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
   background:var(--now-focus,#19a7a3);box-shadow:0 0 0 2px rgba(11,19,21,.9);}
 #now-nav .nn-links a:focus-visible,#now-nav .nn-links button:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
 #now-nav .nn-mtop,#now-nav .nn-tabs,#now-nav .nn-bottom{display:none;}
+${CONFIG.desktopMusic ? '' : '@media (min-width:801px){#now-nav .nn-links .nn-music{display:none;}}   /* Music: phones only for now */'}
 /* phones, like the NOW app: wordmark in the middle and the cog on the right,
    a row of tabs (Home and your libraries) under it on Home and the library
    pages, and Home / Search / Next Up along the bottom. Jellyfin's own top
@@ -4157,7 +4159,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     (NAV.views || []).filter(function (v) { return v.CollectionType in ORDER; })
       .sort(function (a, b) { return ORDER[a.CollectionType] - ORDER[b.CollectionType]; })
       .forEach(function (v) {
-        var a = navLink(libraryHash(NAV.views, v.CollectionType), v.Name);
+        var a = navLink(libraryHash(NAV.views, v.CollectionType), v.Name, v.CollectionType === 'music' ? 'nn-music' : null);
         a.setAttribute('data-k', v.Id);
         links.appendChild(a);
       });

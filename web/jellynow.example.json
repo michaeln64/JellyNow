@@ -23,6 +23,7 @@
   "offlinePage": true,
   "searchKeyboard": true,
   "showMusicRow": false,
+  "desktopMusic": false,
   "showBingeRow": true,
   "bingeMinRating": 7.5,
   "nowPlayer": true,
