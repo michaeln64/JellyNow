@@ -4510,11 +4510,14 @@ html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
 /* Subtitle Offset and Playback Info: panels like the subtitles and audio one */
 html.jn-player .subtitleSyncContainer{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 108px) !important;
   left:50% !important;right:auto !important;bottom:auto !important;transform:translateX(-50%);width:min(560px,92vw) !important;
-  margin:0 !important;padding:3.4em 1.6em 1.5em !important;box-sizing:border-box;background:#13242a !important;border-radius:4px !important;
+  height:auto !important;min-width:0 !important;
+  margin:0 !important;padding:3.6em 1.6em 1.5em !important;box-sizing:border-box;background:#13242a !important;border-radius:4px !important;
   box-shadow:0 14px 40px rgba(0,0,0,.55) !important;z-index:1003;}
 html.jn-player .subtitleSyncContainer::before{content:"Subtitle offset";position:absolute;top:1.15em;left:1.6em;font-size:1rem;font-weight:500;color:#fff;}
-html.jn-player .subtitleSyncTextField{top:1em !important;left:auto !important;right:4.2em !important;transform:none !important;
+html.jn-player .subtitleSyncTextField{top:1.15em !important;left:auto !important;right:4.2em !important;transform:none !important;
+  width:auto !important;margin:0 !important;text-align:right !important;
   font-size:1rem !important;font-weight:700 !important;color:#22c3be !important;font-variant-numeric:tabular-nums;}
+html.jn-player .subtitleSyncSliderContainer{top:0 !important;width:100% !important;margin:0 !important;}
 html.jn-player .subtitleSyncContainer .mdl-slider-background-lower{background:#19a7a3 !important;}
 html.jn-player .subtitleSyncContainer .mdl-slider-background-flex{background:rgba(255,255,255,.25) !important;}
 html.jn-player .subtitleSyncContainer .mdl-slider::-webkit-slider-thumb{background:#fff !important;}
