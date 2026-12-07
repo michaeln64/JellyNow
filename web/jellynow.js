@@ -4415,6 +4415,8 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 @media (min-width:801px){.nowPlayingBar .nowPlayingBarRight .playPauseButton{display:none !important;}}
 .nowPlayingBar .mediaButton.repeatButton-active,.nowPlayingBar .mediaButton.shuffleQueue-active,.nowPlayingBar .btnShuffleQueue.active,
 .nowPlayingBar .toggleRepeatButton.repeatActive{color:#22c3be !important;}
+/* while music plays, library pages stop above the bar so nothing sits under it */
+html:has(.nowPlayingBar:not(.hide)) #${BID}{bottom:76px;}
 /* Now Playing page */
 #nowPlayingPage{background:transparent !important;z-index:1;}
 .jn-np-bg{position:fixed;inset:-60px;z-index:0;background:#0b1315 center/cover no-repeat;filter:blur(48px) saturate(1.1);opacity:.55;pointer-events:none;}
@@ -4466,6 +4468,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   /* sit on top of our bottom tab bar, not over it */
   html.nn-on .appfooter{bottom:calc(56px + env(safe-area-inset-bottom,0px)) !important;}
   html.nn-on .nowPlayingBar{height:64px !important;}
+  html.nn-on:has(.nowPlayingBar:not(.hide)) #${BID}{bottom:64px;}
   html.nn-on .nowPlayingBar .nowPlayingImage{width:44px !important;height:44px !important;}
   html.nn-on .nowPlayingBar .playPauseButton{width:40px !important;height:40px !important;}
   .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu):not(.playPauseButton){display:none !important;}
