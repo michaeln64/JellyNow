@@ -4413,9 +4413,18 @@ html body .skinHeader.osdHeader button,html body .skinHeader.osdHeader a{pointer
 @keyframes jn-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){ .jn-player-wait i{animation-duration:2.5s;} }
 /* title block, top left */
-.jn-osd-info{position:fixed;top:env(safe-area-inset-top,0px);left:var(--jn-info-left,calc(3.3% + 48px));height:96px;z-index:1002;
-  display:flex;flex-direction:column;justify-content:center;gap:.3em;pointer-events:none;opacity:0;transition:opacity .25s ease;
-  max-width:calc(100% - var(--jn-info-left,60px) - var(--jn-osd-right-w,420px) - 4%);}
+.jn-osd-info{position:fixed;top:env(safe-area-inset-top,0px);left:calc(3.3% - 12px);height:96px;z-index:1002;
+  display:flex;align-items:center;gap:.7em;pointer-events:none;opacity:0;transition:opacity .25s ease;
+  max-width:calc(100% - var(--jn-osd-right-w,420px) - 4%);}
+.jn-osd-info .jn-txt{display:flex;flex-direction:column;justify-content:center;gap:.3em;min-width:0;}
+/* our own back arrow (Jellyfin doesn't always draw its top bar) */
+.jn-osd-back{pointer-events:auto;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .15s;}
+.jn-osd-back svg{width:26px;height:26px;fill:currentColor;}
+.jn-osd-back:hover{background:#19a7a3;}
+.jn-osd-back:focus-visible{outline:2px solid #22c3be;outline-offset:2px;}
+.jn-osd-info:not(.is-shown) .jn-osd-back{pointer-events:none;}
+.videoOsd-appBar > .MuiIconButton-root{visibility:hidden !important;}     /* Jellyfin's back arrow: ours is in its place */
 .jn-osd-info.is-shown{opacity:1;}
 .jn-osd-info .jn-w{font-weight:800;font-size:1.6rem;letter-spacing:-.02em;line-height:1;color:#fff;}
 .jn-osd-info .jn-t{display:flex;align-items:center;gap:.55em;font-size:1.05rem;color:rgba(255,255,255,.9);white-space:nowrap;min-width:0;}
@@ -4572,12 +4581,9 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
   /* where things sit: the title block just right of the back arrow, the
      buttons just left of Jellyfin's own Cast and SyncPlay icons */
   function playerPlace() {
-    var bar = document.querySelector('.videoOsd-appBar');
-    if (!bar) return;
+    var bar = document.querySelector('.videoOsd-appBar');      // (not always there)
     var root = document.documentElement;
-    var back = bar.querySelector(':scope > .MuiIconButton-root');
-    var right = bar.querySelector(':scope > .MuiBox-root');
-    if (back && back.getClientRects().length) root.style.setProperty('--jn-info-left', Math.round(back.getBoundingClientRect().right + 10) + 'px');
+    var right = bar && bar.querySelector(':scope > .MuiBox-root');
     /* (the box stretches across the bar, so go by the icons inside it) */
     var lefts = right ? [].slice.call(right.querySelectorAll('button')).filter(function (b) { return b.getClientRects().length; })
       .map(function (b) { return b.getBoundingClientRect().left; }) : [];
@@ -4616,7 +4622,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
         var subs = (it.MediaStreams || []).some(function (m) { return m.Type === 'Subtitle'; });
         if (subs) t.appendChild(el('b', 'jn-b', 'CC'));
         var old = PL.info.querySelector('.jn-t');
-        if (old) old.replaceWith(t); else PL.info.appendChild(t);
+        if (old) old.replaceWith(t); else (PL.info.querySelector('.jn-txt') || PL.info).appendChild(t);
       });
     }).catch(function () {});
   }
@@ -4857,7 +4863,19 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     if (!PL.info || !page.contains(PL.info)) {
       if (PL.info) PL.info.remove();
       PL.info = el('div', 'jn-osd-info');
-      PL.info.appendChild(el('div', 'jn-w', NAV.name || 'JellyNow'));
+      var back = el('button', 'jn-osd-back');
+      back.type = 'button';
+      back.title = 'Back';
+      back.setAttribute('aria-label', 'Back');
+      back.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>';
+      ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick'].forEach(function (ev) {
+        back.addEventListener(ev, function (e) { e.stopPropagation(); });
+      });
+      back.addEventListener('click', function (e) { e.stopPropagation(); history.back(); });
+      PL.info.appendChild(back);
+      var txt = el('div', 'jn-txt');
+      txt.appendChild(el('div', 'jn-w', NAV.name || 'JellyNow'));
+      PL.info.appendChild(txt);
       page.appendChild(PL.info);
       PL.itemId = null;
     }
