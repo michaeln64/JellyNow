@@ -4439,6 +4439,7 @@ html:not(.jn-airplay) .videoOsdBottom .buttons .btnAirPlay{display:none !importa
 /* the buttons: top right, in the band */
 .videoOsdBottom .buttons{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 24px);right:var(--jn-osd-right,3.3%);
   height:48px;z-index:1002;display:flex !important;align-items:center;gap:.25em;margin:0 !important;padding:0 !important;}
+.videoOsdBottom .btnPreviousTrack,.videoOsdBottom .btnNextTrack,
 .videoOsdBottom .osdTimeText,.videoOsdBottom .btnUserRating,
 .videoOsdBottom .btnRecord,.videoOsdBottom .btnPreviousChapter,.videoOsdBottom .btnNextChapter{display:none !important;}
 .videoOsdBottom .volumeButtons{order:-1;display:flex !important;flex-direction:row-reverse;align-items:center;gap:.5em;margin-right:.6em;}
@@ -4485,11 +4486,11 @@ html.jn-skip-f5 .videoOsdBottom .btnFastForward .material-icons::before{content:
 /* the menus that open from the buttons (settings and its Quality, Playback
    Speed... lists): a drop-down under the settings button, like the
    subtitles and audio panel, not wherever Jellyfin puts them */
-html.jn-player .dialogContainer .actionSheet{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 84px) !important;
+html.jn-player.jn-from-settings .dialogContainer .actionSheet{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 84px) !important;
   left:auto !important;right:var(--jn-sheet-right,3.3%) !important;bottom:auto !important;margin:0 !important;
   min-width:280px;max-width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 200px) !important;
   background:#13242a !important;border-radius:4px !important;box-shadow:0 14px 40px rgba(0,0,0,.55) !important;padding:.5em 0 !important;}
-html.jn-player .dialogBackdrop{background:transparent !important;}
+html.jn-player.jn-from-settings .dialogBackdrop{background:transparent !important;}
 html.jn-player .actionSheet .actionSheetMenuItem{padding:.75em 1.4em !important;min-height:0 !important;}
 html.jn-player .actionSheet .listItemBodyText{font-size:.98rem !important;}
 html.jn-player .actionSheet .listItemAside{color:rgba(255,255,255,.6) !important;}
@@ -4856,6 +4857,23 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
 
   /* AirPlay in the player: Safari's own picker for the video, straight away
      (Jellyfin's button only offers it once it's sure the player can) */
+  /* menus opened from the settings button drop down from it; anything
+     else Jellyfin asks (resume?, an error) stays in the middle */
+  function playerSettingsFlag(osd) {
+    var cog = osd.querySelector('.buttons .btnVideoOsdSettings');
+    if (cog && !cog.dataset.jn) {
+      cog.dataset.jn = '1';
+      cog.addEventListener('click', function () {
+        PL.settingsAt = Date.now();
+        document.documentElement.classList.add('jn-from-settings');
+      }, true);
+    }
+    /* (Jellyfin builds the menu a moment after the press, so give it time) */
+    if (!document.querySelector('.dialogContainer .actionSheet') && Date.now() - (PL.settingsAt || 0) > 2000) {
+      document.documentElement.classList.remove('jn-from-settings');
+    }
+  }
+
   function playerAirPlay(osd) {
     var b = CAN_AIRPLAY && osd.querySelector('.buttons .btnAirPlay');
     if (!b || b.dataset.jn) return;
@@ -4910,6 +4928,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     root.classList.toggle('jn-cast-off', !CAN_CAST);
     root.classList.toggle('jn-airplay', CAN_AIRPLAY);
     playerAirPlay(osd);
+    playerSettingsFlag(osd);
     playerSkips();
     if (!PL.band || !page.contains(PL.band)) {
       if (PL.band) PL.band.remove();
