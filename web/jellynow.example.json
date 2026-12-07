@@ -3,7 +3,7 @@
   "heroItems": 8,
   "heroIntervalMs": 9000,
   "heroTypes": "Movie,Series",
-  "heroMaxRating": "PG",
+  "heroMaxRating": "GB-15",
   "heroMinWidth": 1800,
   "rowSize": 16,
   "showEmptyRows": true,

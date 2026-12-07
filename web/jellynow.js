@@ -24,7 +24,7 @@
     heroItems: 8,              // titles rotating in the banner
     heroIntervalMs: 9000,      // time on each banner title
     heroTypes: 'Movie,Series',
-    heroMaxRating: 'PG',       // banner: age rating no higher than this ('' for any)
+    heroMaxRating: 'GB-15',    // banner: age rating no higher than this ('' for any)
     heroMinWidth: 1800,        // banner: pictures at least this wide, so they're sharp (0 for any)
     rowSize: 16,               // tiles per row
     showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
@@ -47,7 +47,7 @@
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     desktopMusic: false,
-    navNetworks: true,         // Networks in the top menu (and the phone tab row), after Shows       // Music in the top menu on computers and tablets (phones always have it)
+    navNetworks: true,         // Networks in the top menu after Shows (computers and tablets)       // Music in the top menu on computers and tablets (phones always have it)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
     nowMusic: true,            // the music player (the bar along the bottom and the Now Playing page) in the JellyNow look
@@ -3931,6 +3931,7 @@ html.nn-on .backgroundContainer{background-color:transparent !important;backgrou
   background:var(--now-focus,#19a7a3);box-shadow:0 0 0 2px rgba(11,19,21,.9);}
 #now-nav .nn-links a:focus-visible,#now-nav .nn-links button:focus-visible{outline:2px solid var(--now-focus,#19a7a3);outline-offset:4px;}
 #now-nav .nn-mtop,#now-nav .nn-tabs,#now-nav .nn-bottom{display:none;}
+#now-nav .nn-tabs .nn-net{display:none !important;}   /* Networks: big screens only */
 ${CONFIG.desktopMusic ? '' : '@media (min-width:801px){#now-nav .nn-links .nn-music{display:none;}}   /* Music: phones only for now */'}
 /* phones, like the NOW app: wordmark in the middle and the cog on the right,
    a row of tabs (Home and your libraries) under it on Home and the library
@@ -4084,7 +4085,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     });
     /* phones: the tab row shows on Home and the library pages; the bottom
        bar's Home stays lit there, as in the NOW app */
-    var lib = /^#\/(home)?(\?|$)/.test(h) || (/^#\/(movies|tv|music)(\?|$)/.test(h) && (!q.get('jnview') || (q.get('jnview') === 'networks' && CONFIG.navNetworks)));
+    var lib = /^#\/(home)?(\?|$)/.test(h) || (/^#\/(movies|tv|music)(\?|$)/.test(h) && !q.get('jnview'));
     document.documentElement.classList.toggle('nn-tabs', lib);
     document.documentElement.classList.toggle('nn-root', lib || h.indexOf('#/search') === 0 || /^#\/list\?type=nextup/.test(h));
     NAV.el.querySelectorAll('[data-b]').forEach(function (a) {
@@ -4216,7 +4217,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
         a.setAttribute('data-k', v.Id);
         links.appendChild(a);
         if (v.CollectionType === 'tvshows' && CONFIG.navNetworks && !links.querySelector('[data-k="networks"]')) {
-          var n = navLink(libraryHash(NAV.views, 'tvshows') + '&jnview=networks', 'Networks');
+          var n = navLink(libraryHash(NAV.views, 'tvshows') + '&jnview=networks', 'Networks', 'nn-net');
           n.setAttribute('data-k', 'networks');
           links.appendChild(n);
         }

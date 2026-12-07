@@ -238,7 +238,7 @@ beside it always has the full, current list.
 | `heroItems`           | `8`             | Titles in the banner                          |
 | `heroIntervalMs`      | `9000`          | Time on each banner title (ms)                |
 | `heroTypes`           | `Movie,Series`  | What the banner features                      |
-| `heroMaxRating`       | `"PG"`          | Banner titles rated no higher than this, and rated at all (`""` for any) |
+| `heroMaxRating`       | `"GB-15"`       | Banner titles rated no higher than this (UK 15, US PG-13, TV-14), and rated at all (`""` for any) |
 | `heroMinWidth`        | `1800`          | Banner pictures at least this many pixels wide, so they're sharp (`0` for any) |
 | `rowSize`             | `16`            | Tiles per row                                 |
 | `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
@@ -261,7 +261,7 @@ beside it always has the full, current list.
 | `searchKeyboard`      | `true`          | On-screen keyboard down the left of the search page |
 | `showMusicRow`        | `false`         | Music row on the home screen (Music stays in the top menu) |
 | `desktopMusic`        | `false`         | Music in the top menu on computers and tablets. Phones always have it |
-| `navNetworks`         | `true`          | Networks in the top menu and the phone tab row, after Shows |
+| `navNetworks`         | `true`          | Networks in the top menu after Shows, on computers and tablets |
 | `showBingeRow`        | `true`          | "Binge Worthy" row under Networks: your top-rated shows with episodes left to watch |
 | `bingeMinRating`      | `7.5`           | Lowest rating (out of 10) a show needs for Binge Worthy |
 | `nowPlayer`           | `true`          | The video player laid out like NOW's: title band on top, skip back / play / skip on in the middle, a thin teal bar with "time / length" at the bottom |
