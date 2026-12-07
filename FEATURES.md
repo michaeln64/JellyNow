@@ -7,6 +7,11 @@ built, for anyone making something similar.
 
 ## Home screen
 
+- **Wide tiles** (the first row, Next Up, Movie Collections): the title in a
+  teal label on the picture, like the banner's studio label, with the year or
+  time left under it. Next Up shows just the show's name and is a little
+  bigger than the other rows. (Phones keep a title strip under the picture.)
+
 - **Rotating banner:** random films and shows with a studio label, the title
   in thin capitals, genre, seasons or running time, year, age rating and a
   short description. It changes every 9 seconds, and selecting it opens the
