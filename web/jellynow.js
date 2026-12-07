@@ -1875,6 +1875,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   margin:1.4em 0 .3em 1em;}
 @media (max-width:800px){
   #${DID} .nd-album{flex-direction:column;align-items:flex-start;}
+  #${DID} .nd-album .nd-cover.is-round{align-self:center;}   /* artist picture in the middle */
 }
 /* "Starting..." while a show's next episode opens */
 .nd-starting{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
