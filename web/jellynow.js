@@ -4526,6 +4526,8 @@ html.jn-player .playerStats-stats{padding:.6em 3.4em 1.2em 1.4em !important;}
 html.jn-player .playerStats-stat{margin-left:0 !important;padding:.18em 0;font-size:.95rem;}
 html.jn-player .playerStats-stat-header{color:#22c3be !important;font-weight:700 !important;margin-top:.9em;}
 html.jn-player .playerStats-stat-label{color:rgba(255,255,255,.6) !important;}
+html.jn-player .playerStats-stat-header,html.jn-player .playerStats-stat-header .playerStats-stat-label,
+html.jn-player .playerStats-stat-header *{color:#22c3be !important;font-weight:700 !important;}
 html.jn-player .subtitleSync-closeButton,html.jn-player .playerStats-closeButton{color:#fff !important;border-radius:50% !important;
   width:40px;height:40px;display:inline-flex !important;align-items:center;justify-content:center;top:.55em !important;right:.6em !important;}
 html.jn-player .subtitleSync-closeButton:hover,html.jn-player .playerStats-closeButton:hover{background:#19a7a3 !important;}
