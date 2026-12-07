@@ -1892,8 +1892,8 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   #${DID}.is-artist.has-bd .nd-album{padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
   #${DID}.is-artist.has-bd .nd-album .nd-cover{display:none;}
   #${DID}.is-artist.has-bd .nd-album .nd-title{font-size:1.9rem;}
-  /* albums: the same, with the artist's picture across the top */
-  #${DID}.is-album.has-bd .nd-artistbd{display:block;width:100%;height:calc(56.25vw + 52px + env(safe-area-inset-top,0px));}
+  /* albums: the same, with the cover across the top */
+  #${DID}.is-album.has-bd .nd-artistbd{display:block;width:100%;height:calc(56.25vw + 52px + env(safe-area-inset-top,0px));background-position:center 40%;}
   #${DID}.is-album.has-bd .nd-bg.is-blur{display:none;}
   #${DID}.is-album.has-bd .nd-album{padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
   #${DID}.is-album.has-bd .nd-album .nd-cover{display:none;}
@@ -2219,26 +2219,19 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
     return h ? h + ':' + ('0' + (m % 60)).slice(-2) + ':' + ss : m + ':' + ss;
   }
 
-  /* phones: the album page laid out like a film's, with the artist's wide
-     picture across the top (when the artist has one) */
-  function albumBackdrop(root, artistId) {
-    var u = img(artistId, 'Backdrop', null, screenWidth());
-    var probe = new Image();
-    probe.onload = function () {
-      var bd = el('div', 'nd-bg is-wide nd-artistbd');
-      bd.style.backgroundImage = 'url("' + u + '")';
-      root.insertBefore(bd, root.firstChild);
-      root.classList.add('has-bd');
-    };
-    probe.src = u;
-  }
-
   function albumBuild(item, root) {
     root.classList.add('is-album');
     var cover = (item.ImageTags || {}).Primary;
     var bg = el('div', 'nd-bg is-blur');
     if (cover) bg.style.backgroundImage = 'url("' + img(item.Id, 'Primary', cover, 300) + '")';
     root.appendChild(bg);
+    /* phones: laid out like a film's page, with the cover across the top */
+    if (cover) {
+      var bd = el('div', 'nd-bg is-wide nd-artistbd');
+      bd.style.backgroundImage = 'url("' + img(item.Id, 'Primary', cover, 1000) + '")';
+      root.insertBefore(bd, root.firstChild);
+      root.classList.add('has-bd');
+    }
 
     var top = el('div', 'nd-album');
     if (cover) {
@@ -2253,7 +2246,6 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
     info.appendChild(el('h1', 'nd-title', item.Name));
     var artist = (item.AlbumArtists || [])[0];
     var artistName = item.AlbumArtist || (artist && artist.Name) || '';
-    if (artist && artist.Id) albumBackdrop(root, artist.Id);
     if (artist && artist.Id) {
       var al = el('a', 'nd-artist', artistName);
       al.href = detailsHash(artist);
