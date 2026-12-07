@@ -4523,6 +4523,19 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     document.head.appendChild(s);
   }
 
+  /* Jellyfin can keep an old copy of the player page around, hidden, beside
+     the one that's showing (both with id videoOsdPage). Always work in the
+     one that's showing. */
+  function osdPage() {
+    var ps = document.querySelectorAll('[id="videoOsdPage"]');
+    for (var i = 0; i < ps.length; i++) if (!ps[i].classList.contains('hide')) return ps[i];
+    return null;
+  }
+  function osdEl(sel) {
+    var p = osdPage();
+    return p ? p.querySelector(sel) : null;
+  }
+
   /* "1:02:03" or "-2:22:31" -> seconds, and back */
   function durSecs(t) {
     var neg = /^\s*-/.test(t || '');
@@ -4537,8 +4550,8 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
   }
 
   function playerTime() {
-    var p = document.querySelector('.videoOsdBottom .osdPositionText');
-    var d = document.querySelector('.videoOsdBottom .osdDurationText');
+    var p = osdEl('.videoOsdBottom .osdPositionText');
+    var d = osdEl('.videoOsdBottom .osdDurationText');
     if (!PL.time || !p) return;
     var pos = durSecs(p.textContent), dur = durSecs(d && d.textContent);
     var total = dur < 0 ? pos - dur : dur;       // Jellyfin shows the time left (-) or the length
@@ -4547,7 +4560,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
   }
 
   function playerShown() {
-    var osd = document.querySelector('.videoOsdBottom');
+    var osd = osdEl('.videoOsdBottom');
     var on = !!(osd && !osd.classList.contains('hide') && !osd.classList.contains('videoOsdBottom-hidden'));
     if (PL.info) PL.info.classList.toggle('is-shown', on);
     if (PL.band) PL.band.classList.toggle('is-shown', on);
@@ -4571,11 +4584,11 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     var rw = lefts.length ? Math.round(window.innerWidth - Math.min.apply(null, lefts) + 8) : 0;
     root.style.setProperty('--jn-osd-right', rw ? rw + 'px' : '3.3%');
     /* the settings drop-down lines up under the settings button */
-    var cog = document.querySelector('.videoOsdBottom .btnVideoOsdSettings');
+    var cog = osdEl('.videoOsdBottom .btnVideoOsdSettings');
     if (cog && cog.getClientRects().length) {
       root.style.setProperty('--jn-sheet-right', Math.max(12, Math.round(window.innerWidth - cog.getBoundingClientRect().right - 40)) + 'px');
     }
-    var btns = document.querySelector('.videoOsdBottom .buttons');
+    var btns = osdEl('.videoOsdBottom .buttons');
     if (btns) root.style.setProperty('--jn-osd-right-w', Math.round(btns.getBoundingClientRect().width + rw) + 'px');
   }
 
@@ -4662,7 +4675,7 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
 
   /* press Jellyfin's own menu for this choice, out of sight */
   function pickTrack(kind, index) {
-    var jb = document.querySelector('.videoOsdBottom ' + (kind === 'audio' ? '.btnAudio' : '.btnSubtitles'));
+    var jb = osdEl('.videoOsdBottom ' + (kind === 'audio' ? '.btnAudio' : '.btnSubtitles'));
     if (!jb) return Promise.resolve(false);
     var h = document.documentElement.classList;
     h.add('jn-picking');
@@ -4761,7 +4774,8 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
   function playerTracks(page, osd) {
     var right = osd.querySelector('.buttons .btnSubtitles');
     if (!right) return;
-    if (!PL.tbtn || !PL.tbtn.isConnected) {
+    if (!PL.tbtn || !osd.contains(PL.tbtn)) {
+      if (PL.tbtn) PL.tbtn.remove();
       var b = el('button', 'jn-btn-tracks autoSize paper-icon-button-light');
       b.type = 'button';
       b.title = 'Subtitles and audio';
@@ -4778,7 +4792,8 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
       right.parentNode.insertBefore(b, right);
       PL.tbtn = b;
     }
-    if (!PL.tracks || !PL.tracks.isConnected) {
+    if (!PL.tracks || !page.contains(PL.tracks)) {
+      if (PL.tracks) PL.tracks.remove();
       PL.tracks = el('div', 'jn-tracks');
       ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend'].forEach(function (ev) {
         PL.tracks.addEventListener(ev, function (e) { e.stopPropagation(); });
@@ -4814,8 +4829,8 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     if (!CONFIG.nowPlayer) { playerWait(false); return; }
     addPlayerStyles();              // ready before any player shows, so Jellyfin's own look never flashes
     playerSkips();
-    var page = document.getElementById('videoOsdPage');
-    var osd = page && document.querySelector('.videoOsdBottom');
+    var page = osdPage();
+    var osd = page && page.querySelector('.videoOsdBottom');
     var root = document.documentElement;
     var vp = document.querySelector('.videoPlayerContainer');
     var loading = !!(vp && !vp.classList.contains('hide') && vp.getClientRects().length) &&
@@ -4834,11 +4849,13 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     }
     root.classList.add('jn-player');
     playerSkips();
-    if (!PL.band || !PL.band.isConnected) {
+    if (!PL.band || !page.contains(PL.band)) {
+      if (PL.band) PL.band.remove();
       PL.band = el('div', 'jn-osd-band');
       page.appendChild(PL.band);
     }
-    if (!PL.info || !PL.info.isConnected) {
+    if (!PL.info || !page.contains(PL.info)) {
+      if (PL.info) PL.info.remove();
       PL.info = el('div', 'jn-osd-info');
       PL.info.appendChild(el('div', 'jn-w', NAV.name || 'JellyNow'));
       page.appendChild(PL.info);
