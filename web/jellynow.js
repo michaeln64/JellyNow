@@ -4399,8 +4399,12 @@ html.jn-player{--jn-top:calc(env(safe-area-inset-top,0px) + 96px);}
 .osdHeader{z-index:3 !important;}
 /* Jellyfin's top bar stretches across the whole top: let presses through
    to the buttons we moved up there, except on its own icons */
-.osdHeader,.osdHeader .videoOsd-appBar,.osdHeader .videoOsd-appBar > *{pointer-events:none !important;}
-.osdHeader button,.osdHeader a{pointer-events:auto !important;}
+/* (Jellyfin's own rule for that bar, .css-4r8yee{pointer-events:unset !important},
+   comes later and outranks a plain .osdHeader, so these are more specific) */
+html body .skinHeader.osdHeader,html body .skinHeader.osdHeader .videoOsd-appBar,
+html body .skinHeader.osdHeader .videoOsd-appBar > *{pointer-events:none !important;}
+html body .skinHeader.osdHeader .videoOsd-appBar button,html body .skinHeader.osdHeader .videoOsd-appBar a,
+html body .skinHeader.osdHeader button,html body .skinHeader.osdHeader a{pointer-events:auto !important;}
 /* while a video is getting ready: Night and a teal spinner, not Jellyfin's
    own top bar and blue spinner */
 .jn-player-wait{position:fixed;inset:0;z-index:99990;background:#0b1315;display:flex;align-items:center;justify-content:center;}
