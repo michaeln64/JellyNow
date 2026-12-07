@@ -3639,6 +3639,10 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
       var info = bar.querySelector('.nowPlayingBarInfoContainer[tabindex]');
       if (!to && dir === 'left' && info && info !== cur && usable(info) &&
           info.getBoundingClientRect().left < cur.getBoundingClientRect().left) to = info;
+      if (cur === info && dir === 'right') {
+        to = [].slice.call(bar.querySelectorAll('button')).filter(usable)
+          .sort(function (x, y) { return x.getBoundingClientRect().left - y.getBoundingClientRect().left; })[0] || to;
+      }
       return stop(to);
     }
     /* a queue row: right to its buttons, left from them back to the row */
