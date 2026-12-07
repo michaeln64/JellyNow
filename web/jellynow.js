@@ -4509,6 +4509,8 @@ html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
   .videoOsdBottom .buttons{top:calc(env(safe-area-inset-top,0px) + 14px);}
   .videoOsdBottom .volumeButtons,.videoOsdBottom .btnPip{display:none !important;}
   .videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:64px;height:64px;}
+  /* (Jellyfin hides skip back and on below 800px wide; ours fit, so keep them) */
+  .videoOsdBottom .buttons > div:first-child .btnRewind,.videoOsdBottom .buttons > div:first-child .btnFastForward{display:inline-flex !important;}
   .videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:2.4rem !important;}
   .videoOsdBottom .buttons .btnPause{width:88px !important;height:88px !important;}
   .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:3.4rem !important;}
