@@ -912,9 +912,9 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   ];
   /* music: albums or artists A–Z (an artist's albums together, oldest first) */
   var MUSIC_SORTS = [
-    { name: 'Recently Added', by: 'DateCreated,SortName', order: 'Descending' },
+    { name: 'Artists A–Z', by: 'SortName', order: 'Ascending', byArtist: true },
     { name: 'Albums A–Z', by: 'SortName', order: 'Ascending' },
-    { name: 'Artists A–Z', by: 'SortName', order: 'Ascending', byArtist: true }
+    { name: 'Recently Added', by: 'DateCreated,SortName', order: 'Descending' }
   ];
   /* artist order done here: Jellyfin's own artist sort is unreliable, and
      "The Kooks" / "Kooks, The" should sit together under K */
@@ -966,7 +966,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-count{margin-left:auto;color:rgba(255,255,255,.6);font-size:.9rem;white-space:nowrap;}
 #${BID} .nb-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
   align-content:start;padding:4px 1em 3em 4px;margin-left:-4px;scrollbar-width:thin;scrollbar-color:#333 transparent;}
-#${BID} .nb-grid.is-sq{grid-template-columns:repeat(4,minmax(0,1fr));}
+#${BID} .nb-grid.is-sq{grid-template-columns:repeat(3,minmax(0,1fr));}
 /* Next Up and Networks: wide pictures, two across, with the name on them */
 #${BID} .nb-grid.is-wide{grid-template-columns:repeat(2,minmax(0,1fr));}
 #${BID} .nb-grid.is-wide .nb-card{padding-top:64%;}     /* a little taller than 16:9 */
