@@ -4448,11 +4448,14 @@ html body .skinHeader.osdHeader button,html body .skinHeader.osdHeader a{pointer
 /* the middle: skip back, play/pause, skip forward */
 .videoOsdBottom .buttons > div:first-child{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
   display:flex !important;align-items:center;gap:clamp(2.5em,9vw,8em);}
-.videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:88px;height:88px;background:rgba(0,0,0,.28);}
+.videoOsdBottom .buttons > div:first-child .paper-icon-button-light{width:88px;height:88px;background:#13242a !important;}  /* Dark Teal, solid */
 .videoOsdBottom .buttons > div:first-child .xlargePaperIconButton{font-size:3.2rem !important;}
 .videoOsdBottom .buttons .btnPause{width:120px !important;height:120px !important;}
 .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:4.6rem !important;}
-.videoOsdBottom .buttons > div:first-child .paper-icon-button-light:hover{background:rgba(25,167,163,.85) !important;}
+.videoOsdBottom .buttons > div:first-child .paper-icon-button-light:hover{background:#1d3a42 !important;}
+/* play/pause: solid Light Teal */
+.videoOsdBottom .buttons > div:first-child .btnPause.paper-icon-button-light{background:#22c3be !important;color:#fff !important;}
+.videoOsdBottom .buttons > div:first-child .btnPause.paper-icon-button-light:hover{background:#19a7a3 !important;}
 html.jn-skip-b10 .videoOsdBottom .btnRewind .material-icons::before{content:"\\e059";}
 html.jn-skip-b30 .videoOsdBottom .btnRewind .material-icons::before{content:"\\e05a";}
 html.jn-skip-b5 .videoOsdBottom .btnRewind .material-icons::before{content:"\\e05b";}
@@ -4504,6 +4507,28 @@ html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
   .videoOsdBottom .buttons .btnPause{width:88px !important;height:88px !important;}
   .videoOsdBottom .buttons .btnPause .xlargePaperIconButton{font-size:3.4rem !important;}
 }
+/* Subtitle Offset and Playback Info: panels like the subtitles and audio one */
+html.jn-player .subtitleSyncContainer{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 108px) !important;
+  left:50% !important;right:auto !important;bottom:auto !important;transform:translateX(-50%);width:min(560px,92vw) !important;
+  margin:0 !important;padding:3.4em 1.6em 1.5em !important;box-sizing:border-box;background:#13242a !important;border-radius:4px !important;
+  box-shadow:0 14px 40px rgba(0,0,0,.55) !important;z-index:1003;}
+html.jn-player .subtitleSyncContainer::before{content:"Subtitle offset";position:absolute;top:1.15em;left:1.6em;font-size:1rem;font-weight:500;color:#fff;}
+html.jn-player .subtitleSyncTextField{top:1em !important;left:auto !important;right:4.2em !important;transform:none !important;
+  font-size:1rem !important;font-weight:700 !important;color:#22c3be !important;font-variant-numeric:tabular-nums;}
+html.jn-player .subtitleSyncContainer .mdl-slider-background-lower{background:#19a7a3 !important;}
+html.jn-player .subtitleSyncContainer .mdl-slider-background-flex{background:rgba(255,255,255,.25) !important;}
+html.jn-player .subtitleSyncContainer .mdl-slider::-webkit-slider-thumb{background:#fff !important;}
+html.jn-player .subtitleSyncContainer .mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;}
+html.jn-player .playerStats{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 108px) !important;left:3.3% !important;right:auto !important;
+  z-index:1003;background:#13242a !important;border-radius:4px !important;box-shadow:0 14px 40px rgba(0,0,0,.55) !important;
+  max-height:calc(100vh - 240px);overflow:auto;max-width:min(640px,94vw);}
+html.jn-player .playerStats-stats{padding:.6em 3.4em 1.2em 1.4em !important;}
+html.jn-player .playerStats-stat{margin-left:0 !important;padding:.18em 0;font-size:.95rem;}
+html.jn-player .playerStats-stat-header{color:#22c3be !important;font-weight:700 !important;margin-top:.9em;}
+html.jn-player .playerStats-stat-label{color:rgba(255,255,255,.6) !important;}
+html.jn-player .subtitleSync-closeButton,html.jn-player .playerStats-closeButton{color:#fff !important;border-radius:50% !important;
+  width:40px;height:40px;display:inline-flex !important;align-items:center;justify-content:center;top:.55em !important;right:.6em !important;}
+html.jn-player .subtitleSync-closeButton:hover,html.jn-player .playerStats-closeButton:hover{background:#19a7a3 !important;}
 /* subtitles and audio together in one panel, like NOW's: Jellyfin's own
    two buttons stay hidden and are pressed for us */
 .videoOsdBottom .btnSubtitles,.videoOsdBottom .btnAudio{display:none !important;}
