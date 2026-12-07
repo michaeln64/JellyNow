@@ -640,18 +640,18 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   }
 
   /* "New and Trending": the newest films and shows (a show counts from its
-     newest episode) that are rated well, newest first. Topped up with the
+     newest episode) that are rated well and you haven't watched, newest first. Topped up with the
      newest of the rest if there aren't enough. */
   function trendingQuery(userId, common) {
     var plain = get('Users/' + userId + '/Items/Latest', Object.assign({
-      IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true
+      IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true, IsPlayed: false
     }, common));
     if (!CONFIG.trendingMinRating) return plain;
     var pool = CONFIG.rowSize * 2;
     var q = function (type, sort) {
       return get('Users/' + userId + '/Items', Object.assign({
         IncludeItemTypes: type, Recursive: true, SortBy: sort, SortOrder: 'Descending', Limit: pool,
-        MinCommunityRating: CONFIG.trendingMinRating
+        MinCommunityRating: CONFIG.trendingMinRating, IsPlayed: false      // nothing you've already watched
       }, common, { Fields: FIELDS + ',DateCreated,DateLastContentAdded' })).then(function (x) { return (x && x.Items) || []; });
     };
     var when = function (i) { return Date.parse(i.Type === 'Series' ? (i.DateLastContentAdded || i.DateCreated) : i.DateCreated) || 0; };
