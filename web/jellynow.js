@@ -139,8 +139,7 @@
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:none;}
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:0;right:0;bottom:0;padding:.32em .65em .36em;background:#122226;
   /* the same height with one line or two */
-  box-sizing:border-box;min-height:2.55rem;display:flex;flex-direction:column;justify-content:center;}
-#${ID} .nh-row--big .nh-track > .nh-tile:not(.nh-feature) .nh-t{min-height:3.05rem;}
+  box-sizing:border-box;height:2.75rem;display:flex;flex-direction:column;justify-content:center;}
 /* Next Up: a little bigger than the other rows */
 @media (min-width:801px){ #${ID} .nh-row--nextup .nh-tile{width:clamp(207px,20vw,345px);} }
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
