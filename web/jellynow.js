@@ -615,15 +615,54 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   /* banner titles: family-friendly (rated, and no higher than heroMaxRating)
      and with a sharp picture. Picks extra at random, then keeps the ones
      whose picture is wide enough */
+  /* "Family safe" (Settings > JellyNow): on unless the person turns it off.
+     Kept with their account on the server, so it follows them to every
+     device, and in this browser so the home screen doesn't wait for it. */
+  var FAM = { loaded: {} };
+  function famKey() { return 'jellynow-family-' + uid(); }
+  function familySafe() {
+    try { return localStorage.getItem(famKey()) !== 'off'; } catch (e) { return true; }
+  }
+  function ageCap(v) { return familySafe() ? v : ''; }
+  function familyChanged() {
+    /* the home screen is picked again with the new setting */
+    try { localStorage.removeItem(cacheKey(uid())); } catch (e) {}
+    if (S.data) S.data = Object.assign({}, S.data, { hero: [] });
+    S.builtAt = 0;
+  }
+  function setFamilySafe(on, local) {
+    var was = familySafe();
+    try { localStorage.setItem(famKey(), on ? 'on' : 'off'); } catch (e) {}
+    if (was !== on) familyChanged();
+    if (local) return;
+    var a = api(), u = uid();
+    a.getDisplayPreferences('jellynow', u, 'emby').then(function (p) {
+      p = p || {};
+      p.CustomPrefs = p.CustomPrefs || {};
+      p.CustomPrefs.familySafe = on ? 'on' : 'off';
+      return a.updateDisplayPreferences('jellynow', p, u, 'emby');
+    }).catch(function (e) { console.warn('[jellynow] could not save Family safe', e); });
+  }
+  function familyLoad() {
+    var u = uid();
+    if (!u) return Promise.resolve();
+    if (FAM.loaded[u]) return FAM.loaded[u];
+    return FAM.loaded[u] = api().getDisplayPreferences('jellynow', u, 'emby').then(function (p) {
+      var v = p && p.CustomPrefs && p.CustomPrefs.familySafe;
+      if (v === 'on' || v === 'off') setFamilySafe(v === 'on', true);
+    }).catch(function () { /* not set yet: on */ });
+  }
+
   var HERO_UNSURE = /^(NR|A|UR|UNRATED|NOT RATED|X|XXX)$/i;   // unrated, or "A" (adults in some countries)
   function heroQuery(userId, common) {
     var q = { IncludeItemTypes: CONFIG.heroTypes, Recursive: true, SortBy: 'Random', HasBackdrop: true,
               Limit: CONFIG.heroItems * (CONFIG.heroMinWidth ? 3 : 1) };
-    if (CONFIG.heroMaxRating) { q.MaxOfficialRating = CONFIG.heroMaxRating; q.HasOfficialRating = true; }
+    var heroCap = ageCap(CONFIG.heroMaxRating);
+    if (heroCap) { q.MaxOfficialRating = heroCap; q.HasOfficialRating = true; }
     return get('Users/' + userId + '/Items', Object.assign(q, common, { ImageTypeLimit: 1, EnableImageTypes: 'Backdrop' }))
       .then(function (x) {
         var list = ((x && x.Items) || []).filter(function (i) {
-          return !CONFIG.heroMaxRating || !HERO_UNSURE.test(i.OfficialRating || '');
+          return !heroCap || !HERO_UNSURE.test(i.OfficialRating || '');
         });
         if (!CONFIG.heroMinWidth) return { Items: list.slice(0, CONFIG.heroItems) };
         return Promise.all(list.map(function (i) {
@@ -645,15 +684,15 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
      with the kinds of thing you've been watching lifted to the front. Topped up with the
      newest of the rest if there aren't enough. */
   function trendingQuery(userId, common) {
-    var pool = CONFIG.rowSize * 3;
+    var pool = CONFIG.rowSize * 3, cap = ageCap(CONFIG.trendingMaxRating);
     var q = function (type, sort, rated) {
       var p = { IncludeItemTypes: type, Recursive: true, SortBy: sort, SortOrder: 'Descending', Limit: rated ? pool : CONFIG.rowSize,
                 IsPlayed: false };                                    // nothing you've already watched
       if (rated) p.MinCommunityRating = CONFIG.trendingMinRating;
-      if (CONFIG.trendingMaxRating) { p.MaxOfficialRating = CONFIG.trendingMaxRating; p.HasOfficialRating = true; }
+      if (cap) { p.MaxOfficialRating = cap; p.HasOfficialRating = true; }
       return get('Users/' + userId + '/Items', Object.assign(p, common, { Fields: FIELDS + ',DateCreated,DateLastContentAdded' }))
         .then(function (x) {
-          return ((x && x.Items) || []).filter(function (i) { return !CONFIG.trendingMaxRating || !HERO_UNSURE.test(i.OfficialRating || ''); });
+          return ((x && x.Items) || []).filter(function (i) { return !cap || !HERO_UNSURE.test(i.OfficialRating || ''); });
         });
     };
     var when = function (i) { return Date.parse(i.Type === 'Series' ? (i.DateLastContentAdded || i.DateCreated) : i.DateCreated) || 0; };
@@ -986,7 +1025,10 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         S.builtAt = 0;                             // so it's refreshed straight after
       }
     }
-    if (!S.building) refresh(userId);
+    if (!S.building) {
+      S.building = true;                           // (Family safe first: it decides what's picked)
+      familyLoad().then(function () { S.building = false; refresh(userId); });
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -2717,6 +2759,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
     controls: 'M20 5H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
     dashboard: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
     metadata: 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58s1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41s-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z',
+    family: 'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z',
     update: 'M21 10.12h-6.78l2.74-2.82c-2.73-2.7-7.15-2.8-9.88-.1a6.875 6.875 0 0 0 0 9.79 7.02 7.02 0 0 0 9.88 0C18.32 15.65 19 14.08 19 12.1h2c0 1.98-.88 4.55-2.64 6.29-3.51 3.48-9.21 3.48-12.72 0-3.5-3.47-3.53-9.11-.02-12.58a8.987 8.987 0 0 1 12.65 0L21 3v7.12zM12.5 8v4.25l3.5 2.08-.72 1.21L11 13V8h1.5z',
     signout: 'M10.09 15.59 11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5a2 2 0 0 0-2 2v4h2V5h14v14H5v-4H3v4a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'
   };
@@ -2748,7 +2791,10 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
       { k: 'dashboard', name: 'Dashboard', href: '#/dashboard', text: 'Users, libraries, transcoding, plugins and scheduled tasks.' },
       { k: 'metadata', name: 'Metadata Manager', href: '#/metadata', text: 'Fix titles, artwork and details for anything in your libraries.' }
     );
-    list.push({ sec: 'JellyNow' }, { k: 'jellynow', name: 'Updates', text: '' });
+    list.push({ sec: 'JellyNow' },
+      { k: 'family', name: 'Family safe', toggle: true,
+        text: 'On: the banner and New and Trending only show films and shows rated 15 or under. Off: anything can show there, adult titles included. Just for you, on every device.' },
+      { k: 'jellynow', name: 'Updates', text: '' });
     list.push({ sec: ' ' }, { k: 'signout', name: 'Sign Out', text: 'Sign out of Jellyfin on this device.', out: true });
     return list;
   }
@@ -2791,6 +2837,11 @@ html.nst-plain .nst-peek{transition:none;background:rgba(11,19,21,.96);}
 #${STID} .nst-item.is-sel{box-shadow:inset 3px 0 0 var(--now-focus,#19a7a3);}
 #${STID} .nst-item.is-sel:focus-visible{box-shadow:inset 0 0 0 3px var(--now-focus,#19a7a3);}
 #${STID} .nst-item.is-out::after{content:none;}
+#${STID} .nst-item.is-toggle::after{content:none;}
+#${STID} .nst-switch{position:relative;flex:0 0 auto;width:2.6em;height:1.45em;border-radius:1em;background:rgba(255,255,255,.25);transition:background .15s;}
+#${STID} .nst-switch::before{content:"";position:absolute;top:.15em;left:.15em;width:1.15em;height:1.15em;border-radius:50%;background:#fff;transition:transform .15s;}
+#${STID} .nst-item.is-on .nst-switch{background:var(--now-focus,#19a7a3);}
+#${STID} .nst-item.is-on .nst-switch::before{transform:translateX(1.15em);}
 #${STID} .nst-item.is-confirm{background:#8c2a2a;}
 #${STID} .nst-right{position:relative;z-index:2;flex:1;display:flex;align-items:safe flex-end;padding:1.5em 6% 12vh 5%;min-width:0;
   overflow-y:auto;scrollbar-width:none;}
@@ -2918,6 +2969,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     if (item.k === 'profile') panel.appendChild(avatar(ST.user));
     else panel.insertAdjacentHTML('beforeend', svgIcon(item.k, 'nst-big'));
     panel.appendChild(el('h2', null, item.name));
+    if (item.toggle) panel.appendChild(el('p', 'nst-status', familySafe() ? 'On' : 'Off'));
     panel.appendChild(el('p', null, item.text));
   }
 
@@ -3144,6 +3196,15 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       n.addEventListener('mouseleave', function () { clearTimeout(ST.hoverT); if (EMBED.test(location.hash)) peek(null); });
       n.addEventListener('focus', function () { preview(it, n); });
       n.addEventListener('blur', function () { if (EMBED.test(location.hash)) peek(null); });
+      if (it.toggle) {
+        n.classList.add('is-toggle');
+        var sw = el('i', 'nst-switch');
+        n.appendChild(sw);
+        var paint = function () { var on = familySafe(); n.classList.toggle('is-on', on); n.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+        paint();
+        n.addEventListener('click', function () { setFamilySafe(!familySafe()); paint(); settingsSelect(it, n); });
+        familyLoad().then(paint);
+      }
       if (it.k === 'jellynow') {
         n.appendChild(el('small', 'nst-pill', ''));
         n.addEventListener('click', function () {
