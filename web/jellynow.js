@@ -4412,6 +4412,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 .nowPlayingBar .playPauseButton{background:#22c3be !important;color:#fff !important;width:46px !important;height:46px !important;
   display:inline-flex !important;align-items:center;justify-content:center;margin:0 .6em !important;}
 .nowPlayingBar .playPauseButton:hover{background:#19a7a3 !important;color:#fff !important;}
+@media (min-width:801px){.nowPlayingBar .nowPlayingBarRight .playPauseButton{display:none !important;}}
 .nowPlayingBar .mediaButton.repeatButton-active,.nowPlayingBar .mediaButton.shuffleQueue-active,.nowPlayingBar .btnShuffleQueue.active,
 .nowPlayingBar .toggleRepeatButton.repeatActive{color:#22c3be !important;}
 /* Now Playing page */
@@ -4461,7 +4462,8 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   #nowPlayingPage .remoteControlContent{padding-top:calc(env(safe-area-inset-top,0px) + 70px) !important;}
   #nowPlayingPage .nowPlayingInfoContainer{flex-direction:column;gap:1.4em;}
   #nowPlayingPage .nowPlayingPageImageContainer{width:min(320px,78vw) !important;}
-  .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu){display:none !important;}
+  .nowPlayingBar .nowPlayingBarCenter{display:none !important;}
+  .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu):not(.playPauseButton){display:none !important;}
   .nowPlayingBar .nowPlayingBarVolumeSliderContainer{display:none !important;}
 }
 `;
