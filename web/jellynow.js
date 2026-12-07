@@ -1885,7 +1885,12 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
    row of icons with labels, and a short description (tap for the rest) */
 @media (max-width:800px){
   #${DID} .nd-bg{width:100%;height:calc(56.25vw + 52px + env(safe-area-inset-top,0px));background-position:center 25%;}
-  #${DID}.is-album .nd-bg.is-wide{width:100%;height:100vh;}   /* artist pages: the picture across the whole width, no hard edge on the left */
+  /* artist pages with a backdrop: laid out like a film or show, the picture
+     across the top and the name under it (no round picture) */
+  #${DID}.is-artist.has-bd .nd-bg.is-wide{width:100%;height:calc(56.25vw + 52px + env(safe-area-inset-top,0px));}
+  #${DID}.is-artist.has-bd .nd-album{padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
+  #${DID}.is-artist.has-bd .nd-album .nd-cover{display:none;}
+  #${DID}.is-artist.has-bd .nd-album .nd-title{font-size:1.9rem;}
   #${DID} .nd-bg::after{background:linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.55) 22%,rgba(11,19,21,0) 50%),
     linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 22%);}
   #${DID} .nd-top{display:block;min-height:0;padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
@@ -2292,7 +2297,9 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   /* ---- NOW-style artist page ---- */
   function artistBuild(item, root) {
     root.classList.add('is-album');
+    root.classList.add('is-artist');
     var pic = (item.ImageTags || {}).Primary, bd = (item.BackdropImageTags || [])[0];
+    if (bd) root.classList.add('has-bd');
     var bg = el('div', bd ? 'nd-bg is-wide' : 'nd-bg is-blur');
     if (bd) bg.style.backgroundImage = 'url("' + img(item.Id, 'Backdrop', bd, screenWidth()) + '")';
     else if (pic) bg.style.backgroundImage = 'url("' + img(item.Id, 'Primary', pic, 300) + '")';
