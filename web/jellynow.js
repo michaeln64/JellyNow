@@ -4412,6 +4412,8 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 .nowPlayingBar .mediaButton{color:rgba(255,255,255,.9) !important;border-radius:50% !important;transition:color .15s,background .15s;}
 .nowPlayingBar .mediaButton:hover{color:#22c3be !important;background:transparent !important;}
 .nowPlayingBar .stopButton{display:none !important;}
+.nowPlayingBar .jn-bar-stop{display:inline-flex !important;align-items:center;justify-content:center;}
+.nowPlayingBar .jn-bar-stop svg{width:24px;height:24px;fill:currentColor;}
 .nowPlayingBar .playPauseButton{background:#22c3be !important;color:#fff !important;width:46px !important;height:46px !important;
   display:inline-flex !important;align-items:center;justify-content:center;margin:0 .6em !important;}
 .nowPlayingBar .playPauseButton:hover{background:#19a7a3 !important;color:#fff !important;}
@@ -4479,7 +4481,7 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
   html.nn-on:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:64px;}
   html.nn-on .nowPlayingBar .nowPlayingImage{width:44px !important;height:44px !important;}
   html.nn-on .nowPlayingBar .playPauseButton{width:40px !important;height:40px !important;}
-  .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu):not(.playPauseButton){display:none !important;}
+  .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu):not(.playPauseButton):not(.jn-bar-stop){display:none !important;}
   .nowPlayingBar .nowPlayingBarVolumeSliderContainer{display:none !important;}
 }
 `;
@@ -4510,9 +4512,28 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
     box.insertBefore(b, vol || null);
   }
 
+  /* a close (×) button on the music bar: stops the music and the bar goes away */
+  function musicStop() {
+    var bar = document.querySelector('.nowPlayingBar');
+    var right = bar && bar.querySelector('.nowPlayingBarRight');
+    if (!right || right.querySelector('.jn-bar-stop')) return;
+    var b = el('button', 'jn-bar-stop mediaButton paper-icon-button-light');
+    b.type = 'button';
+    b.title = 'Stop';
+    b.setAttribute('aria-label', 'Stop');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var st = bar.querySelector('.stopButton');
+      if (st) st.click();
+    });
+    right.appendChild(b);
+  }
+
   function musicCheck() {
     if (!CONFIG.nowMusic) return;
     addMusicStyles();
+    musicStop();
     var page = document.getElementById('nowPlayingPage');
     var on = page && !page.classList.contains('hide') && /^#\/(queue|nowplaying)/.test(location.hash);
     var bg = document.querySelector('.jn-np-bg');
