@@ -420,6 +420,8 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
 
   function posterImage(item) {
     var t = item.ImageTags || {};
+    /* an episode's own picture is a wide still: use its show's poster */
+    if (item.Type === 'Episode' && item.SeriesId && item.SeriesPrimaryImageTag) return img(item.SeriesId, 'Primary', item.SeriesPrimaryImageTag, 360);
     if (t.Primary) return img(item.Id, 'Primary', t.Primary, 360);
     if (item.SeriesId && item.SeriesPrimaryImageTag) return img(item.SeriesId, 'Primary', item.SeriesPrimaryImageTag, 360);
     return null;
@@ -768,7 +770,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         emptyText: 'Nothing on the go. Start a film, an episode or an album and it will appear here.' }),
       hasLib('tvshows') && row(null, nextUpRow, { text: 'Next Up',
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
-        emptyText: 'Watch an episode of a show and the next one will wait here.' }, { size: 'nextup' })
+        emptyText: 'Watch an episode of a show and the next one will wait here.' }, { size: 'poster' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
 
