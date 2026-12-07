@@ -3634,7 +3634,12 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
         return stop(back);
       }
       if (dir === 'down') return stop(null);
-      return stop(spatialMove([bar], cur, dir));
+      var to = spatialMove([bar], cur, dir);
+      /* the art and song name run right up to the buttons, so measure by their left edge */
+      var info = bar.querySelector('.nowPlayingBarInfoContainer[tabindex]');
+      if (!to && dir === 'left' && info && info !== cur && usable(info) &&
+          info.getBoundingClientRect().left < cur.getBoundingClientRect().left) to = info;
+      return stop(to);
     }
     /* a queue row: right to its buttons, left from them back to the row */
     var row = cur.closest('.playlist .listItem');
