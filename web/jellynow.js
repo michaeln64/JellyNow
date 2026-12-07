@@ -24,6 +24,8 @@
     heroItems: 8,              // titles rotating in the banner
     heroIntervalMs: 9000,      // time on each banner title
     heroTypes: 'Movie,Series',
+    heroMaxRating: 'PG',       // banner: age rating no higher than this ('' for any)
+    heroMinWidth: 1800,        // banner: pictures at least this wide, so they're sharp (0 for any)
     rowSize: 16,               // tiles per row
     showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
     showClock: false,          // clock at the right of the top bar
@@ -44,7 +46,8 @@
     offlinePage: true,         // with no internet (or the server off), show JellyNow's offline page, not the browser's error
     searchKeyboard: true,      // on-screen keyboard down the left of the search page
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
-    desktopMusic: false,       // Music in the top menu on computers and tablets (phones always have it)
+    desktopMusic: false,
+    navNetworks: true,         // Networks in the top menu (and the phone tab row), after Shows       // Music in the top menu on computers and tablets (phones always have it)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
     nowMusic: true,            // the music player (the bar along the bottom and the Now Playing page) in the JellyNow look
@@ -607,12 +610,37 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
              MinCommunityRating: CONFIG.classicsMinRating, SortBy: 'CommunityRating,SortName', SortOrder: 'Descending' };
   }
 
+  /* banner titles: family-friendly (rated, and no higher than heroMaxRating)
+     and with a sharp picture. Picks extra at random, then keeps the ones
+     whose picture is wide enough */
+  var HERO_UNSURE = /^(NR|A|UR|UNRATED|NOT RATED|X|XXX)$/i;   // unrated, or "A" (adults in some countries)
+  function heroQuery(userId, common) {
+    var q = { IncludeItemTypes: CONFIG.heroTypes, Recursive: true, SortBy: 'Random', HasBackdrop: true,
+              Limit: CONFIG.heroItems * (CONFIG.heroMinWidth ? 3 : 1) };
+    if (CONFIG.heroMaxRating) { q.MaxOfficialRating = CONFIG.heroMaxRating; q.HasOfficialRating = true; }
+    return get('Users/' + userId + '/Items', Object.assign(q, common, { ImageTypeLimit: 1, EnableImageTypes: 'Backdrop' }))
+      .then(function (x) {
+        var list = ((x && x.Items) || []).filter(function (i) {
+          return !CONFIG.heroMaxRating || !HERO_UNSURE.test(i.OfficialRating || '');
+        });
+        if (!CONFIG.heroMinWidth) return { Items: list.slice(0, CONFIG.heroItems) };
+        return Promise.all(list.map(function (i) {
+          return get('Items/' + i.Id + '/Images').then(function (imgs) {
+            var b = (imgs || []).filter(function (m) { return m.ImageType === 'Backdrop' && !m.ImageIndex; })[0];
+            return b && b.Width >= CONFIG.heroMinWidth;
+          }).catch(function () { return true; });
+        })).then(function (ok) {
+          var sharp = list.filter(function (i, n) { return ok[n]; });
+          /* not enough sharp ones: top up with the rest rather than show fewer */
+          var rest = list.filter(function (i, n) { return !ok[n]; });
+          return { Items: sharp.concat(rest).slice(0, CONFIG.heroItems) };
+        });
+      });
+  }
+
   function loadAll(userId) {
     var common = { Fields: FIELDS, EnableImageTypes: IMAGES, ImageTypeLimit: 1 };
-    var hero = get('Users/' + userId + '/Items', Object.assign({
-      IncludeItemTypes: CONFIG.heroTypes, Recursive: true, SortBy: 'Random', HasBackdrop: true,
-      Limit: CONFIG.heroItems
-    }, common, { ImageTypeLimit: 1, EnableImageTypes: 'Backdrop' }));
+    var hero = heroQuery(userId, common);
     var latest = get('Users/' + userId + '/Items/Latest', Object.assign({
       IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true
     }, common));
@@ -4050,12 +4078,13 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
       var on = k === 'home' ? /^#\/(home)?(\?|$)/.test(h) && !q.get('tab')
              : k === 'search' ? h.indexOf('#/search') === 0
              : k === 'settings' ? /^#\/(mypreferences|userprofile)/.test(h)
-             : q.get('topParentId') === k;
+             : k === 'networks' ? q.get('jnview') === 'networks' || (/^#\/tv\?/.test(h) && !!q.get('studios'))
+             : q.get('topParentId') === k && q.get('jnview') !== 'networks' && !q.get('studios');
       a.classList.toggle('is-on', !!on);
     });
     /* phones: the tab row shows on Home and the library pages; the bottom
        bar's Home stays lit there, as in the NOW app */
-    var lib = /^#\/(home)?(\?|$)/.test(h) || (/^#\/(movies|tv|music)(\?|$)/.test(h) && !q.get('jnview'));
+    var lib = /^#\/(home)?(\?|$)/.test(h) || (/^#\/(movies|tv|music)(\?|$)/.test(h) && (!q.get('jnview') || (q.get('jnview') === 'networks' && CONFIG.navNetworks)));
     document.documentElement.classList.toggle('nn-tabs', lib);
     document.documentElement.classList.toggle('nn-root', lib || h.indexOf('#/search') === 0 || /^#\/list\?type=nextup/.test(h));
     NAV.el.querySelectorAll('[data-b]').forEach(function (a) {
@@ -4186,6 +4215,11 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
         var a = navLink(libraryHash(NAV.views, v.CollectionType), v.Name, v.CollectionType === 'music' ? 'nn-music' : null);
         a.setAttribute('data-k', v.Id);
         links.appendChild(a);
+        if (v.CollectionType === 'tvshows' && CONFIG.navNetworks && !links.querySelector('[data-k="networks"]')) {
+          var n = navLink(libraryHash(NAV.views, 'tvshows') + '&jnview=networks', 'Networks');
+          n.setAttribute('data-k', 'networks');
+          links.appendChild(n);
+        }
       });
     var cog = el('button', 'nn-icon nn-cog');
     cog.type = 'button';
