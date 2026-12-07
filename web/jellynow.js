@@ -137,7 +137,12 @@
    picture, like the Continue Watching card's panel (phones put it under the
    picture instead, further down) */
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:none;}
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:0;right:0;bottom:0;padding:.32em .65em .36em;background:#122226;}
+#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:0;right:0;bottom:0;padding:.32em .65em .36em;background:#122226;
+  /* the same height with one line or two */
+  box-sizing:border-box;min-height:2.55rem;display:flex;flex-direction:column;justify-content:center;}
+#${ID} .nh-row--big .nh-track > .nh-tile:not(.nh-feature) .nh-t{min-height:3.05rem;}
+/* Next Up: a little bigger than the other rows */
+@media (min-width:801px){ #${ID} .nh-row--nextup .nh-tile{width:clamp(207px,20vw,345px);} }
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.68rem;color:rgba(255,255,255,.65);}
 #${ID} .nh-label{flex:0 0 auto;width:clamp(120px,9vw,170px);aspect-ratio:auto;display:flex;flex-direction:column;
@@ -764,7 +769,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         emptyText: 'Nothing on the go. Start a film, an episode or an album and it will appear here.' }),
       hasLib('tvshows') && row(null, nextUpRow, { text: 'Next Up',
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
-        emptyText: 'Watch an episode of a show and the next one will wait here.' })
+        emptyText: 'Watch an episode of a show and the next one will wait here.' }, { size: 'nextup' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
 
