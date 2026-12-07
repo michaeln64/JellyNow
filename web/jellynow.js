@@ -141,8 +141,8 @@
   /* the same height with one line or two */
   box-sizing:border-box;height:2.75rem;display:flex;flex-direction:column;justify-content:center;}
 /* Next Up: a little bigger than the other rows */
-@media (min-width:801px){ #${ID} .nh-row--nextup .nh-tile{width:clamp(207px,20vw,345px);} }
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
+@media (min-width:801px){ #${ID} .nh-row--nextup .nh-tile{width:clamp(234px,23vw,390px);} }
+#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;color:#22c3be;}     /* Light Teal titles */
 #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.68rem;color:rgba(255,255,255,.65);}
 #${ID} .nh-label{flex:0 0 auto;width:clamp(120px,9vw,170px);aspect-ratio:auto;display:flex;flex-direction:column;
   justify-content:center;padding:0 1em;background:rgba(27,40,44,.85);border-radius:2px;color:#fff;text-decoration:none;}
