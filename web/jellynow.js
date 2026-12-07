@@ -3662,6 +3662,25 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
     }
     return false;
   }
+  /* a remote's own play/pause, next and previous keys control the music
+     (taken here so Jellyfin doesn't act on them a second time) */
+  function musicMediaKey(e) {
+    var map = { MediaPlayPause: 'play', MediaPlay: 'play', MediaPause: 'play', MediaTrackNext: 'next', MediaTrackPrevious: 'prev' };
+    var k = map[e.key];
+    if (!k || osdPage()) return;
+    var np = npPage(), bar = musicBar(), root = np || bar;
+    if (!root) return;
+    var sel = np ? { play: '.btnPlayPause', next: '.btnNextTrack', prev: '.btnPreviousTrack' }[k]
+                 : { play: '.playPauseButton', next: '.nextTrackButton', prev: '.previousTrackButton' }[k];
+    var b = [].slice.call(root.querySelectorAll(sel)).filter(usable)[0];
+    if (!b) return;
+    var paused = /play_arrow/.test(b.innerHTML);
+    if ((e.key === 'MediaPlay' && !paused) || (e.key === 'MediaPause' && paused)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    b.click();
+  }
+
   function musicFocusCheck(np) {
     /* queue rows can be selected with a remote, and OK plays that song */
     [].forEach.call(np.querySelectorAll('.playlist .listItem:not([tabindex])'), function (li) { li.setAttribute('tabindex', '0'); });
@@ -3814,6 +3833,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
   }
 
   function setupRemote() {
+    window.addEventListener('keydown', musicMediaKey, true);
     document.addEventListener('keydown', spatialKey, true);   // before Jellyfin's own handler
     document.addEventListener('keydown', enterKey, true);
     document.addEventListener('keydown', backKey);
