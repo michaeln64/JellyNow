@@ -133,13 +133,21 @@
 #${ID} .nh-tile .nh-t i{display:block;font-style:normal;font-size:.74rem;color:rgba(255,255,255,.75);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${ID} .nh-tile .nh-prog{position:absolute;left:0;bottom:0;height:3px;background:var(--now-focus,#19a7a3);z-index:2;}
-/* wide tiles: the title on a solid dark-teal strip along the bottom of the
-   picture, like the Continue Watching card's panel (phones put it under the
-   picture instead, further down) */
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:none;}
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:0;right:0;bottom:0;padding:.32em .65em .36em;background:#122226;}
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
-#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.68rem;color:rgba(255,255,255,.65);}
+@media (min-width:801px){
+  #${ID} .nh-row--nextup .nh-tile{width:clamp(234px,23vw,390px);}     /* Next Up: a little bigger */
+  /* wide tiles: the title as a teal label (like the banner's studio label)
+     on the picture, the detail (year, time left...) under it in white, over a
+     soft shadow. Phones put the title in a strip under the picture instead. */
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:block;height:45%;
+    background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0));}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:.7em;right:.7em;bottom:.7em;padding:0;display:flex;flex-direction:column;align-items:flex-start;gap:.3em;}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{display:inline-block;max-width:100%;box-sizing:border-box;
+    font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;
+    background:var(--now-focus,#19a7a3);padding:.2em .5em;border-radius:2px;}
+  #${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.72rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8);}
+  #${ID} .nh-row--big.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.74rem;}
+  #${ID} .nh-row--big.nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.8rem;}
+}
 #${ID} .nh-label{flex:0 0 auto;width:clamp(120px,9vw,170px);aspect-ratio:auto;display:flex;flex-direction:column;
   justify-content:center;padding:0 1em;background:rgba(27,40,44,.85);border-radius:2px;color:#fff;text-decoration:none;}
 #${ID} .nh-label small{font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:.25em;}
@@ -764,7 +772,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
         emptyText: 'Nothing on the go. Start a film, an episode or an album and it will appear here.' }),
       hasLib('tvshows') && row(null, nextUpRow, { text: 'Next Up',
         href: '#/list?type=nextup&serverId=' + encodeURIComponent(serverId),
-        emptyText: 'Watch an episode of a show and the next one will wait here.' })
+        emptyText: 'Watch an episode of a show and the next one will wait here.' }, { size: 'nextup' })
     ];
     list.forEach(function (r) { if (r) rows.appendChild(r); });
 
@@ -960,13 +968,18 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-grid.is-sq{grid-template-columns:repeat(4,minmax(0,1fr));}
 /* Next Up and Networks: wide pictures, two across, with the name on them */
 #${BID} .nb-grid.is-wide{grid-template-columns:repeat(2,minmax(0,1fr));}
-#${BID} .nb-grid.is-wide .nb-card{padding-top:56.25%;}
+#${BID} .nb-grid.is-wide .nb-card{padding-top:64%;}     /* a little taller than 16:9 */
 #${BID} .nb-grid.is-wide .nb-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;
   background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));}
 #${BID} .nb-card.is-net{box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.5);}   /* darker picture, so the logo stands out */
 #${BID} .nb-card .nb-cap{position:absolute;left:.7em;right:.7em;bottom:.55em;z-index:1;line-height:1.25;text-shadow:0 1px 3px #000;}
 #${BID} .nb-card .nb-cap b{display:block;font-size:.9rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${BID} .nb-card .nb-cap i{display:block;font-style:normal;font-size:.78rem;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* wide cards (Next Up, collections): the title as a teal label, like Home's tiles */
+#${BID} .nb-grid.is-wide .nb-card .nb-cap{display:flex;flex-direction:column;align-items:flex-start;gap:.3em;}
+#${BID} .nb-grid.is-wide .nb-card .nb-cap b{display:inline-block;max-width:100%;box-sizing:border-box;font-size:.7rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;background:var(--now-focus,#19a7a3);padding:.2em .5em;border-radius:2px;text-shadow:none;}
+#${BID} .nb-grid.is-wide .nb-card .nb-cap i{color:#fff;font-size:.74rem;}
 /* height set with padding (aspect-ratio collapses rows in a scrolling grid) */
 #${BID} .nb-card{position:relative;display:block;width:100%;height:0;padding-top:150%;border-radius:2px;overflow:hidden;
   background:#1b282c center/cover no-repeat;outline:none;}
@@ -1205,8 +1218,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       if (src) setBg(a, src);
       var cap = el('span', 'nb-cap');
       if (item.Type === 'Episode') {
-        cap.appendChild(el('b', null, item.SeriesName || ''));
-        cap.appendChild(el('i', null, ((epCode(item) ? epCode(item) + ' ' : '') + (item.Name || '')).trim()));
+        cap.appendChild(el('b', null, item.SeriesName || ''));     // (the episode is in the panel beside)
         if (item._left && timeLeft(item)) cap.appendChild(el('i', null, timeLeft(item)));
       } else {
         if (item.Type === 'Network') { a.classList.add('is-net'); a.appendChild(netMark(item)); }
