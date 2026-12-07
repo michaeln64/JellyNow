@@ -46,6 +46,7 @@
     showMusicRow: false,       // Music row on the home screen (Music stays in the top menu)
     showBingeRow: true,        // "Binge Worthy" row under Networks: top-rated shows with episodes left to watch
     bingeMinRating: 7.5,       // lowest rating (out of 10) for Binge Worthy
+    nowMusic: true,            // the music player (the bar along the bottom and the Now Playing page) in the JellyNow look
     nowPlayer: true,           // the video player laid out like NOW's: title band on top, skip/play/skip in the middle, a thin teal bar and "time / length"
     showClassicsRow: true,     // "Classics" row under Binge Worthy: well-rated films from 20+ years ago
     classicsYears: 20,         // how old a film must be (years since it came out) to count as a classic
@@ -4246,7 +4247,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     /* watching something: by address, or as soon as Jellyfin's player is up
        (on an iPad it can show, and load for a while, before the address changes) */
     var vp = document.querySelector('.videoPlayerContainer');
-    var player = /^#\/(video|queue|nowplaying)/.test(location.hash) ||
+    var player = /^#\/video/.test(location.hash) ||      // (Now Playing for music keeps the bar)
       !!(vp && !vp.classList.contains('hide') && vp.getClientRects().length);   // (it's fixed, so no offsetParent)
     /* the Dashboard, Metadata Manager and plugin pages have Jellyfin's own
        admin top bar (back arrow, side menu): leave those as they are */
@@ -4375,6 +4376,111 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     splashCheck();
     a2hsCheck();
     playerCheck();
+    musicCheck();
+  }
+
+  /* ---- music: the mini player along the bottom and the Now Playing page,
+     in the same look as the video player (Night, thin teal bar with a white
+     dot, a Light Teal play button, white icons that turn teal) ---- */
+  function addMusicStyles() {
+    if (document.getElementById('jn-music-style')) return;
+    var s = document.createElement('style');
+    s.id = 'jn-music-style';
+    s.textContent = `
+/* the mini player */
+.nowPlayingBar{background:#0b1315 !important;border-top:1px solid rgba(255,255,255,.06);box-shadow:0 -10px 30px rgba(0,0,0,.35) !important;
+  height:76px !important;font-family:var(--now-font) !important;}
+.nowPlayingBarTop{height:100% !important;background:transparent !important;align-items:center;padding:0 2% !important;}
+.nowPlayingBar .nowPlayingBarPositionContainer{position:absolute !important;left:0 !important;right:0 !important;top:-7px !important;width:auto !important;margin:0 !important;z-index:2;}
+.nowPlayingBar .mdl-slider-background-flex{height:3px !important;margin-top:-1.5px !important;background:rgba(255,255,255,.18) !important;}
+.nowPlayingBar .mdl-slider-background-upper{background:rgba(255,255,255,.28) !important;}
+.nowPlayingBar .nowPlayingBarPositionContainer .mdl-slider-background-lower{background:#19a7a3 !important;}
+.nowPlayingBar .nowPlayingBarPositionContainer .mdl-slider::-webkit-slider-thumb{background:#fff !important;opacity:0;transition:opacity .15s;}
+.nowPlayingBar:hover .nowPlayingBarPositionContainer .mdl-slider::-webkit-slider-thumb{opacity:1;}
+.nowPlayingBar .nowPlayingBarPositionContainer .mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;}
+.nowPlayingBar .nowPlayingBarVolumeSliderContainer .mdl-slider-background-lower{background:#fff !important;}
+.nowPlayingBar .nowPlayingBarVolumeSliderContainer .mdl-slider::-webkit-slider-thumb{background:#fff !important;}
+.nowPlayingBar .sliderBubble{background:#13242a !important;color:#fff !important;border-radius:3px !important;}
+.nowPlayingBar .nowPlayingImage{width:52px !important;height:52px !important;border-radius:3px !important;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+.nowPlayingBar .nowPlayingBarText{font-size:.92rem !important;}
+.nowPlayingBar .nowPlayingBarText > div:first-child,.nowPlayingBar .nowPlayingBarText > div:first-child a{color:#fff !important;font-weight:600 !important;}
+.nowPlayingBar .nowPlayingBarSecondaryText,.nowPlayingBar .nowPlayingBarSecondaryText a{color:rgba(255,255,255,.6) !important;font-size:.82rem !important;}
+.nowPlayingBar .nowPlayingBarCurrentTime{color:rgba(255,255,255,.7) !important;font-size:.82rem !important;font-variant-numeric:tabular-nums;}
+.nowPlayingBar .mediaButton{color:rgba(255,255,255,.9) !important;border-radius:50% !important;transition:color .15s,background .15s;}
+.nowPlayingBar .mediaButton:hover{color:#22c3be !important;background:transparent !important;}
+.nowPlayingBar .stopButton{display:none !important;}
+.nowPlayingBar .playPauseButton{background:#22c3be !important;color:#fff !important;width:46px !important;height:46px !important;
+  display:inline-flex !important;align-items:center;justify-content:center;margin:0 .6em !important;}
+.nowPlayingBar .playPauseButton:hover{background:#19a7a3 !important;color:#fff !important;}
+.nowPlayingBar .mediaButton.repeatButton-active,.nowPlayingBar .mediaButton.shuffleQueue-active,.nowPlayingBar .btnShuffleQueue.active,
+.nowPlayingBar .toggleRepeatButton.repeatActive{color:#22c3be !important;}
+/* Now Playing page */
+#nowPlayingPage{background:transparent !important;}
+.jn-np-bg{position:fixed;inset:-60px;z-index:-1;background:#0b1315 center/cover no-repeat;filter:blur(48px) saturate(1.1);opacity:.55;pointer-events:none;}
+.jn-np-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,19,21,.55),rgba(11,19,21,.92) 70%);}
+#nowPlayingPage .remoteControlContent{padding-top:calc(env(safe-area-inset-top,0px) + 96px) !important;max-width:1180px;margin:0 auto;}
+#nowPlayingPage .nowPlayingInfoContainer{align-items:center;gap:3em;}
+#nowPlayingPage .nowPlayingPageImageContainer{flex:0 0 auto;}
+#nowPlayingPage .nowPlayingPageImage{border-radius:4px !important;box-shadow:0 18px 50px rgba(0,0,0,.55) !important;width:min(360px,34vw) !important;height:auto !important;}
+#nowPlayingPage .nowPlayingSongName,#nowPlayingPage .nowPlayingSongName a{font-size:clamp(1.6rem,2.6vw,2.4rem) !important;font-weight:700 !important;color:#fff !important;line-height:1.1;letter-spacing:-.01em;}
+#nowPlayingPage .nowPlayingArtist,#nowPlayingPage .nowPlayingArtist a{color:#22c3be !important;font-size:1.1rem !important;font-weight:600 !important;}
+#nowPlayingPage .nowPlayingAlbum,#nowPlayingPage .nowPlayingAlbum a{color:rgba(255,255,255,.7) !important;font-size:1rem !important;}
+#nowPlayingPage .infoContainer .paper-icon-button-light{color:#fff !important;}
+#nowPlayingPage .mdl-slider-background-flex{height:4px !important;margin-top:-2px !important;background:rgba(255,255,255,.22) !important;border-radius:2px;}
+#nowPlayingPage .mdl-slider-background-upper{background:rgba(255,255,255,.3) !important;}
+#nowPlayingPage .nowPlayingInfoControls > .sliderContainer .mdl-slider-background-lower,#nowPlayingPage .nowPlayingPositionSlider ~ * .mdl-slider-background-lower{background:#19a7a3 !important;}
+#nowPlayingPage .mdl-slider::-webkit-slider-thumb{background:#fff !important;}
+#nowPlayingPage .mdl-slider::-moz-range-thumb{background:#fff !important;border:0 !important;}
+#nowPlayingPage .positionTime,#nowPlayingPage .runtime{color:rgba(255,255,255,.75) !important;font-variant-numeric:tabular-nums;font-size:.9rem !important;}
+#nowPlayingPage .btnStop,#nowPlayingPage .btnNowPlayingRewind,#nowPlayingPage .btnNowPlayingFastForward{display:none !important;}
+#nowPlayingPage .nowPlayingButtonsContainer{align-items:center;flex-wrap:wrap;gap:.4em;}
+#nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light{color:rgba(255,255,255,.9) !important;border-radius:50% !important;transition:color .15s,background .15s;}
+#nowPlayingPage .nowPlayingButtonsContainer .paper-icon-button-light:hover{color:#22c3be !important;background:transparent !important;}
+#nowPlayingPage .btnPreviousTrack,#nowPlayingPage .btnNextTrack{background:#13242a !important;width:58px !important;height:58px !important;display:inline-flex !important;align-items:center;justify-content:center;}
+#nowPlayingPage .btnPreviousTrack:hover,#nowPlayingPage .btnNextTrack:hover{background:#1d3a42 !important;color:#fff !important;}
+#nowPlayingPage .btnPlayPause{background:#22c3be !important;color:#fff !important;width:76px !important;height:76px !important;display:inline-flex !important;align-items:center;justify-content:center;}
+#nowPlayingPage .btnPlayPause:hover{background:#19a7a3 !important;color:#fff !important;}
+#nowPlayingPage .btnPlayPause .material-icons{font-size:2.6rem !important;}
+#nowPlayingPage .repeatButton-active,#nowPlayingPage .btnShuffleQueue.active,#nowPlayingPage .btnRepeat.active{color:#22c3be !important;}
+#nowPlayingPage .nowPlayingVolumeSliderContainer .mdl-slider-background-lower{background:#fff !important;}
+/* the queue */
+#nowPlayingPage .playlistSection{margin-top:2.4em;}
+#nowPlayingPage .playlistSectionButton .paper-icon-button-light{color:#fff !important;}
+#nowPlayingPage .playlist .listItem{border:0 !important;border-radius:3px;padding:.45em .7em !important;transition:background .15s;}
+#nowPlayingPage .playlist .listItem:hover{background:rgba(255,255,255,.06) !important;}
+#nowPlayingPage .playlist .listItem .listItemImage{border-radius:3px !important;}
+#nowPlayingPage .playlist .listItem .listItemBodyText{color:#fff !important;}
+#nowPlayingPage .playlist .listItem .secondary{color:rgba(255,255,255,.55) !important;}
+#nowPlayingPage .playlist .listItem .paper-icon-button-light{color:rgba(255,255,255,.75) !important;}
+#nowPlayingPage .playlist .listItem .paper-icon-button-light:hover{color:#22c3be !important;}
+#nowPlayingPage .playlist .listItem.playlistIndexIndicatorImage,#nowPlayingPage .playlist .listItem:has(.playlistIndexIndicatorImage){background:#13242a !important;}
+#nowPlayingPage .playlist .listItem:has(.playlistIndexIndicatorImage) .listItemBodyText{color:#22c3be !important;font-weight:600;}
+@media (max-width:800px){
+  #nowPlayingPage .remoteControlContent{padding-top:calc(env(safe-area-inset-top,0px) + 70px) !important;}
+  #nowPlayingPage .nowPlayingInfoContainer{flex-direction:column;gap:1.4em;}
+  #nowPlayingPage .nowPlayingPageImage{width:min(320px,78vw) !important;}
+  .nowPlayingBar .nowPlayingBarRight .mediaButton:not(.btnToggleContextMenu){display:none !important;}
+  .nowPlayingBar .nowPlayingBarVolumeSliderContainer{display:none !important;}
+}
+`;
+    document.head.appendChild(s);
+  }
+
+  /* the Now Playing page gets the song's artwork, blurred, behind it */
+  function musicCheck() {
+    if (!CONFIG.nowMusic) return;
+    addMusicStyles();
+    var page = document.getElementById('nowPlayingPage');
+    var on = page && !page.classList.contains('hide') && /^#\/(queue|nowplaying)/.test(location.hash);
+    var bg = document.querySelector('.jn-np-bg');
+    if (!on) { if (bg) bg.remove(); return; }
+    if (!bg) { bg = el('div', 'jn-np-bg'); document.body.appendChild(bg); }
+    var im = page.querySelector('.nowPlayingPageImage');
+    var src = im && im.getAttribute('src');
+    if (src && bg.dataset.src !== src) {
+      bg.dataset.src = src;
+      bg.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+    }
   }
 
   /* ---- the video player, laid out like the NOW/Sky player:
