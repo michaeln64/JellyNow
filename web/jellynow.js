@@ -975,6 +975,11 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-card .nb-cap{position:absolute;left:.7em;right:.7em;bottom:.55em;z-index:1;line-height:1.25;text-shadow:0 1px 3px #000;}
 #${BID} .nb-card .nb-cap b{display:block;font-size:.9rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${BID} .nb-card .nb-cap i{display:block;font-style:normal;font-size:.78rem;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* wide cards (Next Up, collections): the title as a teal label, like Home's tiles */
+#${BID} .nb-grid.is-wide .nb-card .nb-cap{display:flex;flex-direction:column;align-items:flex-start;gap:.3em;}
+#${BID} .nb-grid.is-wide .nb-card .nb-cap b{display:inline-block;max-width:100%;box-sizing:border-box;font-size:.7rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;background:var(--now-focus,#19a7a3);padding:.2em .5em;border-radius:2px;text-shadow:none;}
+#${BID} .nb-grid.is-wide .nb-card .nb-cap i{color:#fff;font-size:.74rem;}
 /* height set with padding (aspect-ratio collapses rows in a scrolling grid) */
 #${BID} .nb-card{position:relative;display:block;width:100%;height:0;padding-top:150%;border-radius:2px;overflow:hidden;
   background:#1b282c center/cover no-repeat;outline:none;}
@@ -1213,8 +1218,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
       if (src) setBg(a, src);
       var cap = el('span', 'nb-cap');
       if (item.Type === 'Episode') {
-        cap.appendChild(el('b', null, item.SeriesName || ''));
-        cap.appendChild(el('i', null, ((epCode(item) ? epCode(item) + ' ' : '') + (item.Name || '')).trim()));
+        cap.appendChild(el('b', null, item.SeriesName || ''));     // (the episode is in the panel beside)
         if (item._left && timeLeft(item)) cap.appendChild(el('i', null, timeLeft(item)));
       } else {
         if (item.Type === 'Network') { a.classList.add('is-net'); a.appendChild(netMark(item)); }
