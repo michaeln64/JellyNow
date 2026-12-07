@@ -4429,6 +4429,9 @@ html body .skinHeader.osdHeader button,html body .skinHeader.osdHeader a{pointer
 .videoOsdBottom .volumeButtons{order:-1;display:flex !important;flex-direction:row-reverse;align-items:center;gap:.5em;margin-right:.6em;}
 .videoOsdBottom .osdVolumeSliderContainer,.videoOsdBottom .volumeButtons .sliderContainer{width:150px !important;}
 .videoOsdBottom .volumeButtons .mdl-slider-background-lower{background:#fff !important;}
+/* volume: no number bubble over the slider, and no Jellyfin volume box popping up */
+.videoOsdBottom .volumeButtons .sliderBubble,.videoOsdBottom .osdVolumeSliderContainer .sliderBubble{display:none !important;}
+.iconOsd.volumeOsd{display:none !important;}
 .videoOsdBottom .buttons .paper-icon-button-light{color:#fff !important;width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;
   border-radius:50%;transition:color .15s,background .15s;}
 .videoOsdBottom .buttons .paper-icon-button-light:hover{color:#fff !important;background:#19a7a3 !important;}
@@ -4461,8 +4464,18 @@ html.jn-skip-f5 .videoOsdBottom .btnFastForward .material-icons::before{content:
 .videoOsdBottom .sliderMarker{width:2px !important;height:4px !important;background:rgba(11,19,21,.6) !important;transform:translateY(9px) !important;}
 #videoOsdPage .sliderBubble, .videoOsdBottom .sliderBubble{background:#13242a !important;color:#fff !important;border-radius:3px !important;box-shadow:0 6px 18px rgba(0,0,0,.5) !important;}
 .videoOsdBottom .paper-icon-button-light:focus-visible{outline:2px solid #22c3be !important;outline-offset:2px;}
-/* the menus that open from the buttons (subtitles, audio, settings) */
-html.jn-player .actionSheet{background:#13242a !important;border-radius:4px !important;box-shadow:0 12px 34px rgba(0,0,0,.55) !important;}
+/* the menus that open from the buttons (settings and its Quality, Playback
+   Speed... lists): a drop-down under the settings button, like the
+   subtitles and audio panel, not wherever Jellyfin puts them */
+html.jn-player .dialogContainer .actionSheet{position:fixed !important;top:calc(env(safe-area-inset-top,0px) + 84px) !important;
+  left:auto !important;right:var(--jn-sheet-right,3.3%) !important;bottom:auto !important;margin:0 !important;
+  min-width:280px;max-width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 200px) !important;
+  background:#13242a !important;border-radius:4px !important;box-shadow:0 14px 40px rgba(0,0,0,.55) !important;padding:.5em 0 !important;}
+html.jn-player .dialogBackdrop{background:transparent !important;}
+html.jn-player .actionSheet .actionSheetMenuItem{padding:.75em 1.4em !important;min-height:0 !important;}
+html.jn-player .actionSheet .listItemBodyText{font-size:.98rem !important;}
+html.jn-player .actionSheet .listItemAside{color:rgba(255,255,255,.6) !important;}
+html.jn-player .actionSheet .actionSheetMenuItem:hover .listItemAside{color:#fff !important;}
 html.jn-player .actionSheet .actionSheetMenuItem:hover,html.jn-player .actionSheet .actionSheetMenuItem:focus{background:#19a7a3 !important;color:#fff !important;}
 html.jn-player .actionSheet .actionsheetMenuItemIcon{color:#22c3be !important;}
 .videoOsdBottom .buttons .paper-icon-button-light{opacity:1 !important;}
@@ -4557,6 +4570,11 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
       .map(function (b) { return b.getBoundingClientRect().left; }) : [];
     var rw = lefts.length ? Math.round(window.innerWidth - Math.min.apply(null, lefts) + 8) : 0;
     root.style.setProperty('--jn-osd-right', rw ? rw + 'px' : '3.3%');
+    /* the settings drop-down lines up under the settings button */
+    var cog = document.querySelector('.videoOsdBottom .btnVideoOsdSettings');
+    if (cog && cog.getClientRects().length) {
+      root.style.setProperty('--jn-sheet-right', Math.max(12, Math.round(window.innerWidth - cog.getBoundingClientRect().right - 40)) + 'px');
+    }
     var btns = document.querySelector('.videoOsdBottom .buttons');
     if (btns) root.style.setProperty('--jn-osd-right-w', Math.round(btns.getBoundingClientRect().width + rw) + 'px');
   }
