@@ -4871,7 +4871,18 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
       ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'dblclick'].forEach(function (ev) {
         back.addEventListener(ev, function (e) { e.stopPropagation(); });
       });
-      back.addEventListener('click', function (e) { e.stopPropagation(); history.back(); });
+      /* back, and again if that only closed something left over from a menu
+         (Jellyfin's menus can leave a step in the history), up to 3 times */
+      back.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var tries = 0;
+        (function step() {
+          history.back();
+          setTimeout(function () {
+            if (++tries < 3 && /^#\/video/.test(location.hash) && osdPage()) step();
+          }, 450);
+        })();
+      });
       PL.info.appendChild(back);
       var txt = el('div', 'jn-txt');
       txt.appendChild(el('div', 'jn-w', NAV.name || 'JellyNow'));
