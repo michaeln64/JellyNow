@@ -77,8 +77,9 @@ built, for anyone making something similar.
   age rating and description.
 - **Sorts:**
   - Films and shows: Recently Added, A–Z, Top Rated.
-  - Music: Recently Added, Albums A–Z, Artists A–Z. Artists A–Z shows the
-    artists themselves, with their picture and name.
+  - Music: Artists A–Z (opens here), Albums A–Z, Recently Added, three
+    square tiles a row. Artists A–Z shows the artists themselves, with their
+    picture and name.
 - **View All pages** in the same style:
   - Next Up and Networks as big wide pictures;
   - Movie Collections as posters, with its own sorts;
@@ -152,6 +153,19 @@ Laid out like the NOW player:
   works (Chrome, Edge, Android). No SyncPlay in the player.
 - They're Jellyfin's own buttons, moved into place, so everything keeps
   working, keyboards and remotes included.
+
+## Music player
+
+- **Music bar** (shows at the bottom while music plays): solid Night, a thin
+  teal progress line along its top edge, rounded album art, and one light teal
+  play/pause between previous and next. On phones it sits just above the tab
+  bar and keeps only play/pause and the menu. Pages stop above it, so nothing
+  sits underneath.
+- **Now Playing page:** the album art on the left with the song beside it
+  (big white title, the artist in light teal, the album dimmer), the art
+  blurred behind the whole page, a teal progress bar, a light teal play/pause
+  and dark teal previous/next. The queue below has rounded rows, and the song
+  playing now is dark teal with teal text. On phones the art sits on top.
 
 ## Search
 

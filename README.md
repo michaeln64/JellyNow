@@ -261,6 +261,7 @@ beside it always has the full, current list.
 | `showBingeRow`        | `true`          | "Binge Worthy" row under Networks: your top-rated shows with episodes left to watch |
 | `bingeMinRating`      | `7.5`           | Lowest rating (out of 10) a show needs for Binge Worthy |
 | `nowPlayer`           | `true`          | The video player laid out like NOW's: title band on top, skip back / play / skip on in the middle, a thin teal bar with "time / length" at the bottom |
+| `nowMusic`            | `true`          | Music in the JellyNow look: a dark bar with a thin teal line while music plays, and a Now Playing page with the album art beside the song, a blurred-art background and teal controls |
 | `showClassicsRow`     | `true`          | "Classics" row under Binge Worthy: well-rated films that came out 20+ years ago |
 | `classicsYears`       | `20`            | How many years ago a film must have come out to count as a classic |
 | `classicsMinRating`   | `7`             | Lowest rating (out of 10) a film needs for Classics |
