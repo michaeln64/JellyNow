@@ -1022,6 +1022,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 @media (max-width:800px){
   #${BID} .nb-left{width:100%;padding-right:3.3%;background:none;}
   #${BID} .nb-right,#${BID} .nb-bg{display:none;}
+  #${BID} .nb-grid.is-sq{grid-template-columns:repeat(2,minmax(0,1fr));}
 }`;
     var s = document.createElement('style');
     s.id = BID + '-style';
@@ -4462,7 +4463,10 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
 #nowPlayingPage .playlist .listItem .paper-icon-button-light:hover{color:#22c3be !important;}
 #nowPlayingPage .playlist .listItem.playlistIndexIndicatorImage,#nowPlayingPage .playlist .listItem:has(.playlistIndexIndicatorImage){background:#13242a !important;}
 #nowPlayingPage .playlist .listItem:has(.playlistIndexIndicatorImage) .listItemBodyText{color:#22c3be !important;font-weight:600;}
+#nowPlayingPage .jn-np-cast{display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9) !important;}
+#nowPlayingPage .jn-np-cast svg{width:24px;height:24px;fill:currentColor;}
 @media (max-width:800px){
+  #nowPlayingPage .nowPlayingSecondaryButtons:has(.jn-np-cast) .volumecontrol{display:none !important;}
   #nowPlayingPage .remoteControlContent{padding-top:calc(env(safe-area-inset-top,0px) + 70px) !important;}
   #nowPlayingPage .nowPlayingInfoContainer{flex-direction:column;gap:1.4em;}
   #nowPlayingPage .nowPlayingPageImageContainer{width:min(320px,78vw) !important;}
@@ -4481,6 +4485,29 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
   }
 
   /* the Now Playing page gets the song's artwork, blurred, behind it */
+  /* Now Playing: AirPlay on Apple devices, Cast where Chromecast works.
+     On phones it takes the volume's place (the phone's own buttons do volume). */
+  function musicCast(page) {
+    var box = page.querySelector('.nowPlayingSecondaryButtons');
+    if (!box || box.querySelector('.jn-np-cast') || !(CAN_AIRPLAY || CAN_CAST)) return;
+    var hb = CAN_CAST && headerButton('Cast to Device');
+    if (!CAN_AIRPLAY && !hb) return;
+    var b = el('button', 'jn-np-cast paper-icon-button-light');
+    b.type = 'button';
+    b.title = CAN_AIRPLAY ? 'AirPlay' : 'Cast';
+    b.setAttribute('aria-label', b.title);
+    if (CAN_AIRPLAY) b.innerHTML = ICON_AIRPLAY;
+    else { var svg = hb.querySelector('svg'); if (svg) b.appendChild(svg.cloneNode(true)); }
+    b.addEventListener('click', function () {
+      if (CAN_AIRPLAY) {
+        var a = document.querySelector('audio, video');
+        if (a && a.webkitShowPlaybackTargetPicker) { try { a.webkitShowPlaybackTargetPicker(); } catch (e) { /* nothing playing yet */ } }
+      } else openHeaderMenu('Cast to Device', b);
+    });
+    var vol = box.querySelector('.volumecontrol');
+    box.insertBefore(b, vol || null);
+  }
+
   function musicCheck() {
     if (!CONFIG.nowMusic) return;
     addMusicStyles();
@@ -4488,6 +4515,7 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
     var on = page && !page.classList.contains('hide') && /^#\/(queue|nowplaying)/.test(location.hash);
     var bg = document.querySelector('.jn-np-bg');
     if (!on) { if (bg) bg.remove(); return; }
+    musicCast(page);
     if (!bg) { bg = el('div', 'jn-np-bg'); document.body.appendChild(bg); }
     var im = page.querySelector('.nowPlayingPageImage');
     var src = im && im.getAttribute('src');
