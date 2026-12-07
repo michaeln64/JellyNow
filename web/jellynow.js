@@ -968,7 +968,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
 #${BID} .nb-grid.is-sq{grid-template-columns:repeat(4,minmax(0,1fr));}
 /* Next Up and Networks: wide pictures, two across, with the name on them */
 #${BID} .nb-grid.is-wide{grid-template-columns:repeat(2,minmax(0,1fr));}
-#${BID} .nb-grid.is-wide .nb-card{padding-top:56.25%;}
+#${BID} .nb-grid.is-wide .nb-card{padding-top:64%;}     /* a little taller than 16:9 */
 #${BID} .nb-grid.is-wide .nb-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;
   background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0));}
 #${BID} .nb-card.is-net{box-shadow:inset 0 0 0 100vmax rgba(0,0,0,.5);}   /* darker picture, so the logo stands out */
