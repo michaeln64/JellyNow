@@ -4424,7 +4424,13 @@ html body .skinHeader.osdHeader button,html body .skinHeader.osdHeader a{pointer
 .jn-osd-back:hover{background:#19a7a3;}
 .jn-osd-back:focus-visible{outline:2px solid #22c3be;outline-offset:2px;}
 .jn-osd-info:not(.is-shown) .jn-osd-back{pointer-events:none;}
-.videoOsd-appBar > .MuiIconButton-root{visibility:hidden !important;}     /* Jellyfin's back arrow: ours is in its place */
+.videoOsd-appBar > .MuiIconButton-root{visibility:hidden !important;}
+/* no SyncPlay (Party) in the player; Cast only where Chromecast works
+   (Chrome, Edge, Android), AirPlay on iPhone, iPad and Mac Safari */
+.videoOsd-appBar button[aria-label="SyncPlay"],.videoOsd-appBar button[title="SyncPlay"]{display:none !important;}
+html.jn-cast-off .videoOsd-appBar button[aria-label="Cast to Device"],html.jn-cast-off .videoOsd-appBar button[title="Cast to Device"]{display:none !important;}
+html.jn-airplay .videoOsdBottom .buttons .btnAirPlay{display:inline-flex !important;}
+html:not(.jn-airplay) .videoOsdBottom .buttons .btnAirPlay{display:none !important;}     /* Jellyfin's back arrow: ours is in its place */
 .jn-osd-info.is-shown{opacity:1;}
 .jn-osd-info .jn-w{font-weight:800;font-size:1.6rem;letter-spacing:-.02em;line-height:1;color:#fff;}
 .jn-osd-info .jn-t{display:flex;align-items:center;gap:.55em;font-size:1.05rem;color:rgba(255,255,255,.9);white-space:nowrap;min-width:0;}
@@ -4846,6 +4852,21 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
     }
   }
 
+  /* AirPlay in the player: Safari's own picker for the video, straight away
+     (Jellyfin's button only offers it once it's sure the player can) */
+  function playerAirPlay(osd) {
+    var b = CAN_AIRPLAY && osd.querySelector('.buttons .btnAirPlay');
+    if (!b || b.dataset.jn) return;
+    b.dataset.jn = '1';
+    b.addEventListener('click', function (e) {
+      var v = document.querySelector('video.htmlvideoplayer');
+      if (v && v.webkitShowPlaybackTargetPicker) {
+        e.stopImmediatePropagation();
+        try { v.webkitShowPlaybackTargetPicker(); } catch (x) { /* nothing to show it for yet */ }
+      }
+    }, true);
+  }
+
   /* between pressing Play and the player opening */
   function playerWait(on) {
     if (on && !PL.wait) {
@@ -4884,6 +4905,9 @@ html.jn-picking .dialogContainer,html.jn-picking .dialogBackdrop{opacity:0 !impo
       return;
     }
     root.classList.add('jn-player');
+    root.classList.toggle('jn-cast-off', !CAN_CAST);
+    root.classList.toggle('jn-airplay', CAN_AIRPLAY);
+    playerAirPlay(osd);
     playerSkips();
     if (!PL.band || !page.contains(PL.band)) {
       if (PL.band) PL.band.remove();

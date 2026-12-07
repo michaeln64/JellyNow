@@ -143,6 +143,8 @@ Laid out like the NOW player:
   language (or the track's own name, like a commentary). What's on now is
   teal; one press switches.
 - The settings menu and the "Up Next" card match.
+- **AirPlay** on iPhone, iPad and Mac Safari, **Cast** where Chromecast
+  works (Chrome, Edge, Android). No SyncPlay in the player.
 - They're Jellyfin's own buttons, moved into place, so everything keeps
   working, keyboards and remotes included.
 
