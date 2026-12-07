@@ -5,6 +5,7 @@
   "heroTypes": "Movie,Series",
   "heroMaxRating": "GB-15",
   "heroMinWidth": 1800,
+  "trendingMinRating": 7,
   "rowSize": 16,
   "showEmptyRows": true,
   "showClock": false,

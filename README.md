@@ -240,6 +240,7 @@ beside it always has the full, current list.
 | `heroTypes`           | `Movie,Series`  | What the banner features                      |
 | `heroMaxRating`       | `"GB-15"`       | Banner titles rated no higher than this (UK 15, US PG-13, TV-14), and rated at all (`""` for any) |
 | `heroMinWidth`        | `1800`          | Banner pictures at least this many pixels wide, so they're sharp (`0` for any) |
+| `trendingMinRating`   | `7`             | "New and Trending": the newest films and shows rated at least this, newest first (`0` for plain newest) |
 | `rowSize`             | `16`            | Tiles per row                                 |
 | `showEmptyRows`       | `true`          | Keep Continue Watching / Next Up when empty   |
 | `showClock`           | `false`         | Clock at the right of the top bar             |

@@ -25,7 +25,8 @@
     heroIntervalMs: 9000,      // time on each banner title
     heroTypes: 'Movie,Series',
     heroMaxRating: 'GB-15',    // banner: age rating no higher than this ('' for any)
-    heroMinWidth: 1800,        // banner: pictures at least this wide, so they're sharp (0 for any)
+    heroMinWidth: 1800,
+    trendingMinRating: 7,      // "New and Trending": newest films and shows rated at least this (0 for any)        // banner: pictures at least this wide, so they're sharp (0 for any)
     rowSize: 16,               // tiles per row
     showEmptyRows: true,       // keep Continue Watching / Next Up visible when empty
     showClock: false,          // clock at the right of the top bar
@@ -638,12 +639,36 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       });
   }
 
+  /* "New and Trending": the newest films and shows (a show counts from its
+     newest episode) that are rated well, newest first. Topped up with the
+     newest of the rest if there aren't enough. */
+  function trendingQuery(userId, common) {
+    var plain = get('Users/' + userId + '/Items/Latest', Object.assign({
+      IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true
+    }, common));
+    if (!CONFIG.trendingMinRating) return plain;
+    var pool = CONFIG.rowSize * 2;
+    var q = function (type, sort) {
+      return get('Users/' + userId + '/Items', Object.assign({
+        IncludeItemTypes: type, Recursive: true, SortBy: sort, SortOrder: 'Descending', Limit: pool,
+        MinCommunityRating: CONFIG.trendingMinRating
+      }, common, { Fields: FIELDS + ',DateCreated,DateLastContentAdded' })).then(function (x) { return (x && x.Items) || []; });
+    };
+    var when = function (i) { return Date.parse(i.Type === 'Series' ? (i.DateLastContentAdded || i.DateCreated) : i.DateCreated) || 0; };
+    return Promise.all([q('Movie', 'DateCreated,SortName'), q('Series', 'DateLastContentAdded,DateCreated'), plain.catch(function () { return []; })])
+      .then(function (r) {
+        var good = r[0].concat(r[1]).sort(function (a, b) { return when(b) - when(a); });
+        var seen = {};
+        good.forEach(function (i) { seen[i.Id] = 1; });
+        var rest = (r[2] || []).filter(function (i) { return !seen[i.Id]; });
+        return good.concat(rest).slice(0, CONFIG.rowSize);
+      });
+  }
+
   function loadAll(userId) {
     var common = { Fields: FIELDS, EnableImageTypes: IMAGES, ImageTypeLimit: 1 };
     var hero = heroQuery(userId, common);
-    var latest = get('Users/' + userId + '/Items/Latest', Object.assign({
-      IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true
-    }, common));
+    var latest = trendingQuery(userId, common);
     var resumeMovies = get('Users/' + userId + '/Items/Resume', Object.assign({
       Limit: CONFIG.rowSize, MediaTypes: 'Video', IncludeItemTypes: 'Movie'
     }, common));
