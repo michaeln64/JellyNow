@@ -640,14 +640,15 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   }
 
   /* "New and Trending": the newest films and shows (a show counts from its
-     newest episode) that are rated well and you haven't watched, newest first. Topped up with the
+     newest episode) that are rated well and you haven't watched, newest first,
+     with the kinds of thing you've been watching lifted to the front. Topped up with the
      newest of the rest if there aren't enough. */
   function trendingQuery(userId, common) {
     var plain = get('Users/' + userId + '/Items/Latest', Object.assign({
       IncludeItemTypes: 'Movie,Series', Limit: CONFIG.rowSize, GroupItems: true, IsPlayed: false
     }, common));
     if (!CONFIG.trendingMinRating) return plain;
-    var pool = CONFIG.rowSize * 2;
+    var pool = CONFIG.rowSize * 3;
     var q = function (type, sort) {
       return get('Users/' + userId + '/Items', Object.assign({
         IncludeItemTypes: type, Recursive: true, SortBy: sort, SortOrder: 'Descending', Limit: pool,
@@ -655,9 +656,38 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       }, common, { Fields: FIELDS + ',DateCreated,DateLastContentAdded' })).then(function (x) { return (x && x.Items) || []; });
     };
     var when = function (i) { return Date.parse(i.Type === 'Series' ? (i.DateLastContentAdded || i.DateCreated) : i.DateCreated) || 0; };
-    return Promise.all([q('Movie', 'DateCreated,SortName'), q('Series', 'DateLastContentAdded,DateCreated'), plain.catch(function () { return []; })])
+    /* what you've been watching lately: one vote per film or show, recent ones
+       counting more, spread over their genres */
+    var taste = get('Users/' + userId + '/Items', {
+      IncludeItemTypes: 'Episode,Movie', Recursive: true, IsPlayed: true, SortBy: 'DatePlayed', SortOrder: 'Descending',
+      Limit: 300, Fields: 'Genres,SeriesId', EnableImageTypes: '', EnableUserData: false
+    }).then(function (x) {
+      var seen = {}, w = {}, n = 0;
+      ((x && x.Items) || []).forEach(function (i) {
+        var k = i.SeriesId || i.Id;
+        if (seen[k] || n >= 30) return;
+        seen[k] = 1;
+        var v = 1 / (1 + n * 0.12);
+        n++;
+        (i.Genres || []).forEach(function (g) { w[g] = (w[g] || 0) + v; });
+      });
+      return w;
+    }).catch(function () { return {}; });
+    return Promise.all([q('Movie', 'DateCreated,SortName'), q('Series', 'DateLastContentAdded,DateCreated'), plain.catch(function () { return []; }), taste])
       .then(function (r) {
         var good = r[0].concat(r[1]).sort(function (a, b) { return when(b) - when(a); });
+        /* newest first, nudged towards the kinds of thing you watch: a title
+           just as new as another but in your genres goes first */
+        var w = r[3], top = Object.keys(w).map(function (g) { return w[g]; }).sort(function (a, b) { return b - a; });
+        var best = (top[0] || 0) + (top[1] || 0) + (top[2] || 0);
+        if (best) {
+          var score = {};
+          good.forEach(function (i, n) {
+            var g = (i.Genres || []).reduce(function (t, x) { return t + (w[x] || 0); }, 0);
+            score[i.Id] = (1 - n / good.length) * 0.6 + Math.min(1, g / best);
+          });
+          good.sort(function (a, b) { return score[b.Id] - score[a.Id]; });
+        }
         var seen = {};
         good.forEach(function (i) { seen[i.Id] = 1; });
         var rest = (r[2] || []).filter(function (i) { return !seen[i.Id]; });
