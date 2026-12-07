@@ -3779,7 +3779,9 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
     if (t && t.getAttribute && (t.getAttribute('role') === 'combobox' || t.getAttribute('aria-haspopup'))) return;   // opens itself
     if (t && t.getAttribute && t.getAttribute('tabindex') === '0' && t.tagName !== 'A' && t.tagName !== 'BUTTON') {
       e.preventDefault();
-      t.click();
+      /* a Now Playing queue row: Jellyfin listens on the row's picture */
+      var go = t.classList.contains('listItem') && t.querySelector('[data-action=setplaylistindex]');
+      (go || t).click();
     }
   }
 
