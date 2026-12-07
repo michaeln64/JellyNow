@@ -133,6 +133,13 @@
 #${ID} .nh-tile .nh-t i{display:block;font-style:normal;font-size:.74rem;color:rgba(255,255,255,.75);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #${ID} .nh-tile .nh-prog{position:absolute;left:0;bottom:0;height:3px;background:var(--now-focus,#19a7a3);z-index:2;}
+/* wide tiles: the title on a solid dark-teal strip along the bottom of the
+   picture, like the Continue Watching card's panel (phones put it under the
+   picture instead, further down) */
+#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person)::after{display:none;}
+#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t{left:0;right:0;bottom:0;padding:.32em .65em .36em;background:#122226;}
+#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t b{font-size:.8rem;}
+#${ID} .nh-row:not(.nh-row--poster) .nh-track > .nh-tile:not(.nh-sq):not(.nh-net):not(.nh-feature):not(.nh-empty):not(.nh-person) .nh-t i{font-size:.68rem;color:rgba(255,255,255,.65);}
 #${ID} .nh-label{flex:0 0 auto;width:clamp(120px,9vw,170px);aspect-ratio:auto;display:flex;flex-direction:column;
   justify-content:center;padding:0 1em;background:rgba(27,40,44,.85);border-radius:2px;color:#fff;text-decoration:none;}
 #${ID} .nh-label small{font-size:.72rem;color:rgba(255,255,255,.6);margin-bottom:.25em;}
@@ -482,10 +489,8 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
       t.appendChild(el('b', null, item.Name));
       if (item.ChildCount) t.appendChild(el('i', null, item.ChildCount + (item.ChildCount === 1 ? ' title' : ' titles')));
     } else if (item.Type === 'Episode') {
+      /* just the show's name (and below, the time left if it's part-watched) */
       t.appendChild(el('b', null, item.SeriesName || item.Name));
-      var ep = (item.ParentIndexNumber != null ? 'S' + item.ParentIndexNumber + ':' : '') +
-               (item.IndexNumber != null ? 'E' + item.IndexNumber + ' ' : '') + (item.Name || '');
-      t.appendChild(el('i', null, ep.trim()));
     } else {
       t.appendChild(el('b', null, item.Name));
       var sub = [];
