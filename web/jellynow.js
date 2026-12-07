@@ -4504,6 +4504,9 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
 .nowPlayingBar a:focus-visible,#nowPlayingPage a:focus-visible{outline:2px solid #22c3be !important;outline-offset:2px;}
 #nowPlayingPage .playlist .listItem:focus-visible{outline:none !important;background:rgba(255,255,255,.1) !important;box-shadow:inset 3px 0 0 #22c3be !important;}
 #nowPlayingPage .playlist .listItem:focus{outline:none;}
+.nowPlayingBar .nowPlayingBarInfoContainer{border-radius:4px;}
+.nowPlayingBar .nowPlayingBarInfoContainer:focus{outline:none;}
+.nowPlayingBar .nowPlayingBarInfoContainer:focus-visible{box-shadow:0 0 0 3px #22c3be;}
 /* while music plays, library pages stop above the bar so nothing sits under it */
 html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76px;}
 /* Now Playing page */
@@ -4571,6 +4574,9 @@ html:has(.nowPlayingBar:not(.hide):not(.nowPlayingBar-hidden)) #${BID}{bottom:76
   function musicCheck() {
     if (!CONFIG.nowMusic) return;
     addMusicStyles();
+    /* the bar's art and song name open Now Playing: selectable with a remote too */
+    var info = document.querySelector('.nowPlayingBar .nowPlayingBarInfoContainer:not([tabindex])');
+    if (info) { info.setAttribute('tabindex', '0'); info.setAttribute('role', 'button'); info.setAttribute('aria-label', 'Now Playing'); }
     var page = document.getElementById('nowPlayingPage');
     var on = page && !page.classList.contains('hide') && /^#\/(queue|nowplaying)/.test(location.hash);
     var bg = document.querySelector('.jn-np-bg');
