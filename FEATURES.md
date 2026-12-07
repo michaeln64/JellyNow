@@ -184,6 +184,9 @@ Laid out like the NOW player:
   - Profile, Quick Connect, and on phones Remote Control;
   - Playback, Subtitles, Display, Home, Controls;
   - for admins, Dashboard and Metadata Manager;
+  - **Family safe** (on by default): the banner and New and Trending only
+    show titles rated 15 or under. Each person can turn it off for
+    themselves; it follows them to every device;
   - Updates;
   - Sign Out, which asks you to press it twice.
 - Choosing a setting opens Jellyfin's own form **on the right, beside the
