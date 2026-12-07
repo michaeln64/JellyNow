@@ -1852,6 +1852,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   box-shadow:0 18px 50px rgba(0,0,0,.6);background:#1b282c;}
 #${DID} .nd-cover.is-round{border-radius:50%;}
 #${DID}.is-album .nd-bg.is-wide{position:absolute;top:0;right:0;width:78%;height:92vh;}
+#${DID} .nd-artistbd{display:none;}   /* phones only */
 #${DID} .nd-album .nd-overview{max-width:760px;-webkit-line-clamp:3;}
 #${DID} .nd-cover.is-empty{display:flex;align-items:center;justify-content:center;font-size:4rem;color:rgba(255,255,255,.3);}
 #${DID} .nd-album .nd-info{width:auto;flex:1;min-width:0;}
@@ -1891,6 +1892,12 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   #${DID}.is-artist.has-bd .nd-album{padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
   #${DID}.is-artist.has-bd .nd-album .nd-cover{display:none;}
   #${DID}.is-artist.has-bd .nd-album .nd-title{font-size:1.9rem;}
+  /* albums: the same, with the artist's picture across the top */
+  #${DID}.is-album.has-bd .nd-artistbd{display:block;width:100%;height:calc(56.25vw + 52px + env(safe-area-inset-top,0px));}
+  #${DID}.is-album.has-bd .nd-bg.is-blur{display:none;}
+  #${DID}.is-album.has-bd .nd-album{padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
+  #${DID}.is-album.has-bd .nd-album .nd-cover{display:none;}
+  #${DID}.is-album.has-bd .nd-album .nd-title{font-size:1.9rem;}
   #${DID} .nd-bg::after{background:linear-gradient(0deg,var(--now-bg,#0b1315) 0%,rgba(11,19,21,.55) 22%,rgba(11,19,21,0) 50%),
     linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 22%);}
   #${DID} .nd-top{display:block;min-height:0;padding:calc(56.25vw + 52px + env(safe-area-inset-top,0px) - 3.2em) 16px 1.2em;}
@@ -2212,6 +2219,20 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
     return h ? h + ':' + ('0' + (m % 60)).slice(-2) + ':' + ss : m + ':' + ss;
   }
 
+  /* phones: the album page laid out like a film's, with the artist's wide
+     picture across the top (when the artist has one) */
+  function albumBackdrop(root, artistId) {
+    var u = img(artistId, 'Backdrop', null, screenWidth());
+    var probe = new Image();
+    probe.onload = function () {
+      var bd = el('div', 'nd-bg is-wide nd-artistbd');
+      bd.style.backgroundImage = 'url("' + u + '")';
+      root.insertBefore(bd, root.firstChild);
+      root.classList.add('has-bd');
+    };
+    probe.src = u;
+  }
+
   function albumBuild(item, root) {
     root.classList.add('is-album');
     var cover = (item.ImageTags || {}).Primary;
@@ -2232,6 +2253,7 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
     info.appendChild(el('h1', 'nd-title', item.Name));
     var artist = (item.AlbumArtists || [])[0];
     var artistName = item.AlbumArtist || (artist && artist.Name) || '';
+    if (artist && artist.Id) albumBackdrop(root, artist.Id);
     if (artist && artist.Id) {
       var al = el('a', 'nd-artist', artistName);
       al.href = detailsHash(artist);
