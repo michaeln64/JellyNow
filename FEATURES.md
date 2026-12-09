@@ -20,7 +20,8 @@ built, for anyone making something similar.
   shows. The first one is a NOW-style **Continue Watching** card (slightly
   squarer, 5:4) for what you watched last, showing the time left.
 - **Next Up** opens with a "View All" tile. Titles you're part-way through
-  come first, with time left, then the next episodes.
+  come first, with time left, then the next episodes. Like Jellyfin's own row,
+  it only counts shows watched in the last year (`nextUpDays`).
 - **A row for each library:**
   - films and shows as portrait posters;
   - music as square covers (off by default).
