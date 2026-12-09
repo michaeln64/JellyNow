@@ -59,6 +59,7 @@
     classicsYears: 20,         // how old a film must be (years since it came out) to count as a classic
     classicsMinRating: 7,      // lowest rating (out of 10) for Classics
     showContinueRow: false,    // separate Continue Watching row (the first row's card already shows the latest)
+    nextUpDays: 365,           // Next Up only counts shows watched in this many days, like Jellyfin's own row (0 = no limit)
     continueInNextUp: true,    // Next Up row and page start with part-watched films and episodes (the row skips the one in the first row's card)
     nextUpMidway: 3,           // home Next Up row: at most this many part-watched titles...
     nextUpEpisodes: 5,         // ...then at most this many next episodes
@@ -284,6 +285,13 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
   /* ------------------------------------------------------------------ */
   function api() { return window.ApiClient; }
   function uid() { return api() && api().getCurrentUserId(); }
+
+  /* Next Up only counts shows watched recently, like Jellyfin's own home row */
+  function nextUpLimit() {
+    var d = CONFIG.nextUpDays;
+    if (!d) return {};
+    return { NextUpDateCutoff: new Date(Date.now() - d * 864e5).toISOString(), EnableRewatching: false };
+  }
 
   function get(path, params) {
     var a = api();
@@ -754,7 +762,7 @@ html.nh-replace #homeTab:not(.now-home-active){min-height:100vh;}
     }, common));
     var nextUp = get('Shows/NextUp', Object.assign({
       UserId: userId, Limit: CONFIG.rowSize, EnableResumable: false
-    }, common));
+    }, nextUpLimit(), common));
     /* music: most recently played songs, turned into their albums below */
     var played = get('Users/' + userId + '/Items', {
       IncludeItemTypes: 'Audio', Recursive: true, SortBy: 'DatePlayed', SortOrder: 'Descending',
@@ -1398,7 +1406,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
            next episode of each show, fetched once and handed out 60 at a time */
         ? Promise.all([
             get('Users/' + uid() + '/Items/Resume', Object.assign({ MediaTypes: 'Video', IncludeItemTypes: 'Movie,Episode', Limit: 100 }, pics)),
-            get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableResumable: false, EnableTotalRecordCount: false }, pics))
+            get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableResumable: false, EnableTotalRecordCount: false }, nextUpLimit(), pics))
           ]).then(function (r) {
             var mid = ((r[0] && r[0].Items) || []).slice(0, CONFIG.nextUpPageMidway).map(function (i) { i._left = true; return i; });
             var busyShows = {};
@@ -1406,7 +1414,7 @@ html.nb-on .skinHeader .headerTabs{visibility:hidden !important;}
             return (B.all = mid.concat(((r[1] && r[1].Items) || []).filter(function (i) { return !busyShows[i.SeriesId]; }))
               .slice(0, CONFIG.nextUpPageTotal));
           })
-        : get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableTotalRecordCount: false }, pics))
+        : get('Shows/NextUp', Object.assign({ UserId: uid(), Limit: 300, EnableTotalRecordCount: false }, nextUpLimit(), pics))
             .then(function (r) { return (B.all = (r && r.Items) || []); }))
         .then(function (all) { return { Items: all.slice(B.items.length, B.items.length + 60), TotalRecordCount: all.length }; });
     }

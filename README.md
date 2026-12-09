@@ -273,6 +273,7 @@ beside it always has the full, current list.
 | `classicsYears`       | `20`            | How many years ago a film must have come out to count as a classic |
 | `classicsMinRating`   | `7`             | Lowest rating (out of 10) a film needs for Classics |
 | `showContinueRow`     | `false`         | Separate Continue Watching row                |
+| `nextUpDays`          | `365`           | Next Up row and page only count shows watched in this many days, like Jellyfin's own row (`0` = no limit) |
 | `continueInNextUp`    | `true`          | Next Up row and page start with what you're part-way through (with time left), then the next episodes |
 | `nextUpMidway`        | `3`             | Home Next Up row: most part-watched titles shown |
 | `nextUpEpisodes`      | `5`             | Home Next Up row: most next episodes shown |
