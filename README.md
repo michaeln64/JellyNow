@@ -255,6 +255,9 @@ beside it always has the full, current list.
 | `splash`              | `true`          | Loading screen: plain teal until the first page is ready, then it fades |
 | `replaceLogin`        | `true`          | NOW-style sign-in: pick a profile, then a PIN pad |
 | `pinLength`           | `4`             | PIN digits (signs in as soon as they're all typed) |
+| `ssoProvider`         | `""`            | Provider name in the SSO-Auth plugin (e.g. `pocketid`). Set, the sign-in page goes straight to SSO |
+| `ssoLabel`            | `"Single sign-on"` | Name on the SSO button, e.g. `Pocket ID` |
+| `ssoAutoRedirect`     | `true`          | With `ssoProvider` set, skip the sign-in page (`false`: only show the button) |
 | `settingsBackdrop`    | `false`         | Settings page background: plain teal (`false`) or the blurred banner picture (`true`) |
 | `themeAdmin`          | `true`          | NOW colours (not layout) on the Dashboard and Metadata Manager |
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |

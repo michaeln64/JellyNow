@@ -222,6 +222,13 @@ Laid out like the NOW player:
 - **Use password instead**, **Other user** and **Quick Connect** are styled
   to match.
 - `#/login?jn=0` always opens Jellyfin's own sign-in page.
+- **Single sign-on** (with the SSO-Auth plugin): set `ssoProvider` and the
+  sign-in page goes straight to your login provider, such as Pocket ID, and
+  back in as your own profile. A **Sign in with …** button stays on the page.
+  - It redirects at most once a minute per tab, so a failed SSO sign-in
+    stops on the page instead of looping.
+  - After **Sign Out** it waits for the button, so you stay signed out.
+  - Hide users from the login screen in Jellyfin so no profiles are listed.
 
 ## Remote control and keyboard
 

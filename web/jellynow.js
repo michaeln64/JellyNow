@@ -41,6 +41,9 @@
     splash: true,              // loading screen: plain teal until the first page is ready, then it fades
     replaceLogin: true,        // NOW-style sign-in: pick a profile, then type a PIN (the account's password, in digits)
     pinLength: 4,              // PIN digits; signs in as soon as they're all typed
+    ssoProvider: '',           // SSO-Auth plugin provider name (e.g. 'pocketid'): the sign-in page goes straight to it ('' for off)
+    ssoLabel: 'Single sign-on',// name on the SSO button (e.g. 'Pocket ID')
+    ssoAutoRedirect: true,     // with ssoProvider set: skip the sign-in page and go straight to SSO (false: just show the button)
     settingsBackdrop: false,   // Settings page: plain teal background (false) or the blurred banner picture (true)
     themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
@@ -3153,6 +3156,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       }, 4000);
       return;
     }
+    try { sessionStorage.setItem('jellynow-sso-off', '1'); } catch (e) {}   // signed out on purpose: no SSO bounce back in
     var b = document.querySelector('.userPreferencesPage:not(.hide) .btnLogout');
     if (b) b.click();
     else if (api().logout) api().logout().then(function () { location.hash = '#/login'; location.reload(); });
@@ -3346,6 +3350,34 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
 
   function jfLoginPage() { return document.querySelector('#loginPage:not(.hide)'); }
 
+  /* SSO (SSO-Auth plugin): its start page signs in and comes back to Jellyfin.
+     The redirect happens at most once a minute per tab, so a failed SSO
+     sign-in lands on this page (with the button) instead of looping, and
+     not at all after Sign Out (or the SSO session would sign straight back in). */
+  var SSO_KEY = 'jellynow-sso-at';
+  function ssoUrl() { return api().getUrl('sso/OID/start/' + encodeURIComponent(CONFIG.ssoProvider)); }
+  function ssoGo() {
+    try { sessionStorage.setItem(SSO_KEY, String(Date.now())); sessionStorage.removeItem('jellynow-sso-off'); } catch (e) {}
+    location.href = ssoUrl();
+  }
+  function ssoAuto() {
+    if (!CONFIG.ssoProvider || !CONFIG.ssoAutoRedirect) return false;
+    var at = 0;
+    try {
+      if (sessionStorage.getItem('jellynow-sso-off')) return false;      // after Sign Out, until the SSO button is used
+      at = +sessionStorage.getItem(SSO_KEY) || 0;
+    } catch (e) {}
+    if (Date.now() - at < 60000) return false;
+    ssoGo();
+    return true;
+  }
+  function ssoButton(cls) {
+    var b = el('button', cls || 'nl-go nl-sso', 'Sign in with ' + CONFIG.ssoLabel);
+    b.type = 'button';
+    b.addEventListener('click', ssoGo);
+    return b;
+  }
+
   function addLoginStyles() {
     if (document.getElementById(LID + '-style')) return;
     var css = `
@@ -3412,7 +3444,9 @@ html.nl-on #loginPage,html.nl-on header.MuiAppBar-root,html.nl-on .skinHeader{vi
 @keyframes nl-pulse{50%{opacity:.4;}}
 html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;pointer-events:none !important;}
 #${LID} .nl-go{height:3em;border:0;border-radius:2px;background:#fff;color:#0b1315;font:inherit;font-weight:600;font-size:1rem;cursor:pointer;outline:none;}
-#${LID} .nl-go:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);}`;
+#${LID} .nl-go:focus-visible{box-shadow:0 0 0 3px var(--now-focus,#19a7a3);}
+#${LID} .nl-sso{width:min(360px,90vw);margin:0 0 1.2em;}
+#${LID} .nl-or{color:rgba(255,255,255,.45);font-size:.85rem;margin:0 0 1.2em;}`;
     var s = document.createElement('style');
     s.id = LID + '-style';
     s.textContent = css;
@@ -3509,6 +3543,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
   function showUsers() {
     L.user = null; L.pin = '';
     var root = loginReset('Who’s watching?');
+    if (CONFIG.ssoProvider) root.appendChild(ssoButton());
     var list = el('div', 'nl-users');
     (L.users || []).forEach(function (u) {
       var b = el('button', 'nl-user');
@@ -3600,6 +3635,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
     if (u) { box.appendChild(loginFace(u)); box.appendChild(el('div', 'nl-who', u.Name)); box.appendChild(el('div', 'nl-ask', 'Enter your password')); }
     else { box.appendChild(el('span', 'nl-face nl-plus', '+')); box.appendChild(el('div', 'nl-who', 'Other user'));
            box.appendChild(el('div', 'nl-ask', 'Enter your name and password')); }
+    if (!u && CONFIG.ssoProvider) { box.appendChild(ssoButton()); box.appendChild(el('div', 'nl-or', 'or use your password')); }
     var form = el('form', 'nl-form');
     var name = el('input', 'nl-input');
     name.placeholder = 'Name'; name.autocomplete = 'username';
@@ -3699,6 +3735,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
     addLoginStyles();
     h.add('nl-on');
     if (L.el && L.el.isConnected) return;
+    if (ssoAuto()) return;
     if (!L.el) { L.el = el('div'); L.el.id = LID; }
     document.body.appendChild(L.el);
     Promise.all([
