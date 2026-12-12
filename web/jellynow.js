@@ -4611,7 +4611,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   function splashCheck() {
     if (!document.getElementById('jn-splash')) return;
     var ready = document.querySelector('#' + ID + ' .nh-row, #' + BID + ' .nb-card, #' + DID + ' .nd-actions, #' + STID +
-      ' .nst-item, #' + LID + ' .nl-users, #' + LID + ' .nl-form, #' + SID + ' .ns-key') ||
+      ' .nst-item, #' + LID + ' .nl-users, #' + LID + ' .nl-form, #' + LID + ' .nl-sso, #' + SID + ' .ns-key') ||
       /^#\/(dashboard|metadata|configurationpage|video|queue)/.test(location.hash) ||
       (location.hash && !/^#\/(home|movies|tv|music|list|details|search|login|mypreferences|userprofile|quickconnect)/.test(location.hash) &&
        document.querySelector('.skinBody .page:not(.hide)'));
