@@ -199,6 +199,11 @@ Laid out like the NOW player:
   - Sign Out, which asks you to press it twice.
 - Choosing a setting opens Jellyfin's own form **on the right, beside the
   list**, restyled to match. Everything saves exactly as before.
+- **Other users' settings:** in the Dashboard, an admin's "Edit this user's
+  profile, image and personal preferences" opens the same NOW-style page for
+  that user: their picture and name, Profile (picture and password),
+  Playback, Subtitles, Display, Home, Controls, and a way back to them in the
+  Dashboard. The cog still opens your own.
 - **Calm:** before a setting is chosen, pointing at one shows its name and
   description on the right. Once a form is open nothing covers it, and the
   list stays still when you switch settings.
