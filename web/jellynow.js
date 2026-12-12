@@ -4531,6 +4531,7 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
     navActive();
     drawerActive();
     parkUserButton();
+    splashCheck();                                   // the loading screen may have been waiting for the menu
     if (CONFIG.checkUpdates && !NAV.checked) { NAV.checked = true; setTimeout(function () { updateStatus(false); }, 4000); }
     else if (UPD.p && !NAV.el.dataset.badged) { NAV.el.dataset.badged = '1'; UPD.p.then(updateBadges); }
   }
@@ -4610,6 +4611,11 @@ ${A}.paperList,${A}.listItem-border,${A}.cardBox.visualCardBox,${A}.dashboardSec
   }
   function splashCheck() {
     if (!document.getElementById('jn-splash')) return;
+    /* signed in with the NOW menu on: wait until it has replaced Jellyfin's
+       own top bar, or the fade shows the old bar (and your picture) for a moment */
+    if (CONFIG.nowMenu && uid() && document.querySelector('header.MuiAppBar-root') &&
+        !document.documentElement.classList.contains('nn-on') &&
+        !/^#\/(video|dashboard|metadata|configurationpage)/.test(location.hash)) return;
     var ready = document.querySelector('#' + ID + ' .nh-row, #' + BID + ' .nb-card, #' + DID + ' .nd-actions, #' + STID +
       ' .nst-item, #' + LID + ' .nl-users, #' + LID + ' .nl-form, #' + LID + ' .nl-sso, #' + SID + ' .ns-key') ||
       /^#\/(dashboard|metadata|configurationpage|video|queue)/.test(location.hash) ||
