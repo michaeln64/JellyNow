@@ -23,6 +23,7 @@
   "ssoProvider": "",
   "ssoLabel": "Single sign-on",
   "ssoAutoRedirect": true,
+  "ssoHidePassword": true,
   "settingsBackdrop": false,
   "themeAdmin": true,
   "checkUpdates": true,

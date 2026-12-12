@@ -44,6 +44,7 @@
     ssoProvider: '',           // SSO-Auth plugin provider name (e.g. 'pocketid'): the sign-in page goes straight to it ('' for off)
     ssoLabel: 'Single sign-on',// name on the SSO button (e.g. 'Pocket ID')
     ssoAutoRedirect: true,     // with ssoProvider set: skip the sign-in page and go straight to SSO (false: just show the button)
+    ssoHidePassword: true,     // with ssoProvider set: the sign-in page shows only the SSO button, no name and password fields
     settingsBackdrop: false,   // Settings page: plain teal background (false) or the blurred banner picture (true)
     themeAdmin: true,          // NOW colours (not layout) on the Dashboard and Metadata Manager
     checkUpdates: true,        // Settings (and a dot on the cog) say when a JellyNow update is out
@@ -3371,6 +3372,24 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     ssoGo();
     return true;
   }
+  function ssoOnly() { return !!(CONFIG.ssoProvider && CONFIG.ssoHidePassword); }
+
+  /* SSO only: just the button (and Quick Connect, if the server has it) */
+  function showSso() {
+    L.user = null; L.pin = '';
+    var root = loginReset('Sign in');
+    root.appendChild(ssoButton());
+    if (jfLoginButton(/Quick Connect/i)) {
+      var links = el('div', 'nl-links');
+      var qc = el('button', 'nl-link', 'Use Quick Connect');
+      qc.type = 'button';
+      qc.addEventListener('click', quickConnect);
+      links.appendChild(qc);
+      root.appendChild(links);
+    }
+    setTimeout(function () { var b = L.el && L.el.querySelector('.nl-sso'); if (b) b.focus(); }, 30);
+  }
+
   function ssoButton(cls) {
     var b = el('button', cls || 'nl-go nl-sso', 'Sign in with ' + CONFIG.ssoLabel);
     b.type = 'button';
@@ -3541,6 +3560,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
   }
 
   function showUsers() {
+    if (ssoOnly()) { showSso(); return; }
     L.user = null; L.pin = '';
     var root = loginReset('Who’s watching?');
     if (CONFIG.ssoProvider) root.appendChild(ssoButton());
@@ -3745,7 +3765,7 @@ html.nl-qc .dialogContainer,html.nl-qc .dialogBackdrop{opacity:0 !important;poin
       L.users = r[0] || [];
       L.server = (r[1] && r[1].ServerName) || '';
       if (!L.el.isConnected) return;
-      if (L.users.length) showUsers(); else showPassword(null);
+      if (L.users.length || ssoOnly()) showUsers(); else showPassword(null);
     });
   }
 

@@ -228,6 +228,9 @@ Laid out like the NOW player:
   - It redirects at most once a minute per tab, so a failed SSO sign-in
     stops on the page instead of looping.
   - After **Sign Out** it waits for the button, so you stay signed out.
+  - The sign-in page then shows only that button (and Quick Connect), with
+    no name and password fields. `ssoHidePassword: false` brings them back,
+    and `#/login?jn=0` always opens Jellyfin's own page.
   - Hide users from the login screen in Jellyfin so no profiles are listed.
 
 ## Remote control and keyboard

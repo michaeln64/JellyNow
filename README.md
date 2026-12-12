@@ -258,6 +258,7 @@ beside it always has the full, current list.
 | `ssoProvider`         | `""`            | Provider name in the SSO-Auth plugin (e.g. `pocketid`). Set, the sign-in page goes straight to SSO |
 | `ssoLabel`            | `"Single sign-on"` | Name on the SSO button, e.g. `Pocket ID` |
 | `ssoAutoRedirect`     | `true`          | With `ssoProvider` set, skip the sign-in page (`false`: only show the button) |
+| `ssoHidePassword`     | `true`          | With `ssoProvider` set, the sign-in page shows only the SSO button, no name and password fields |
 | `settingsBackdrop`    | `false`         | Settings page background: plain teal (`false`) or the blurred banner picture (`true`) |
 | `themeAdmin`          | `true`          | NOW colours (not layout) on the Dashboard and Metadata Manager |
 | `checkUpdates`        | `true`          | Say in Settings (and with a dot on the cog) when a JellyNow update is out |
