@@ -2779,14 +2779,34 @@ html.nd-on .backgroundContainer,html.nd-wait .backgroundContainer{visibility:hid
   /* settings shown on the right of the list (the rest open full screen) */
   var EMBED = /^#\/(userprofile|quickconnect|mypreferences(display|home|playback|subtitles|controls))(\?|$)/;
   function routeOf(h) { return (h || '').split('?')[0]; }
+  /* whose settings: the signed-in user, or another user an admin opened
+     from the Dashboard ("Edit this user's profile...", ?userId=...) */
+  function stUid() {
+    var m = /[?&]userId=([0-9a-f-]{32,36})(&|$)/i.exec(location.hash || '');
+    return (m && m[1].replace(/-/g, '').toLowerCase()) || uid();
+  }
+  function stOther() { var me = uid(); return !!me && stUid() !== String(me).replace(/-/g, '').toLowerCase(); }
 
   function svgIcon(k, cls) {
     if (k === 'jellynow') k = 'update';
     return '<svg viewBox="0 0 24 24"' + (cls ? ' class="' + cls + '"' : '') + '><path d="' + SICON[k] + '"/></svg>';
   }
 
-  function settingsList(admin) {
-    var q = '?userId=' + encodeURIComponent(uid());
+  function settingsList(admin, other) {
+    var q = '?userId=' + encodeURIComponent(other ? other.Id : uid());
+    if (other) return [
+      { sec: other.Name + '’s account' },
+      { k: 'profile', name: 'Profile', href: '#/userprofile' + q, text: other.Name + '’s name, picture and password.' },
+      { sec: other.Name + '’s preferences' },
+      { k: 'playback', name: 'Playback', href: '#/mypreferencesplayback' + q, text: 'Picture quality at home and away, audio language, the next-episode countdown, and skipping intros.' },
+      { k: 'subtitles', name: 'Subtitles', href: '#/mypreferencessubtitles' + q, text: 'Subtitle language, when they appear, and their size and style.' },
+      { k: 'display', name: 'Display', href: '#/mypreferencesdisplay' + q, text: 'Language, date format, screensaver, backdrops and theme songs.' },
+      { k: 'home', name: 'Home', href: '#/mypreferenceshome' + q, text: 'Jellyfin’s own home screen sections. The NOW home screen has its own rows, set in jellynow.json.' },
+      { k: 'controls', name: 'Controls', href: '#/mypreferencescontrols' + q, text: 'Keyboard and remote shortcuts.' },
+      { sec: ' ' },
+      { k: 'dashboard', name: 'Back to ' + other.Name + ' in Dashboard', href: '#/dashboard/users/' + encodeURIComponent(other.Id) + '/profile',
+        text: 'Permissions, library access, parental control and password for ' + other.Name + '.' }
+    ];
     var list = [
       { sec: 'Your account' },
       { k: 'profile', name: 'Profile', href: '#/userprofile' + q, text: 'Your name, picture and password.' },
@@ -3183,12 +3203,13 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     who.appendChild(avatar(user));
     var names = el('div');
     names.appendChild(el('b', null, user.Name));
-    names.appendChild(el('small', null, 'Signed in to ' + ((info && info.ServerName) || NAV.name || 'Jellyfin')));
+    var other = stOther() ? user : null;
+    names.appendChild(el('small', null, other ? 'Editing this user’s settings' : 'Signed in to ' + ((info && info.ServerName) || NAV.name || 'Jellyfin')));
     who.appendChild(names);
     left.appendChild(who);
 
     var first = null;
-    settingsList(user.Policy && user.Policy.IsAdministrator).forEach(function (it) {
+    settingsList(user.Policy && user.Policy.IsAdministrator, other).forEach(function (it) {
       if (it.sec) { left.appendChild(el('div', 'nst-sec', it.sec.trim())); return; }
       var n = it.href ? el('a', 'nst-item') : el('button', 'nst-item' + (it.out ? ' is-out' : ''));
       if (it.href) n.href = it.href; else n.type = 'button';
@@ -3308,7 +3329,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     addSettingsStyles();
     h.add('nst-on');                                // Jellyfin's list stays hidden underneath
     h.toggle('nst-side', side);
-    if (ST.el && ST.user && ST.user.Id === uid()) {
+    if (ST.el && ST.user && ST.user.Id === stUid()) {
       var back = !ST.el.isConnected;
       if (back) { document.body.appendChild(ST.el); if (ST.peek) peek(null); }
       settingsSide(side);
@@ -3320,7 +3341,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
     if (ST.loading) return;
     ST.loading = true;
     Promise.all([
-      get('Users/' + uid()),
+      get('Users/' + stUid()),
       api().getPublicSystemInfo().catch(function () { return null; })
     ]).then(function (r) {
       ST.loading = false;
@@ -3329,6 +3350,7 @@ html.nst-side .page:not(.hide) [role=combobox]:focus-visible{box-shadow:0 0 0 2p
       ST.lastFocus = null;
       settingsBuild(r[0], r[1]);
       updateStatus(false).then(updateBadges);
+      if (r[0].Id !== stUid()) { settingsCheck(); return; }   // switched user while loading
       if (/^#\/mypreferencesmenu/.test(location.hash) || EMBED.test(location.hash)) {
         document.body.appendChild(ST.el);
         restoreFocus(null, ST.el);
